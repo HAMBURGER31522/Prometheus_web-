@@ -119,7 +119,7 @@ npm --prefix app run build:web
 npm --prefix app run preview:web -- --port 8787
 ```
 
-在 Cloudflare 创建或选择名为 `prometheus-web` 的 Worker，在 **Settings → Build** 连接 GitHub 仓库。
+在 Cloudflare 创建或选择名为 `prometheus-web` 的 Worker，在 **Settings → Build** 连接 [Prometheus Web 仓库](https://github.com/HAMBURGER31522/Prometheus_web-)。
 
 | Workers Builds 设置 | 值 |
 | --- | --- |
@@ -133,6 +133,22 @@ npm --prefix app run preview:web -- --port 8787
 `app/wrangler.jsonc` 指向 `app/dist-web`，由 Cloudflare 同源提供页面和静态文件。可在 **Settings → Domains & Routes** 绑定自定义域名。发布失败时原线上版本仍可读。需要回滚时，在 `Prometheus_web` 对发布提交执行 `git revert <sha>`，推送后在同一链接核对正文。单文件上限 25 MiB。大图可拆进 `assets/`，构建日志会指出超限文件。 [静态资源](https://developers.cloudflare.com/workers/static-assets/) · [Workers Builds 设置](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
 
 Web 验收使用 `npm --prefix app run e2e:web`。首次运行前在 `app` 中执行 `npx playwright install chromium`。验收服务器仅提供本地 Wrangler 静态资源，额外的旧报告和长字幕测试数据放在独立的临时目录。 [八项视觉复审与发布证据](WEB_REVIEW.md)
+
+## 让个人 Agent 按原版工作流发布
+
+给支持命令执行及文件读写的 Muse、Dot、Hark 等 Agent 发送视频链接，让它按 [发布 Skill](skills/prometheus-publish/SKILL.md) 执行。`prometheus generate --agent-jobs` 在私有目录逐步交付原版模型任务，Agent 使用宿主已接好的模型完成它们。生成器照常执行取材、完整精读、逐章审校、字幕纠错和翻译、导图检索补充及归档，默认生成全部产物。这个入口需要 Node 和 ffmpeg，模型用量走宿主账号，无需在 Prometheus 里填写模型配置。[Linux 说明](#linux-生成与导出)是 Pi 的独立运行方式。
+
+作者字幕经平台可得时沿用原取材逻辑。平台取材受限时，可用 `--subtitle-file FILE --subtitle-language en --source-title TITLE --source-duration 180` 导入同一版本的 `.srt` 或 `.vtt`。需要配图时仍使用源视频的实际画面。私有工作目录保留在执行端，公开成品走既有 Git 和 Cloudflare 流程。
+
+## Web 字幕点词与本地词典
+
+在英文字幕上点单词，弹窗底栏可以切换词典。已有在线入口可直接打开，英汉双解和英英释义都可以从本地词典包读取。可从自己的 MDX 或 ZIP 选出这一批字幕涉及的词条，在浏览器点「导入」添加。导入数据存于当前浏览器，切换时只读该词的条目，音频及大型插图资源留在原词库。
+
+```powershell
+uv run scripts/build_dictionary_pack.py 'F:/mdx/朗文6双解.zip' --subtitle 'content/three-pockets/segments.json' --id longman-6 --name '朗文 6 双解' --language en-zh --out 'tmp/longman-6.dict.json'
+```
+
+英英词典把输入改为对应的 MDX，另设 ID 和名称并用 `--language en-en`。可重复传 `--subtitle` 处理多篇，或用 `--words` 加上常查的词。词典包上限为 15 MiB。菜单可重新导入同一词典或移除。把私有词库和生成包存放在本机。
 
 ## Linux 生成与导出
 

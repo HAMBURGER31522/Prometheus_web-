@@ -57,6 +57,10 @@ def accept_translation(original: str, zh: str) -> bool:
     return len(_letters(zh)) <= len(_letters(original)) + 10
 
 
+def _has_translation(original: str, value) -> bool:
+    return isinstance(value, dict) and accept_translation(original, value.get("zh"))
+
+
 def parse_reply(text: str):
     """The first JSON object in the reply (models add prose and code fences), else None."""
     decoder = json.JSONDecoder()
@@ -74,7 +78,8 @@ def parse_reply(text: str):
     return None
 
 
-def build_prompt(batch: dict, reference: str, *, human: bool, translate: bool = False) -> str:
+def build_prompt(batch: dict, reference: str, *, human: bool, translate: bool = False,
+                 previous: str = "", following: str = "") -> str:
     if human:
         rules = ["这是视频作者上传的人工字幕，文字已经正确：只补标点，不要改动任何字词。"]
     else:
@@ -84,7 +89,11 @@ def build_prompt(batch: dict, reference: str, *, human: bool, translate: bool = 
             "参考材料是根据同一段视频写成的报告，其中的人名、术语、作品名可信；字幕不必和报告措辞一致。",
         ]
     if translate:
-        rules.append("再给每段写中文翻译：忠实、通顺，只译这一段；人名、术语参照参考材料里的译法。")
+        rules.extend([
+            "再为每段写自然、完整的简体中文译文。结合上下文判断多义词、习语和代词所指，避免按单词硬译。",
+            "保留原话里的否定、条件、数字、例子和语气。跨段的句子连起来理解，每段只交回本段的含义。",
+            "人名和术语在整篇中统一。参考材料只帮助确认名称和术语，译文要以原字幕为准。",
+        ])
         output = '输出与输入段号相同的 JSON 对象 {"段号": {"text": "改好的原文", "zh": "中文翻译"}}，每一段都要有。'
     else:
         output = '输出与输入段号相同的 JSON 对象 {"段号": "改好的文本"}，每一段都要有。'
@@ -96,6 +105,12 @@ def build_prompt(batch: dict, reference: str, *, human: bool, translate: bool = 
     ]
     if reference:
         lines += ["", "参考材料（报告）：", reference[:MAX_REFERENCE]]
+    if translate and (previous or following):
+        lines += ["", "邻接字幕只帮助理解语境，不翻译到输出里。"]
+        if previous:
+            lines.append("前一段：" + previous[-300:])
+        if following:
+            lines.append("后一段：" + following[:300])
     if translate:  # the format line above sits before a long report: say it again next to the segments
         lines += ["", '再说一遍输出格式：{"段号": {"text": "改好的原文", "zh": "中文翻译"}}，每一段都要有中文翻译。']
     return "\n".join(lines) + "\n\n" + SEGMENTS_MARK + json.dumps(batch, ensure_ascii=False)
@@ -120,16 +135,28 @@ def fix_segments(segments: list, reference: str, *, human: bool, ask, translate:
     batches = _batches(segments, *((TRANSLATE_BATCH, TRANSLATE_BATCH_CHARS) if translate else (BATCH, BATCH_CHARS)))
 
     def run(indices):
-        prompt = build_prompt({str(i): segments[i]["text"] for i in indices}, reference, human=human,
-                              translate=translate)
+        batch = {str(i): segments[i]["text"] for i in indices}
+        previous = segments[indices.start - 1]["text"] if indices.start else ""
+        following = segments[indices.stop]["text"] if indices.stop < len(segments) else ""
+        prompt = build_prompt(batch, reference, human=human, translate=translate, previous=previous, following=following)
         readable = None
-        for _attempt in range(2):  # one retry when the reply has no JSON, or no translation at all
+        for _attempt in range(2):
             reply = parse_reply(ask(prompt))
-            translated = any(isinstance(value, dict) and value.get("zh") for value in (reply or {}).values())
-            if reply is not None and (translated or not translate):
+            if reply is None:
+                continue
+            if not translate:
                 return indices, reply
-            readable = reply or readable
-        return indices, readable  # an untranslated reply still carries the corrections
+            if readable is None:
+                readable = {}
+            for key, value in reply.items():
+                if key in batch and (key not in readable or _has_translation(batch[key], value)):
+                    readable[key] = value
+            missing = [key for key, text in batch.items() if not _has_translation(text, readable.get(key))]
+            if not missing:
+                break
+            prompt = build_prompt({key: batch[key] for key in missing}, reference, human=human, translate=True,
+                                  previous=previous, following=following)
+        return indices, readable
 
     stats = {"changed": 0, "rejected": 0, "failed_batches": 0, "translated": 0, "batches": len(batches)}
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:

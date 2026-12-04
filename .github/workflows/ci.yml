@@ -48,10 +48,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-          npm install --global @earendil-works/pi-coding-agent@0.85.0
           uv sync --locked
+      - name: Verify the host Agent protocol and dictionary pack without Pi
+        run: uv run pytest backend/tests/agents/test_external.py scripts/test_build_dictionary_pack.py -q
       - name: Generate and export fixtures without model credentials
         run: |
+          npm install --global @earendil-works/pi-coding-agent@0.85.0
           uv run prometheus generate 'https://youtu.be/dQw4w9WgXcQ' --data-dir "$RUNNER_TEMP/知识 库" --no-figures
           uv run prometheus export-web --data-dir "$RUNNER_TEMP/知识 库" --out "$RUNNER_TEMP/发布 内容"
           uv run pytest backend/tests/library/test_web_export.py backend/tests/report/test_pi_run.py backend/tests/fake -q

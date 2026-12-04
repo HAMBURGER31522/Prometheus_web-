@@ -56,14 +56,14 @@ function App() {
         {index.error ? <LoadFailure label="知识库目录" retry={index.retry} />
           : !index.data ? <p className="empty" role="status">正在打开知识库…</p>
           : route.kind === "library" ? <Library notes={index.data} filter={filter} setFilter={setFilter} scroll={scroll} />
-          : note && route.kind === "item" ? <Reader key={note.id} note={note} view={route.view} at={route.at} />
+          : note && route.kind === "item" ? <Reader key={note.id} note={note} view={route.view} at={route.at} raw={route.raw} />
           : <div className="empty"><h1>此笔记不存在</h1><a className="btn" href="/#/library">返回知识库</a></div>}
       </main>
     </div>
   );
 }
 
-function Reader({ note, view, at }: { note: Note; view: string; at?: number }) {
+function Reader({ note, view, at, raw }: { note: Note; view: string; at?: number; raw: boolean }) {
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const bar = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState("");
@@ -80,7 +80,9 @@ function Reader({ note, view, at }: { note: Note; view: string; at?: number }) {
         </div>
         <nav className="web-views" aria-label="阅读视图">
           {available.map((option: View) => (
-            <a className="btn quiet" key={option} href={itemHref(note.id, option)} aria-current={option === active ? "page" : undefined}>
+            <a className="btn quiet" key={option} href={itemHref(note.id, option,
+              option === "report" || (option === "subtitles" && note.resources.subtitles) ? at : undefined,
+              option === active && raw)} aria-current={option === active ? "page" : undefined}>
               {views[option]}
             </a>
           ))}
@@ -107,7 +109,7 @@ function Reader({ note, view, at }: { note: Note; view: string; at?: number }) {
             {active === "report" ? <Report note={note} at={at} />
               : active === "mindmap" && note.resources.mindmap ? <Mindmap note={note} />
               : active === "mindmap" ? <Report note={note} outline />
-              : active === "subtitles" ? <Subtitles note={note} />
+              : active === "subtitles" ? <Subtitles note={note} at={at} requestedRaw={raw} />
               : <div className="empty"><p>这篇笔记没有该视图。</p>{available.map((option) =>
                 <a key={option} className="btn" href={itemHref(note.id, option)}>打开{views[option]}</a>)}</div>}
           </Suspense>

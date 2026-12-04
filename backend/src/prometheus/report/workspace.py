@@ -197,6 +197,8 @@ def _llm(settings: dict) -> dict:
 def _agent(settings: dict) -> dict:
     """The profile's Agent for pi_run.run_task (PLAN 15.4.13); Pi when the settings predate them."""
     agent = runs.agent_of(settings["llm"])
+    if agent["id"] == "external":
+        return {"agent": "external", "external_agent": agent["external_agent"]}
     return {"agent": agent["id"], "access": agent["access"], "base_url": agent["base_url"],
             "context_window": agent["context_window"], "max_tokens": agent["max_tokens"],
             "protocol": agent["protocol"]}

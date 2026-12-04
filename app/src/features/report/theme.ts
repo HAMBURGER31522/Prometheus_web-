@@ -106,6 +106,8 @@ body { margin: 0; }
 .markdown-paper h1 { font-size: clamp(26px, 5vw, 48px); margin: 0 0 28px; }
 .markdown-paper h2 { font-size: 1.38em; margin: 1.8em 0 .55em; }
 .markdown-paper .section-time { color: var(--muted); font: .63em/1 var(--p-mono); white-space: nowrap; }
+.pz-subtitle-link { display: inline-flex; align-items: center; padding: 0 4px; min-height: 44px; margin: 0 0 .6em; border: 0;
+  background: transparent; color: var(--accent); font: 13px/1.45 var(--p-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .paper [data-current-chapter] { scroll-margin-top: 14px; }
 .markdown-paper p, .markdown-paper ul, .markdown-paper ol { max-width: 43em; margin-block: 0 1em; }
 .markdown-paper li + li { margin-top: .35em; }
@@ -188,17 +190,36 @@ const SCRIPT = `
   function toSeconds(label) {
     return label.split(":").reduce(function (total, part) { return total * 60 + Number(part); }, 0);
   }
+  function rangeOf(heading) {
+    if (heading.hasAttribute("data-start")) return [Number(heading.dataset.start), Number(heading.dataset.end)];
+    var match = heading.textContent.match(/(\\d{1,2}:\\d{2}(?::\\d{2})?)\\s*[–—-]\\s*(\\d{1,2}:\\d{2}(?::\\d{2})?)/);
+    return match ? [toSeconds(match[1]), toSeconds(match[2])] : null;
+  }
   var chapterIndex = ${chapterAt.toString()};
   function chapterAt(seconds) {
     var headings = Array.prototype.slice.call(document.querySelectorAll("h2"));
-    var ranges = headings.map(function (heading) {
-      if (heading.hasAttribute("data-start")) return [Number(heading.dataset.start), Number(heading.dataset.end)];
-      var match = heading.textContent.match(/(\\d{1,2}:\\d{2}(?::\\d{2})?)\\s*[–—-]\\s*(\\d{1,2}:\\d{2}(?::\\d{2})?)/);
-      return match ? [toSeconds(match[1]), toSeconds(match[2])] : null;
-    });
-    var index = chapterIndex(ranges, seconds);
+    var index = chapterIndex(headings.map(rangeOf), seconds);
     if (index === null) return null;
     return (headings[index].closest && headings[index].closest("section[id]")) || headings[index];
+  }
+  var hasSubtitleLinks = false;
+  function addSubtitleLinks() {
+    if (hasSubtitleLinks) return;
+    hasSubtitleLinks = true;
+    document.querySelectorAll("h2").forEach(function (heading) {
+      var range = rangeOf(heading);
+      if (!range || !Number.isFinite(range[0]) || range[0] < 0) return;
+      var time = Math.floor(range[0]);
+      var seconds = String(time % 60).padStart(2, "0");
+      var minutes = String(Math.floor(time / 60) % 60).padStart(2, "0");
+      var hours = Math.floor(time / 3600);
+      var link = document.createElement("button");
+      link.type = "button";
+      link.className = "pz-subtitle-link";
+      link.textContent = "对照字幕 " + (hours ? hours + ":" : "") + minutes + ":" + seconds;
+      link.addEventListener("click", function () { post({ type: "open-subtitle", seconds: range[0] }); });
+      heading.after(link);
+    });
   }
 
   addEventListener("message", function (event) {
@@ -210,9 +231,13 @@ const SCRIPT = `
     } else if (data.type === "goto-time" && typeof data.seconds === "number") {
       var chapter = chapterAt(data.seconds);
       if (chapter) {
+        var previous = document.querySelector("[data-current-chapter]");
+        if (previous) previous.removeAttribute("data-current-chapter");
         chapter.dataset.currentChapter = "";
         scrollToElement(chapter);
       }
+    } else if (data.type === "enable-subtitle-links") {
+      addSubtitleLinks();
     } else if (data.type === "zoom" && typeof data.value === "number") {
       zoomTo(data.value);
     }

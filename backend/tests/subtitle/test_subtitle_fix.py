@@ -308,6 +308,24 @@ def test_a_translating_batch_without_any_translation_is_asked_again():
     assert stats["translated"] == 2
 
 
+def test_translation_keeps_valid_lines_and_repairs_only_missing_lines():
+    calls = []
+    answers = iter([
+        {"0": {"text": "You can stay.", "zh": "你可以留下。"}, "1": "If you want."},
+        {"1": {"text": "If you want.", "zh": "如果你愿意。"}},
+    ])
+
+    def ask(prompt):
+        calls.append(json.loads(prompt.split(fix.SEGMENTS_MARK)[1]))
+        return json.dumps(next(answers), ensure_ascii=False)
+
+    fixed, stats = fix.fix_segments(_segments(["You can stay", "if you want"]), "", human=False,
+                                    ask=ask, translate=True)
+    assert calls[1] == {"1": "if you want"}
+    assert [segment["zh"] for segment in fixed] == ["你可以留下。", "如果你愿意。"]
+    assert stats["translated"] == 2
+
+
 def test_the_translating_prompt_repeats_the_format_after_the_reference():
     # Live run 2026-09-27: some batches came back corrected but untranslated, twice in a row.
     # The format line sits before a report of up to 12k characters; say it again near the end.

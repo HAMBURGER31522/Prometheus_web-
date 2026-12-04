@@ -20,6 +20,8 @@ class OneShotError(RuntimeError):
 
 def run_one_shot(work_dir, *, prompt: str, provider: str, model: str, api_key: str,
                  thinking: str, node_exe: str, pi_cli: str, agent_dir, files=(), agent=None) -> str:
+    if agent and (external := agent.get("external_agent")):
+        return external.ask(work_dir, prompt, files=files, thinking=thinking)
     if agent and agent.get("id", "pi") != "pi":  # Codex CLI or Claude Code (PLAN 15.4.13)
         from prometheus.agents import commands, runs
 

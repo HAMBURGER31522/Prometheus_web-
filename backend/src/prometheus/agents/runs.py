@@ -40,6 +40,8 @@ class AgentRunError(RuntimeError):
 
 def agent_of(llm: dict) -> dict:
     """The Agent part of the settings' ``llm`` view: which one, how it connects, where to."""
+    if external := llm.get("external_agent"):
+        return {"id": "external", "external_agent": external}
     return {"id": llm.get("agent") or "pi", "access": llm.get("access") or "key",
             "base_url": llm.get("base_url") or (llm.get("custom") or {}).get("base_url", ""),
             "context_window": llm.get("context_window"), "max_tokens": llm.get("max_tokens"),
@@ -143,14 +145,18 @@ def one_shot(agent: dict, *, prompt: str, model: str, api_key: str, thinking: st
     return _answer(agent["id"], result)
 
 
+def task_prompt(workspace: Path, prompt: str) -> str:
+    skill = workspace / "SKILL.md"
+    attached = SKILL_ATTACHED in prompt  # the chapter prompts carry SKILL.md already (report/full.py)
+    parts = ["" if attached or not skill.is_file() else skill.read_text(encoding="utf-8"), prompt]
+    return "\n\n".join(part for part in parts if part)
+
+
 def task(agent: dict, workspace, prompt: str, *, expect: str, model: str, api_key: str, thinking: str, config_root,
          tools_root, timeout: float) -> Path:
     """Run once in `workspace`; the file `expect` must be there afterwards (as pi_run.run_task)."""
     workspace = Path(workspace)
-    skill = workspace / "SKILL.md"
-    attached = SKILL_ATTACHED in prompt  # the chapter prompts carry SKILL.md already (report/full.py)
-    parts = ["" if attached or not skill.is_file() else skill.read_text(encoding="utf-8"), prompt]
-    result = _start(agent, prompt="\n\n".join(part for part in parts if part), model=model, api_key=api_key,
+    result = _start(agent, prompt=task_prompt(workspace, prompt), model=model, api_key=api_key,
                     thinking=thinking, cwd=workspace, config_root=config_root, tools_root=tools_root, tools=True,
                     write=True, timeout=timeout, system=f"{pi_run.SYSTEM}\n\n{TOOL_NOTES[agent['id']]}")
     with (workspace / "agent.events.jsonl").open("ab") as log:

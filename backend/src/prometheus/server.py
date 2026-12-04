@@ -40,13 +40,17 @@ CORS_ORIGINS = ["http://tauri.localhost", "http://localhost:1420"]
 
 
 class AppState:
-    def __init__(self, fake: bool | None, runtime_dir=None, found_runtime=None):
+    def __init__(self, fake: bool | None, runtime_dir=None, found_runtime=None, *, external_agent=None,
+                 source_subtitles=None, author_asr=None):
         self.data_dir: Path | None = None
         self.config_dir: Path | None = None
         self.queue: TaskQueue | None = None
         self.fake = bool(os.getenv("PROMETHEUS_FAKE") == "1") if fake is None else fake
         self.runtime_dir = Path(runtime_dir) if runtime_dir else None
         self._runtime = found_runtime
+        self.external_agent = external_agent
+        self.source_subtitles = source_subtitles
+        self.author_asr = author_asr
         # The model catalogue's fetch (PLAN 15.4.12): pi.dev by default; the fake backend never goes online.
         self.catalogue_fetch = (lambda url, proxy="": {}) if self.fake else None
         self.catalogue_providers = ["anthropic", "deepseek", "openai"] if self.fake else None
@@ -62,7 +66,7 @@ class AppState:
     def get_runtime(self) -> runtime_mod.Runtime:
         """Resolve node / Pi / ffmpeg on first use (PLAN 15.2-1)."""
         if self._runtime is None:
-            self._runtime = runtime_mod.resolve(self.runtime_dir)
+            self._runtime = runtime_mod.resolve(self.runtime_dir, require_pi=self.external_agent is None)
         return self._runtime
 
     def _pi_cli(self):
@@ -72,26 +76,31 @@ class AppState:
         except runtime_mod.RuntimeConfigError:
             return None
 
-    def initialize(self, data_dir: Path) -> None:
+    def initialize(self, data_dir: Path, *, start_queue: bool = True) -> None:
         self.data_dir = Path(data_dir)
         # Data dirs from before the readable library (M0-M8) move over first.
         migrate.migrate_legacy_layout(self.data_dir)
         paths.init_data_dir(self.data_dir)
         guide.write(self.data_dir)  # 说明.txt for whoever opens the folder (PLAN 15.4.17)
         db.init_db(self.data_dir)
-        pi_models.ensure_models_json(self.data_dir)
-        pi_models.refresh_custom_provider(self.data_dir, pi_cli=self._pi_cli())
-        if catalogue_update.due(self.data_dir):  # at most once a day, in the background (PLAN 15.4.12)
-            self.catalogue_thread = threading.Thread(target=self._update_catalogue, daemon=True)
-            self.catalogue_thread.start()
+        if self.external_agent is None:
+            pi_models.ensure_models_json(self.data_dir)
+            pi_models.refresh_custom_provider(self.data_dir, pi_cli=self._pi_cli())
+            if catalogue_update.due(self.data_dir):  # at most once a day, in the background (PLAN 15.4.12)
+                self.catalogue_thread = threading.Thread(target=self._update_catalogue, daemon=True)
+                self.catalogue_thread.start()
         # Startup recovery (PLAN 7.1): a running row means the process died.
         db.mark_running_as_interrupted(self.data_dir)
         # Subtitles from before the 10–15 s paragraphs are grouped once (PLAN 15.4.10).
         subtitle_paragraphs.convert_library(self.data_dir)
         if self.queue is None:
-            impls = build_fake_impls(self.data_dir) if self.fake else build_real_impls(self.data_dir, runtime=self.get_runtime)
+            impls = build_fake_impls(self.data_dir) if self.fake else build_real_impls(
+                self.data_dir, runtime=self.get_runtime,
+                external_agent=self.external_agent, source_subtitles=self.source_subtitles, author_asr=self.author_asr,
+            )
             self.queue = TaskQueue(self.data_dir, impls)
-            self.queue.start()
+            if start_queue:
+                self.queue.start()
 
     def _update_catalogue(self) -> None:
         try:

@@ -30,9 +30,11 @@ class TaskQueue:
         self._fills = []  # (item id, part) for 「现在生成」, oldest first
         self._stop_requested = False
         self._thread = None
+        self._only_item_id = None
 
-    def start(self) -> None:
+    def start(self, *, only_item_id=None) -> None:
         if self._thread is None:
+            self._only_item_id = only_item_id
             self._thread = threading.Thread(target=self._loop, daemon=True)
             self._thread.start()
 
@@ -123,6 +125,8 @@ class TaskQueue:
 
     def _drain_one(self) -> bool:
         queued = items_store.list_items(self.data_dir, status="queued")
+        if self._only_item_id is not None:
+            queued = [row for row in queued if row["id"] == self._only_item_id]
         with self._lock:
             if self._current is not None:
                 return False

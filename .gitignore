@@ -39,6 +39,7 @@ app/src-tauri/resources/runtime/
 *.db
 data/
 acceptance-output/
+*.dict.json
 
 # Editors / agents
 .vscode/

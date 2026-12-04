@@ -1,14 +1,14 @@
-"""WebVTT to subtitle segments (PLAN 15.4.4): platform subtitles take the place of ASR."""
+"""WebVTT and SubRip to subtitle segments: timed captions can take the place of ASR."""
 
 import html
 import re
 
-_TIMING = re.compile(r"^((?:\d+:)?\d{2}:\d{2}\.\d{3})\s+-->\s+((?:\d+:)?\d{2}:\d{2}\.\d{3})")
+_TIMING = re.compile(r"^((?:\d+:)?\d{2}:\d{2}[.,]\d{3})\s+-->\s+((?:\d+:)?\d{2}:\d{2}[.,]\d{3})")
 _TAG = re.compile(r"<[^>]+>")
 
 
 def _seconds(stamp: str) -> float:
-    parts = [float(part) for part in stamp.split(":")]
+    parts = [float(part) for part in stamp.replace(",", ".").split(":")]
     while len(parts) < 3:
         parts.insert(0, 0.0)
     hours, minutes, seconds = parts

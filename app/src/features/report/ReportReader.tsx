@@ -8,11 +8,12 @@ import { reportThemeVars, themeReport } from "./theme";
 
 type TocItem = { id: string; title: string };
 
-export function ReportReader({ text, at, coverage, onMoment, openExternal, base, label = "精读报告" }: {
+export function ReportReader({ text, at, coverage, onMoment, onSubtitle, openExternal, base, label = "精读报告" }: {
   text: string;
   at?: number;
   coverage?: Coverage | null;
   onMoment?: (seconds: number) => void;
+  onSubtitle?: (seconds: number) => void;
   openExternal?: (href: string) => void;
   base?: string;
   label?: string;
@@ -35,18 +36,21 @@ export function ReportReader({ text, at, coverage, onMoment, openExternal, base,
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow) return;
-      const data = event.data as { type?: string; href?: string; items?: TocItem[] };
+      const data = event.data as { type?: string; href?: string; items?: TocItem[]; seconds?: number };
       if (data?.type === "open-external" && typeof data.href === "string" && /^https?:/.test(data.href)) {
         openExternal?.(data.href);
       } else if (data?.type === "toc") {
         setToc(data.items ?? []);
+        if (onSubtitle) send({ type: "enable-subtitle-links" });
         send({ type: "zoom", value: zoom });
         if (at !== undefined) send({ type: "goto-time", seconds: at });
+      } else if (data?.type === "open-subtitle" && typeof data.seconds === "number" && Number.isFinite(data.seconds) && data.seconds >= 0) {
+        onSubtitle?.(data.seconds);
       }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [at, openExternal, zoom]);
+  }, [at, onSubtitle, openExternal, zoom]);
 
   useEffect(() => {
     send({ type: "zoom", value: zoom });

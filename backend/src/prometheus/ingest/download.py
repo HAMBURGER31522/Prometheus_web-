@@ -24,12 +24,12 @@ def build_ytdlp_opts(platform: str, settings: dict, *, node_exe: str, media: str
         opts["proxy"] = proxy
     if platform == "youtube":
         cookies_file = (network.get("youtube_cookies_file") or "").strip()
-        if not cookies_file:
-            # Fail before any request: YouTube would answer with a bot check anyway.
+        if not cookies_file and not network.get("allow_public_youtube"):
             raise CookiesRequired(
                 "YouTube 需要 cookies.txt：请先在设置里导出 YouTube cookies 文件。"
             )
-        opts["cookiefile"] = cookies_file
+        if cookies_file:
+            opts["cookiefile"] = cookies_file
         opts["js_runtimes"] = {"node": {"path": node_exe}}
     return opts
 

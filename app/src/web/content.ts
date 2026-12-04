@@ -18,8 +18,11 @@ export interface Note {
   resources: Partial<Record<Resource, string>>;
 }
 
-export function itemHref(id: string, view: View, at?: number) {
-  return `/#/items/${id}/${view}${at === undefined ? "" : `?t=${at}`}`;
+export function itemHref(id: string, view: View, at?: number, raw = false) {
+  const params = new URLSearchParams();
+  if (at !== undefined) params.set("t", String(at));
+  if (view === "subtitles" && raw) params.set("raw", "1");
+  return `/#/items/${id}/${view}${params.size ? `?${params}` : ""}`;
 }
 
 export function readRoute() {
@@ -28,9 +31,10 @@ export function readRoute() {
   const [path, search] = hash.split("?", 2);
   const match = /^\/items\/([a-z0-9-]+)\/([^/]+)$/.exec(path);
   if (!match) return { kind: "unknown" } as const;
-  const time = new URLSearchParams(search).get("t");
-  const at = time !== null && /^\d+(\.\d+)?$/.test(time) ? Number(time) : undefined;
-  return { kind: "item", id: match[1], view: match[2], at } as const;
+  const params = new URLSearchParams(search);
+  const time = params.get("t");
+  const at = time !== null && /^\d+(\.\d+)?$/.test(time) && Number.isFinite(Number(time)) ? Number(time) : undefined;
+  return { kind: "item", id: match[1], view: match[2], at, raw: params.get("raw") === "1" } as const;
 }
 
 export function useResource<T>(url: string | undefined, format: "json" | "text") {

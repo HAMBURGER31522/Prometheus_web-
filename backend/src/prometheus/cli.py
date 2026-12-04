@@ -7,7 +7,9 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from prometheus import paths, runtime
+from prometheus.agents.external import ExternalAgent
 from prometheus.ingest.links import parse_url
+from prometheus.ingest.source_subtitles import SourceSubtitles
 from prometheus.library import items
 from prometheus.library.web_export import export_web
 from prometheus.settings import store
@@ -39,18 +41,28 @@ def _generate(args) -> int:
     from prometheus.server import AppState
 
     source = parse_url(args.url)
+    external = ExternalAgent(args.agent_jobs) if args.agent_jobs else None
+    depth = args.depth or ("full" if external else None)
     selected, depth = outputs.from_submit({"outputs": {part: part in args.outputs for part in outputs.PARTS},
-                                           **({"depth": args.depth} if args.depth else {})})
+                                           **({"depth": depth} if depth else {})})
+    captions = None
+    if args.subtitle_file is not None:
+        captions = SourceSubtitles.load(args.subtitle_file, args.source_title, args.subtitle_language,
+                                       args.source_duration)
+    elif args.source_title or args.subtitle_language or args.source_duration is not None:
+        raise ValueError("--source-title、--subtitle-language、--source-duration 需与 --subtitle-file 一起使用")
     data_dir = args.data_dir.resolve()
-    state = AppState(fake=None)
+    state = AppState(fake=None, external_agent=external, source_subtitles=captions, author_asr=args.asr)
     if not state.fake:
         settings = store.load(data_dir)
-        if sys.platform == "linux" and settings["llm"]["agent"] != "pi":
+        if external is None and sys.platform == "linux" and settings["llm"]["agent"] != "pi":
             raise ValueError("Linux 生成使用 Pi 模型配置")
         runtime.activate(state.get_runtime())
     with _author_lock(data_dir):
-        state.initialize(data_dir)
+        state.initialize(data_dir, start_queue=False)
         try:
+            if external is not None:
+                print(f"AGENT_JOBS {external.directory}", flush=True)
             return _run_item(state, source, selected, depth, args)
         finally:
             state.shutdown()
@@ -71,6 +83,7 @@ def _run_item(state, source, selected: dict, depth: str | None, args) -> int:
                               stage=None, stage_detail=None, started_at=None, finished_at=None, notice=None)
         elif existing["status"] == "done" and any(selected[part] and not outputs.of(existing)[part] for part in selected):
             raise ValueError(f"条目 {item_id} 已生成，已有产物选择与请求不同")
+    queue.start(only_item_id=item_id)
     queue.enqueue(item_id)
     last_stage = None
     print(f"ID {item_id}", flush=True)
@@ -94,6 +107,8 @@ def _run_item(state, source, selected: dict, depth: str | None, args) -> int:
                 return 0
             time.sleep(0.2)
     except KeyboardInterrupt:
+        if state.external_agent is not None:
+            state.external_agent.cancel()
         queue.cancel(item_id)
         while queue.is_running(item_id):
             time.sleep(0.1)
@@ -110,6 +125,12 @@ def main() -> int:
     generate.add_argument("--depth", choices=outputs.DEPTHS)
     generate.add_argument("--figures", action=argparse.BooleanOptionalAction)
     generate.add_argument("--retry", action="store_true", help="重试失败或中断的原任务")
+    generate.add_argument("--agent-jobs", type=Path, help="将模型任务交给能读写此目录的 Agent，使用它已有的模型")
+    generate.add_argument("--asr", choices=("local", "cloud"), help="仅对本次生成选择本地转写或必剪")
+    generate.add_argument("--subtitle-file", type=Path, help="导入同一版本视频的 SRT / VTT 字幕")
+    generate.add_argument("--subtitle-language", default="", help="导入字幕的原始语言，例如 en 或 zh-CN")
+    generate.add_argument("--source-title", default="", help="导入字幕时使用的视频原标题")
+    generate.add_argument("--source-duration", type=float, help="导入字幕时视频实长（秒），省略时以字幕终点为准")
     export = commands.add_parser("export-web", help="从现有 PDC 知识库导出公开条目")
     export.add_argument("--data-dir", type=Path, required=True)
     export.add_argument("--out", type=Path, required=True)

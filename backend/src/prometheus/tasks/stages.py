@@ -80,15 +80,19 @@ def _transcribe_custom(work: Path, audio: Path, config: dict) -> Path:
 
 def _from_platform_subtitle(work: Path, subtitle: Path) -> Path:
     """work/subtitle.<lang>.vtt as asr.json, so the transcript stage reads it like any ASR."""
-    import dataclasses
+    language = subtitle.suffixes[-2].lstrip(".") if len(subtitle.suffixes) >= 2 else ""
+    segments = vtt.parse_vtt(subtitle.read_text(encoding="utf-8"))
+    return _caption_asr(work, segments, language.split("-")[0].lower(), engine="youtube-subtitles",
+                        provider="youtube", model=f"YouTube manual subtitles ({language})")
+
+
+def _caption_asr(work: Path, segments: list, language: str, *, engine: str, provider: str, model: str) -> Path:
+    from dataclasses import replace
 
     from prometheus.transcribe.local_whisper import build_asr_run
 
-    language = subtitle.suffixes[-2].lstrip(".") if len(subtitle.suffixes) >= 2 else ""
-    segments = vtt.parse_vtt(subtitle.read_text(encoding="utf-8"))
-    run = build_asr_run({"segments": segments}, model=f"YouTube manual subtitles ({language})",
-                        language=language.split("-")[0].lower(), elapsed_ms=0, engine="youtube-subtitles")
-    run = dataclasses.replace(run, backend="platform", provider="youtube")
+    run = build_asr_run({"segments": segments}, model=model, language=language, elapsed_ms=0, engine=engine)
+    run = replace(run, backend="platform" if provider == "youtube" else "file", provider=provider)
     asr_path = work / "asr.json"
     asr_path.write_text(json.dumps(run.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
     return asr_path
@@ -108,7 +112,7 @@ def _full(row: dict, settings: dict) -> bool:
     return row["depth"] == "full" if row.get("depth") else workspace_mod.full_depth(settings)
 
 
-def build_real_impls(data_dir, runtime=None) -> dict:
+def build_real_impls(data_dir, runtime=None, *, external_agent=None, source_subtitles=None, author_asr=None) -> dict:
     """``runtime``: a resolved Runtime, or a zero-argument callable returning one."""
 
     def _rt():
@@ -121,17 +125,34 @@ def build_real_impls(data_dir, runtime=None) -> dict:
     def _pi_cli() -> str:
         return str(_rt().pi_cli)
 
+    def load_settings():
+        settings = store.load(data_dir)
+        if external_agent is not None:
+            settings["llm"].update(external_agent=external_agent, provider="external", model="host-agent", api_key="")
+            settings["network"]["allow_public_youtube"] = True
+        if author_asr is not None:
+            settings["asr"]["backend"] = author_asr
+        return settings
+
     def resolve(ctx):
+        if source_subtitles is not None:
+            items_store.update_item(data_dir, ctx.item_id, source_title=source_subtitles.title,
+                                    duration_s=source_subtitles.duration_s)
+            return
         row = _row(data_dir, ctx)
         updates = resolve_mod.resolve_stage(
-            _work(data_dir, ctx), row, store.load(data_dir), _node_exe(),
+            _work(data_dir, ctx), row, load_settings(), _node_exe(),
         )
         items_store.update_item(data_dir, ctx.item_id, **updates)
 
     def download(ctx):
         row = _row(data_dir, ctx)
-        settings = store.load(data_dir)
+        settings = load_settings()
         work = _work(data_dir, ctx)
+        if source_subtitles is not None:
+            if row["figures"]:
+                download_mod.download_stage(work, row, settings, _node_exe(), media="video")
+            return
         info = json.loads((work / "source.info.json").read_text(encoding="utf-8"))
         language = platform_subtitles.pick_manual_subtitle(row["platform"], info)
         if language:
@@ -145,11 +166,18 @@ def build_real_impls(data_dir, runtime=None) -> dict:
 
     def video(ctx):
         """「现在生成」 a report with figures (PLAN 15.4.15-5): only the picture; the transcript is there."""
-        download_mod.download_stage(_work(data_dir, ctx), _row(data_dir, ctx), store.load(data_dir), _node_exe(),
+        download_mod.download_stage(_work(data_dir, ctx), _row(data_dir, ctx), load_settings(), _node_exe(),
                                     media="video")
 
     def transcribe(ctx):
         work = _work(data_dir, ctx)
+        if source_subtitles is not None:
+            source = "provided-subtitles"
+            asr_path = _caption_asr(work, source_subtitles.segments, source_subtitles.language,
+                                    engine=source, provider="file", model="Timed subtitle file")
+            items_store.update_item(data_dir, ctx.item_id, transcript_source=source, notice=None)
+            _write_subtitle_files(data_dir, ctx, asr_path)
+            return
         subtitle = platform_subtitles.downloaded_subtitle(work)
         if subtitle is not None:
             asr_path = _from_platform_subtitle(work, subtitle)
@@ -161,7 +189,7 @@ def build_real_impls(data_dir, runtime=None) -> dict:
             raise FileNotFoundError("work/media.* is missing after download")
         wav = to_wav(audio, work / "audio.wav")
         asr_path, notice = None, None
-        asr = store.load(data_dir)["asr"]
+        asr = load_settings()["asr"]
         if asr["backend"] == "cloud":
             try:
                 asr_path = _transcribe_bcut(work, audio)
@@ -207,6 +235,8 @@ def build_real_impls(data_dir, runtime=None) -> dict:
     def _figures(ctx, row, settings) -> tuple:
         """(frames exist, the model sees images): Pi (built-in and custom alike) is asked only with frames."""
         figures = bool(row["figures"]) and (_work(data_dir, ctx) / "frames" / "frames.json").is_file()
+        if external_agent is not None:
+            return figures, figures
         if agent_runs.agent_of(settings["llm"])["id"] != "pi":  # Pi's catalogue cannot speak for them (15.4.13)
             return figures, figures and bool((settings["llm"].get("custom") or {}).get("supports_images"))
         return figures, figures and capability.query_supports_images(
@@ -214,12 +244,12 @@ def build_real_impls(data_dir, runtime=None) -> dict:
         )
 
     def keypoints(ctx):
-        settings = store.load(data_dir)
+        settings = load_settings()
         if _full(_row(data_dir, ctx), settings):  # 「标准」 is the VRA run as it was (PLAN 15.4.11)
             workspace_mod.run_keypoints_stage(data_dir, ctx.item_id, settings, node_exe=_node_exe(), pi_cli=_pi_cli())
 
     def plan(ctx):
-        settings = store.load(data_dir)
+        settings = load_settings()
         row = _row(data_dir, ctx)
         if not _full(row, settings):
             return
@@ -228,7 +258,7 @@ def build_real_impls(data_dir, runtime=None) -> dict:
 
     def report(ctx):
         row = _row(data_dir, ctx)
-        settings = store.load(data_dir)
+        settings = load_settings()
         figures, supports_images = _figures(ctx, row, settings)
 
         def progress(step: str, number: int, total: int) -> None:
@@ -257,7 +287,7 @@ def build_real_impls(data_dir, runtime=None) -> dict:
         items_store.update_item(data_dir, ctx.item_id, report_title=title)
 
     def classify(ctx):
-        settings = store.load(data_dir)
+        settings = load_settings()
         work = _work(data_dir, ctx)
         row = _row(data_dir, ctx)
         report = outputs_mod.of(row)["report"]
@@ -287,10 +317,20 @@ def build_real_impls(data_dir, runtime=None) -> dict:
         )
 
     def mindmap(ctx):
-        mindmap_generate.generate_for_item(
-            data_dir, ctx.item_id, _row(data_dir, ctx), store.load(data_dir)["llm"],
+        complete = mindmap_generate.generate_for_item(
+            data_dir, ctx.item_id, _row(data_dir, ctx), load_settings()["llm"],
             node_exe=_node_exe(), pi_cli=_pi_cli(),
         )
+        if external_agent is not None and not complete:
+            raise RuntimeError(_row(data_dir, ctx).get("mindmap_error") or "思维导图未完成")
+
+    def fix_subtitles(ctx):
+        complete = subtitle_fix.fix_for_item(
+            data_dir, ctx.item_id, _row(data_dir, ctx), load_settings()["llm"],
+            node_exe=_node_exe(), pi_cli=_pi_cli(),
+        )
+        if external_agent is not None and not complete:
+            raise RuntimeError("字幕纠错或翻译未完成，检查本次 Agent 任务的回答")
 
     return {
         "resolve": resolve,
@@ -303,10 +343,7 @@ def build_real_impls(data_dir, runtime=None) -> dict:
         "plan": plan,
         "report": report,
         "finalize": finalize,
-        "subtitle_fix": lambda ctx: subtitle_fix.fix_for_item(
-            data_dir, ctx.item_id, _row(data_dir, ctx), store.load(data_dir)["llm"],
-            node_exe=_node_exe(), pi_cli=_pi_cli(),
-        ),
+        "subtitle_fix": fix_subtitles,
         "classify": classify,
         "mindmap": mindmap,
         "publish": lambda ctx: publish_mod.publish(data_dir, ctx.item_id),

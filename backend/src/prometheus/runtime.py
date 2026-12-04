@@ -76,7 +76,7 @@ def _from_toolchain(env) -> Runtime:
     )
 
 
-def resolve(runtime_dir, env=None) -> Runtime:
+def resolve(runtime_dir, env=None, *, require_pi: bool = True) -> Runtime:
     env = os.environ if env is None else env
     if runtime_dir:
         found = _from_bundle(plain_path(runtime_dir))
@@ -86,12 +86,14 @@ def resolve(runtime_dir, env=None) -> Runtime:
         )
     else:
         found = _from_toolchain(env)
+    required = ("node", "pi_cli", "ffmpeg", "ffprobe") if require_pi else ("node", "ffmpeg", "ffprobe")
     missing = [
-        name for name in ("node", "pi_cli", "ffmpeg", "ffprobe")
+        name for name in required
         if getattr(found, name) is None or not getattr(found, name).is_file()
     ]
     if missing:
-        help_text = ("请检查 PATH 中的 Node、Pi、ffmpeg 和 ffprobe。"
+        help_text = ("请检查开发运行时或 PATH。" if not require_pi else
+                     "请检查 PATH 中的 Node、Pi、ffmpeg 和 ffprobe。"
                      if sys.platform == "linux" and not runtime_dir else "请重新安装 Prometheus。")
         raise RuntimeConfigError(f"找不到运行时组件：{', '.join(missing)}。{help_text}")
     return found

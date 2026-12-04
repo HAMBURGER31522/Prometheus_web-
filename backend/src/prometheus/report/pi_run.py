@@ -107,6 +107,15 @@ def run_task(workspace, prompt: str, *, expect: str, llm: dict, prefix: list, ag
     """Run Pi once in `workspace` with `prompt`; the file `expect` must be there afterwards."""
     workspace = Path(workspace)
     workspace.mkdir(parents=True, exist_ok=True)
+    if external := llm.get("external_agent"):
+        from prometheus.agents.external import ExternalAgentError
+        from prometheus.agents.runs import task_prompt
+
+        try:
+            return external.write(workspace, f"{SYSTEM}\n\n{task_prompt(workspace, prompt)}", expect=expect,
+                                  thinking=llm.get("thinking") or "medium", timeout=timeout)
+        except ExternalAgentError as exc:
+            raise PiRunError(str(exc)) from exc
     if llm.get("agent", "pi") != "pi":  # Codex CLI or Claude Code (PLAN 15.4.13)
         from prometheus.agents import commands, runs
 
