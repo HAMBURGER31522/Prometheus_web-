@@ -1,0 +1,173 @@
+{
+  "points_total": 33,
+  "written": 33,
+  "skipped": [],
+  "uncovered": [],
+  "skipped_spans": [
+    {
+      "reason": "重复",
+      "start_ms": 7340,
+      "end_ms": 11420
+    },
+    {
+      "reason": "重复",
+      "start_ms": 20480,
+      "end_ms": 27180
+    },
+    {
+      "reason": "重复",
+      "start_ms": 115300,
+      "end_ms": 126180
+    },
+    {
+      "reason": "重复",
+      "start_ms": 143360,
+      "end_ms": 150300
+    },
+    {
+      "reason": "技术故障",
+      "start_ms": 199120,
+      "end_ms": 210720
+    },
+    {
+      "reason": "重复",
+      "start_ms": 228890,
+      "end_ms": 252890
+    },
+    {
+      "reason": "技术故障",
+      "start_ms": 233890,
+      "end_ms": 243890
+    }
+  ],
+  "chapters": [
+    {
+      "number": 1,
+      "title": "悖论开场：和平主义者为何赞成牺牲当下",
+      "points": 7,
+      "chars": 1761,
+      "minutes": 1.85,
+      "chars_per_minute": 951.9,
+      "copy_ratio": 0.0,
+      "rounds": 2,
+      "missing": [],
+      "weak": [],
+      "review": {
+        "questions": 13,
+        "answered": 2,
+        "background": 3,
+        "revised": true,
+        "reverted": false
+      }
+    },
+    {
+      "number": 2,
+      "title": "例外的诞生：面对希特勒时原则是否还能坚持",
+      "points": 4,
+      "chars": 2565,
+      "minutes": 1.2,
+      "chars_per_minute": 2137.5,
+      "copy_ratio": 0.0,
+      "rounds": 2,
+      "missing": [],
+      "weak": [],
+      "review": {
+        "questions": 15,
+        "answered": 3,
+        "background": 9,
+        "revised": true,
+        "reverted": false
+      }
+    },
+    {
+      "number": 3,
+      "title": "滑坡与豪赌：为了避免末日能否先发动战争",
+      "points": 6,
+      "chars": 2657,
+      "minutes": 1.83,
+      "chars_per_minute": 1449.3,
+      "copy_ratio": 0.0,
+      "rounds": 2,
+      "missing": [],
+      "weak": [],
+      "review": {
+        "questions": 17,
+        "answered": 4,
+        "background": 8,
+        "revised": true,
+        "reverted": false
+      }
+    },
+    {
+      "number": 4,
+      "title": "核时代的觉醒：从抢先动手到约束自身",
+      "points": 6,
+      "chars": 2596,
+      "minutes": 1.2,
+      "chars_per_minute": 2163.3,
+      "copy_ratio": 0.0,
+      "rounds": 0,
+      "missing": [],
+      "weak": [],
+      "review": {
+        "questions": 11,
+        "answered": 5,
+        "background": 5,
+        "revised": true,
+        "reverted": false
+      }
+    },
+    {
+      "number": 5,
+      "title": "把自己变成代价：晚年的反核行动",
+      "points": 5,
+      "chars": 1974,
+      "minutes": 1.0,
+      "chars_per_minute": 1974.0,
+      "copy_ratio": 0.0,
+      "rounds": 0,
+      "missing": [],
+      "weak": [],
+      "review": {
+        "questions": 14,
+        "answered": 4,
+        "background": 5,
+        "revised": true,
+        "reverted": false
+      }
+    },
+    {
+      "number": 6,
+      "title": "留给所有人的问题：如何面对不确定的未来",
+      "points": 5,
+      "chars": 2440,
+      "minutes": 1.15,
+      "chars_per_minute": 2121.7,
+      "copy_ratio": 0.0,
+      "rounds": 2,
+      "missing": [],
+      "weak": [],
+      "review": {
+        "questions": 6,
+        "answered": 2,
+        "background": 4,
+        "revised": true,
+        "reverted": false
+      }
+    }
+  ],
+  "problems": {
+    "ledger": [],
+    "unassigned_spans": [],
+    "plan": []
+  },
+  "viewpoints": {
+    "points": 9,
+    "links": 0,
+    "kept": 0,
+    "dropped": 0,
+    "unsourced": 0,
+    "unreachable": 0,
+    "unrelated": 0
+  }
+}

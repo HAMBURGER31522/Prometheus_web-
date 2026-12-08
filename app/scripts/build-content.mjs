@@ -3,7 +3,10 @@ import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 import MarkdownIt from "markdown-it";
-import { parseSrt, readJson, toSrt, toTxt, validateSegments, validateTree } from "./content-formats.mjs";
+import { readSiteConfig } from "./check-cf.mjs";
+import {
+  collectTreeNodes, formatShortClock, parseSrt, readJson, toSrt, toTxt, treeToMarkdown, validateSegments, validateTree,
+} from "./content-formats.mjs";
 
 const app = fileURLToPath(new URL("../", import.meta.url));
 const content = resolve(app, "../content");
@@ -48,6 +51,15 @@ markdown.renderer.rules.image = (tokens, index, options, env, renderer) => {
   return defaultImage(tokens, index, options, env, renderer);
 };
 
+function parseTimestamp(label) {
+  const match = /^\[?(?:(\d+):)?(\d{1,3}):([0-5]\d)\]?\s+/.exec(label);
+  if (!match) return null;
+  return {
+    raw: match[0],
+    seconds: Number(match[1] || 0) * 3600 + Number(match[2]) * 60 + Number(match[3]),
+  };
+}
+
 function markdownPage(text, title, file, files) {
   const escape = markdown.utils.escapeHtml;
   const env = { file, files, images: 0 };
@@ -58,21 +70,31 @@ function markdownPage(text, title, file, files) {
   }
   let section = null;
   let lastTime;
+  const chapters = [];
   for (const [index, token] of tokens.entries()) {
     if (token.type === "heading_open" && /^h[2-6]$/.test(token.tag)) {
       token.attrSet("id", `section-${index}`);
       const heading = tokens[index + 1];
-      const timestamp = /^\[?(?:(\d+):)?(\d{1,3}):([0-5]\d)\]?\s+/.exec(heading.content);
+      const timestamp = parseTimestamp(heading.content);
+      if (token.tag === "h2") {
+        const cleanTitle = timestamp ? heading.content.slice(timestamp.raw.length).trim() : heading.content.trim();
+        if (cleanTitle) {
+          chapters.push({
+            title: cleanTitle,
+            ...(timestamp ? { time: timestamp.seconds } : {}),
+          });
+        }
+      }
       if (token.tag === "h2" && timestamp) {
-        const seconds = Number(timestamp[1] || 0) * 3600 + Number(timestamp[2]) * 60 + Number(timestamp[3]);
+        const seconds = timestamp.seconds;
         if (section && seconds >= lastTime) section.attrSet("data-end", String(seconds));
         token.attrSet("data-start", String(seconds));
         token.attrSet("data-end", String(Number.MAX_SAFE_INTEGER));
         const opening = heading.children[0];
-        if (opening?.type === "text" && opening.content.startsWith(timestamp[0])) {
+        if (opening?.type === "text" && opening.content.startsWith(timestamp.raw)) {
           const time = new token.constructor("html_inline", "", 0);
-          time.content = `<span class="section-time">${escape(timestamp[0].trim())}</span> `;
-          opening.content = opening.content.slice(timestamp[0].length);
+          time.content = `<span class="section-time">${escape(timestamp.raw.trim())}</span> `;
+          opening.content = opening.content.slice(timestamp.raw.length);
           heading.children.unshift(time);
         }
         section = token;
@@ -96,7 +118,34 @@ function markdownPage(text, title, file, files) {
   const body = markdown.renderer.render(tokens, markdown.options, env)
     .replaceAll('<table class="markdown-table">', '<div class="markdown-table"><table>')
     .replaceAll("</table>", "</table></div>");
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title></head><body><main class="paper markdown-paper">${body}</main></body></html>\n`;
+  return {
+    html: `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title></head><body><main class="paper markdown-paper">${body}</main></body></html>\n`,
+    chapters,
+  };
+}
+
+function extractHtmlChapters(dom) {
+  const out = [];
+  for (const heading of dom.window.document.querySelectorAll("h2")) {
+    const clone = heading.cloneNode(true);
+    for (const num of clone.querySelectorAll(".num, .section-time")) num.remove();
+    const text = clone.textContent.replace(/\s+/g, " ").trim();
+    if (!text) continue;
+    let time;
+    if (heading.hasAttribute("data-start")) {
+      const start = Number(heading.getAttribute("data-start"));
+      if (Number.isFinite(start) && start >= 0) time = start;
+    } else {
+      const range = /(\d{1,2}):(\d{2})(?::(\d{2}))?\s*[–—-]/.exec(heading.textContent);
+      if (range) {
+        time = range[3] !== undefined
+          ? Number(range[1]) * 3600 + Number(range[2]) * 60 + Number(range[3])
+          : Number(range[1]) * 60 + Number(range[2]);
+      }
+    }
+    out.push({ title: text, ...(time !== undefined ? { time } : {}) });
+  }
+  return out;
 }
 
 async function assetFiles(dir, prefix = "assets") {
@@ -107,6 +156,85 @@ async function assetFiles(dir, prefix = "assets") {
     if (entry.isFile() && images.test(entry.name)) paths.push(name);
   }
   return paths.sort();
+}
+
+function categorySlug(name, index) {
+  const ascii = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return ascii || `cat-${index + 1}`;
+}
+
+function buildPdcChannelFiles(rows, site) {
+  const byCategory = new Map();
+  for (const row of rows) {
+    const list = byCategory.get(row.category) ?? [];
+    list.push(row);
+    byCategory.set(row.category, list);
+  }
+  const categories = [...byCategory.keys()].sort((a, b) => a.localeCompare(b, "zh-CN"));
+  const categoryFiles = new Map();
+  const baseUrl = site.productionUrl || "";
+
+  const llmsLines = [
+    `# ${site.name} — PDC Parallel Data Channel`,
+    "",
+    "> 面向人类与云端 AI（Muse / Hark / Agent）的公开视频知识库。按 PDC 渐进式披露组织：先读本页总览，再按分类或 `/content/index.json` 定位单篇，按需直读纯文本总结、思维导图大纲与时间码字幕。",
+    "",
+    "## 第 1 层 · 全局机器索引",
+    "",
+    `- [全部条目结构化索引 (JSON)](${baseUrl}/content/index.json) — 共 ${rows.length} 篇`,
+  ];
+
+  if (categories.length > 0) {
+    llmsLines.push("", "## 第 2 层 · 分类目录", "");
+    categories.forEach((category, idx) => {
+      const slug = categorySlug(category, idx);
+      const items = byCategory.get(category);
+      const relPath = `/content/categories/${slug}.md`;
+      llmsLines.push(`- [${category} (${items.length} 篇)](${baseUrl}${relPath})`);
+
+      const catMd = [
+        `# ${category}`,
+        "",
+        `共 ${items.length} 篇公开笔记。`,
+        "",
+        ...items.flatMap((row) => {
+          const pillars = [
+            row.resources.markdown ? `[文章总结 MD](${baseUrl}${row.resources.markdown})` : row.resources.report ? `[文章总结 HTML](${baseUrl}${row.resources.report})` : null,
+            row.resources.outline ? `[思维导图 MD](${baseUrl}${row.resources.outline})` : null,
+            row.resources.mindmap ? `[思维导图 JSON](${baseUrl}${row.resources.mindmap})` : null,
+            row.resources.txt ? `[字幕 TXT](${baseUrl}${row.resources.txt})` : null,
+            row.resources.srt ? `[字幕 SRT](${baseUrl}${row.resources.srt})` : null,
+          ].filter(Boolean).join(" · ");
+          return [
+            `## ${row.date} · ${row.title}`,
+            ...(row.description ? ["", row.description] : []),
+            ...(row.source ? ["", `- 原始视频：${row.source}`] : []),
+            `- 网页阅读：${baseUrl || ""}${row.href}`,
+            `- PDC 通道：${pillars}`,
+            "",
+          ];
+        }),
+      ];
+      categoryFiles.set(`content/categories/${slug}.md`, `${catMd.join("\n").trim()}\n`);
+    });
+  }
+
+  if (rows.length > 0) {
+    llmsLines.push("", "## 第 3 层 · 条目直达通道（文章总结 · 思维导图 · 字幕）", "");
+    for (const row of rows) {
+      const channels = [
+        row.resources.markdown ? `[总结.md](${baseUrl}${row.resources.markdown})` : row.resources.report ? `[总结.html](${baseUrl}${row.resources.report})` : null,
+        row.resources.outline ? `[导图.md](${baseUrl}${row.resources.outline})` : null,
+        row.resources.txt ? `[字幕.txt](${baseUrl}${row.resources.txt})` : null,
+      ].filter(Boolean).join(" | ");
+      llmsLines.push(`- **${row.title}** (${row.date} · ${row.category})${row.description ? `：${row.description}` : ""} — ${channels}`);
+    }
+  }
+
+  return {
+    llmsTxt: `${llmsLines.join("\n").trim()}\n`,
+    categoryFiles,
+  };
 }
 
 async function inspect(root, id) {
@@ -145,6 +273,8 @@ async function inspect(root, id) {
   const url = (file) => `/content/${id}/${file.split("/").map(encodeURIComponent).join("/")}`;
   const generated = new Map();
   const resources = {};
+  let chapters = [];
+  let nodes = [];
   const text = (file) => readFile(join(dir, file), "utf8");
   const json = (file) => readJson(join(dir, file), `${input}/${file}`);
   const expose = (role, file) => {
@@ -153,7 +283,8 @@ async function inspect(root, id) {
   if (files.has("summary.md")) {
     const summary = await text("summary.md");
     if (!summary.trim()) fail(`${input}/summary.md`, "正文", "需要可读正文");
-    const html = markdownPage(summary, title, `${input}/summary.md`, files);
+    const rendered = markdownPage(summary, title, `${input}/summary.md`, files);
+    chapters = rendered.chapters;
     if (!description) {
       const tokens = markdown.parse(summary, {});
       const first = tokens.findIndex((token) => token.type === "paragraph_open");
@@ -161,7 +292,7 @@ async function inspect(root, id) {
         .filter((token) => token.type === "text" || token.type === "code_inline")
         .map((token) => token.content).join(" ").slice(0, 240).trim();
     }
-    if (!files.has("report.html")) generated.set("report.html", html);
+    if (!files.has("report.html")) generated.set("report.html", rendered.html);
   }
   if (files.has("report.html")) {
     const html = await text("report.html");
@@ -172,6 +303,10 @@ async function inspect(root, id) {
         const image = el.localName !== "a";
         const src = el.getAttribute("src") ?? el.getAttribute("href") ?? el.getAttribute("xlink:href");
         if (src) localRef(src, `${input}/report.html`, files, image);
+      }
+      if (!chapters.some((ch) => ch.time !== undefined)) {
+        const htmlChapters = extractHtmlChapters(dom);
+        if (htmlChapters.length) chapters = htmlChapters;
       }
     } finally {
       dom.window.close();
@@ -187,16 +322,22 @@ async function inspect(root, id) {
     }
     expose("coverage", "coverage.json");
   }
+  let parsedTree;
   if (files.has("mindmap.json")) {
-    validateTree(await json("mindmap.json"), `${input}/mindmap.json`);
+    parsedTree = validateTree(await json("mindmap.json"), `${input}/mindmap.json`);
+    nodes = collectTreeNodes(parsedTree);
     expose("mindmap", "mindmap.json");
   }
   if (files.has("mindmap.md")) {
     const outline = await text("mindmap.md");
     if (!outline.trim()) fail(`${input}/mindmap.md`, "大纲", "需要可读正文");
-    if (!resources.mindmap) generated.set("outline.html", markdownPage(outline, title, `${input}/mindmap.md`, files));
+    if (!resources.mindmap) generated.set("outline.html", markdownPage(outline, title, `${input}/mindmap.md`, files).html);
     expose("outline", "mindmap.md");
     expose("outlineHtml", "outline.html");
+  } else if (parsedTree) {
+    // PDC completeness: auto-derive Markdown outline from mindmap.json when mindmap.md is omitted.
+    generated.set("mindmap.md", treeToMarkdown(parsedTree));
+    expose("outline", "mindmap.md");
   }
   const srt = files.has("subtitles.srt") ? parseSrt(await text("subtitles.srt"), `${input}/subtitles.srt`) : undefined;
   const raw = files.has("segments.raw.json")
@@ -226,13 +367,27 @@ async function inspect(root, id) {
     : resources.subtitles || resources.txt ? "subtitles" : null;
   if (!view) fail(input, "成果", "需要可读的总结、导图或字幕");
   const row = {
-    id, title: title.trim(), date: published, category: meta.category?.trim() || "未分类",
-    source, tags, description, uploader, duration_s, href: `/#/items/${id}/${view}`, resources,
+    id,
+    title: title.trim(),
+    date: published,
+    category: meta.category?.trim() || "未分类",
+    source,
+    tags,
+    description,
+    uploader,
+    duration_s,
+    href: `/#/items/${id}/${view}`,
+    resources,
+    ...(chapters.length ? { chapters: chapters.slice(0, 24) } : {}),
+    ...(nodes.length ? { nodes: nodes.slice(0, 32) } : {}),
   };
   return { dir, row, files, generated };
 }
 
+export { formatShortClock };
+
 export async function buildContent({ root = content, out = dist, check = false } = {}) {
+  const site = await readSiteConfig();
   const entries = await readdir(root, { withFileTypes: true }).catch((error) => {
     if (error.code === "ENOENT") return [];
     throw error;
@@ -250,7 +405,9 @@ export async function buildContent({ root = content, out = dist, check = false }
     }
   }
   if (errors.length) fail(errors.join(", "), "大小", "超过 Cloudflare 单文件 25 MiB 限制");
-  const assetCount = items.reduce((count, item) => count + item.files.size + item.generated.size, 2);
+  const rows = items.map(({ row }) => row);
+  const pdc = buildPdcChannelFiles(rows, site);
+  const assetCount = items.reduce((count, item) => count + item.files.size + item.generated.size, 2 + pdc.categoryFiles.size);
   if (assetCount > 20_000) fail("content", "资源数", "超过 Workers 免费方案的 20,000 文件限制");
   if (!check) {
     await mkdir(join(out, "content"), { recursive: true });
@@ -263,9 +420,13 @@ export async function buildContent({ root = content, out = dist, check = false }
       }
       for (const [file, value] of generated) await writeFile(join(dest, file), value);
     }
-    const index = items.map(({ row }) => row);
-    await writeFile(join(out, "content/index.json"), `${JSON.stringify(index, null, 2)}\n`);
-    await writeFile(join(out, "llms.txt"), "# Prometheus\n\n> 公开学习笔记。\n\n- [条目索引](/content/index.json)\n");
+    for (const [relPath, textValue] of pdc.categoryFiles) {
+      const fullPath = join(out, relPath);
+      await mkdir(dirname(fullPath), { recursive: true });
+      await writeFile(fullPath, textValue);
+    }
+    await writeFile(join(out, "content/index.json"), `${JSON.stringify(rows, null, 2)}\n`);
+    await writeFile(join(out, "llms.txt"), pdc.llmsTxt);
   }
   console.log(`Content ${check ? "checked" : "built"}: ${items.length} entries, ${assetCount} files`);
 }

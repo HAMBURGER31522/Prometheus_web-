@@ -33,11 +33,39 @@ def test_longman_header_popups_do_not_replace_primary_meanings():
     html = (
         '<div class="lm6"><span class="entry"><span class="entryhead">arrive'
         '<span class="buttons"><span>navigation</span><span>nested popup</span></span>'
-        '<span> /əˈraɪv/</span></span><span class="sense">'
+        '<span> /əˈraɪv/ </span></span><span class="pos">verb</span><span class="sense">'
         '<span class="def">to reach a place</span><span class="defcn">到达</span>'
         '<expen>We arrived early.</expen><expcn>我们早到了。</expcn></span></span></div>'
     )
-    assert converter.article_text(html) == "arrive /əˈraɪv/\nto reach a place\n到达\nWe arrived early.\n我们早到了。"
+    assert converter.article_text(html) == "arrive /əˈraɪv/ verb\nto reach a place\n到达\nWe arrived early.\n我们早到了。"
+    assert converter.read_article("arrive", html) == {
+        "headword": "arrive",
+        "phonetic": "/əˈraɪv/",
+        "text": "verb\n\n1. 到达\nto reach a place\n例句 We arrived early.\n我们早到了。",
+    }
+
+
+def test_oxford_follows_opaque_keys_and_recovers_printed_lemma_and_sense():
+    html = (
+        '<div class="entry t-oalecd10"><span class="t-h">arrive</span><span class="t-pos">verb</span>'
+        '<span class="t-phon">/əˈraɪv/</span><div class="t-def"><span class="t-eng">to reach a place</span>'
+        '<span class="t-chn">到达</span></div><span class="t-x"><span class="t-eng">We arrived early.</span>'
+        '<span class="t-chn">我们早到了。</span></span><div class="t-nav">Navigation</div></div>'
+    )
+    dictionary = Dictionary([("arrived", "@@@LINK=HKOUPLINK1"), ("HKOUPLINK1", html)])
+    assert converter.select_entries(dictionary, {"arrived"}) == {"arrived": {
+        "headword": "arrive", "phonetic": "/əˈraɪv/", "text": "verb\n\n1. 到达\nto reach a place\n例句 We arrived early.\n我们早到了。",
+    }}
+
+
+def test_discover_content_subtitles_scans_published_entries(tmp_path):
+    first = tmp_path / "alpha"
+    first.mkdir()
+    (first / "segments.json").write_text('[{"start":0,"end":1,"text":"balance"}]', encoding="utf-8")
+    second = tmp_path / "beta"
+    second.mkdir()
+    (second / "subtitles.srt").write_text("1\n00:00:00,000 --> 00:00:01,000\nflow\n", encoding="utf-8")
+    assert converter.discover_content_subtitles(tmp_path) == [first / "segments.json", second / "subtitles.srt"]
 
 
 def test_clipping_counts_utf16_code_units_for_the_browser():

@@ -1,0 +1,298 @@
+{
+  "points_total": 387,
+  "written": 378,
+  "skipped": [
+    {
+      "id": "K374",
+      "reason": "技术故障",
+      "text": "克苏鲁课程因杂音太大而没有录播，讲者表示会再开一节，也可以分享课件；直播时讲者觉得音质尚可，后来发现杂音很大，便没有剪辑并丢弃了录制片段。",
+      "start_ms": 5804110,
+      "end_ms": 5825150
+    },
+    {
+      "id": "K375",
+      "reason": "寒暄与课堂管理",
+      "text": "有人询问这节课是否会有录播，回答是应该会有。",
+      "start_ms": 5977730,
+      "end_ms": 5981830
+    },
+    {
+      "id": "K376",
+      "reason": "广告推广",
+      "text": "课程涵盖犹太密传、神车意向的修行、自我进化、天使殿堂与神明封印的理解、佐哈尔隐喻解读，并展示大师手稿。",
+      "start_ms": 6031030,
+      "end_ms": 6045470
+    },
+    {
+      "id": "K377",
+      "reason": "广告推广",
+      "text": "课程安排基罗伯祷告仪式和圣灵祷告仪式。",
+      "start_ms": 6045470,
+      "end_ms": 6049130
+    },
+    {
+      "id": "K378",
+      "reason": "广告推广",
+      "text": "课程会加入犹太魔法体验，讲解犹太护符、护身符和魔法道具的制作。",
+      "start_ms": 6049130,
+      "end_ms": 6062110
+    },
+    {
+      "id": "K379",
+      "reason": "广告推广",
+      "text": "课程可能加入死亡之术或知识之术，并讲解知识之术在卡巴拉生命中的应用。",
+      "start_ms": 6062110,
+      "end_ms": 6072690
+    },
+    {
+      "id": "K380",
+      "reason": "广告推广",
+      "text": "课程涉及各阶位恶魔、逆元制、地狱及其统治者的名称、72天使的连接方式和阴影面。",
+      "start_ms": 6072690,
+      "end_ms": 6083110
+    },
+    {
+      "id": "K381",
+      "reason": "广告推广",
+      "text": "课程将72恶魔或天使的连接方式分为言习占卜、冥想咒语和招潜三种，重点讲招潜，以及印记导文、门户开闭和灵体形象查询。",
+      "start_ms": 6083110,
+      "end_ms": 6097410
+    },
+    {
+      "id": "K382",
+      "reason": "广告推广",
+      "text": "计划长期整理一张对照表，将希伯来原名与卡巴拉体系中的意识状态、神明、朱天领域、逆元制、神秘数字、颜色、埃及和印度神祇、动植物、宝石、魔法熏香、地瞻、身体部位、塔罗及几何图形等对应起来。",
+      "start_ms": 6109130,
+      "end_ms": 6135210
+    }
+  ],
+  "uncovered": [],
+  "patched": [
+    {
+      "number": 1,
+      "title": "卡巴拉的来历：从犹太密传走向多种神秘学传统",
+      "points": 34,
+      "targeted": true,
+      "missing": [],
+      "weak": [],
+      "thin": [],
+      "incomplete": {
+        "K019": [
+          "转写将卡布拉分为以K"
+        ]
+      },
+      "links": {
+        "points": 3,
+        "links": 3,
+        "kept": 3,
+        "dropped": 0,
+        "unsourced": 0,
+        "unreachable": 0,
+        "unrelated": 0
+      }
+    },
+    {
+      "number": 2,
+      "title": "先认清地图：支柱、世界、灵魂与修行路径",
+      "points": 39,
+      "targeted": true,
+      "missing": [],
+      "weak": [],
+      "thin": [],
+      "incomplete": {},
+      "links": {
+        "points": 4,
+        "links": 4,
+        "kept": 4,
+        "dropped": 0,
+        "unsourced": 0,
+        "unreachable": 0,
+        "unrelated": 0
+      }
+    },
+    {
+      "number": 3,
+      "title": "七十二神名从何而来：字母、数字与四世界的解释",
+      "points": 55,
+      "targeted": true,
+      "missing": [],
+      "weak": [],
+      "thin": [],
+      "incomplete": {},
+      "links": {
+        "points": 2,
+        "links": 2,
+        "kept": 2,
+        "dropped": 0,
+        "unsourced": 0,
+        "unreachable": 0,
+        "unrelated": 0
+      }
+    },
+    {
+      "number": 4,
+      "title": "十个原字如何连接神性、天使与物质世界",
+      "points": 17,
+      "targeted": false,
+      "missing": [],
+      "weak": [],
+      "thin": [],
+      "incomplete": {},
+      "links": {
+        "points": 2,
+        "links": 3,
+        "kept": 3,
+        "dropped": 0,
+        "unsourced": 0,
+        "unreachable": 0,
+        "unrelated": 0
+      }
+    },
+    {
+      "number": 5,
+      "title": "为什么先谈冥想：意识训练与理论基础",
+      "points": 18,
+      "targeted": true,
+      "missing": [],
+      "weak": [],
+      "thin": [],
+      "incomplete": {},
+      "links": {
+        "points": 4,
+        "links": 4,
+        "kept": 4,
+        "dropped": 0,
+        "unsourced": 0,
+        "unreachable": 0,
+        "unrelated": 0
+      }
+    },
+    {
+      "number": 6,
+      "title": "从呼吸到震动：基础冥想与星形仪式的练习次序",
+      "points": 82,
+      "targeted": true,
+      "missing": [],
+      "weak": [],
+      "thin": [],
+      "incomplete": {
+        "K167": [
+          "讲者提到相式"
+        ]
+      },
+      "links": {
+        "points": 4,
+        "links": 4,
+        "kept": 2,
+        "dropped": 2,
+        "unsourced": 2,
+        "unreachable": 2,
+        "unrelated": 0
+      }
+    },
+    {
+      "number": 7,
+      "title": "闪电之路：把上层力量观想为身体中的路径",
+      "points": 22,
+      "targeted": true,
+      "missing": [],
+      "weak": [],
+      "thin": [],
+      "incomplete": {},
+      "links": {
+        "points": 3,
+        "links": 3,
+        "kept": 3,
+        "dropped": 0,
+        "unsourced": 0,
+        "unreachable": 0,
+        "unrelated": 0
+      }
+    },
+    {
+      "number": 8,
+      "title": "护符怎样获得意义：对应关系、择时与制作仪式",
+      "points": 40,
+      "targeted": true,
+      "missing": [],
+      "weak": [],
+      "thin": [],
+      "incomplete": {},
+      "links": {
+        "points": 1,
+        "links": 1,
+        "kept": 1,
+        "dropped": 0,
+        "unsourced": 0,
+        "unreachable": 0,
+        "unrelated": 0
+      }
+    },
+    {
+      "number": 9,
+      "title": "天使召唤的完整次序：选定对象、开启仪式再遣散",
+      "points": 39,
+      "targeted": true,
+      "missing": [],
+      "weak": [],
+      "thin": [],
+      "incomplete": {},
+      "links": {
+        "points": 4,
+        "links": 5,
+        "kept": 3,
+        "dropped": 2,
+        "unsourced": 2,
+        "unreachable": 2,
+        "unrelated": 0
+      }
+    },
+    {
+      "number": 10,
+      "title": "回看生命树：十个原字、天使阶序与三道面纱",
+      "points": 27,
+      "targeted": false,
+      "missing": [],
+      "weak": [],
+      "thin": [],
+      "incomplete": {},
+      "links": {
+        "points": 5,
+        "links": 5,
+        "kept": 5,
+        "dropped": 0,
+        "unsourced": 0,
+        "unreachable": 0,
+        "unrelated": 0
+      }
+    },
+    {
+      "number": 11,
+      "title": "卡巴拉的应用与学习路径：从占卜到后续进阶",
+      "points": 5,
+      "targeted": false,
+      "missing": [],
+      "weak": [],
+      "thin": [],
+      "incomplete": {},
+      "links": {
+        "points": 2,
+        "links": 4,
+        "kept": 4,
+        "dropped": 0,
+        "unsourced": 0,
+        "unreachable": 0,
+        "unrelated": 0
+      }
+    }
+  ],
+  "viewpoints": {
+    "points": 34,
+    "links": 38,
+    "kept": 34,
+    "dropped": 4,
+    "unsourced": 4,
+    "unreachable": 4,
+    "unrelated": 0
+  }
+}

@@ -105,3 +105,17 @@ export function initialFolds(root: TreeNode): Set<string> {
   if (leafCount(root) <= OVERVIEW_LEAVES) return new Set();
   return new Set(root.children.flatMap((child, index) => (child.children.length ? [`0.${index}`] : [])));
 }
+
+export function closestTimedNode(root: TreeNode, at: number): string | undefined {
+  let closest: string | undefined;
+  let distance = Infinity;
+  const visit = (node: TreeNode, id: string) => {
+    if (node.type === "leaf" && typeof node.time === "number" && Math.abs(node.time - at) < distance) {
+      closest = id;
+      distance = Math.abs(node.time - at);
+    }
+    node.children.forEach((child, index) => visit(child, `${id}.${index}`));
+  };
+  visit(root, "0");
+  return closest;
+}

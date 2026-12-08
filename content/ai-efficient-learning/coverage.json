@@ -1,0 +1,209 @@
+{
+  "points_total": 66,
+  "written": 66,
+  "skipped": [],
+  "uncovered": [],
+  "skipped_spans": [
+    {
+      "reason": "口头禅",
+      "start_ms": 183380,
+      "end_ms": 183640
+    },
+    {
+      "reason": "重复",
+      "start_ms": 481140,
+      "end_ms": 487600
+    },
+    {
+      "reason": "口头禅",
+      "start_ms": 510820,
+      "end_ms": 513260
+    },
+    {
+      "reason": "寒暄与课堂管理",
+      "start_ms": 602720,
+      "end_ms": 614700
+    },
+    {
+      "reason": "寒暄与课堂管理",
+      "start_ms": 650480,
+      "end_ms": 651000
+    },
+    {
+      "reason": "口头禅",
+      "start_ms": 662720,
+      "end_ms": 663160
+    },
+    {
+      "reason": "寒暄与课堂管理",
+      "start_ms": 724900,
+      "end_ms": 728900
+    },
+    {
+      "reason": "技术故障",
+      "start_ms": 770140,
+      "end_ms": 784360
+    },
+    {
+      "reason": "寒暄与课堂管理",
+      "start_ms": 787040,
+      "end_ms": 790380
+    },
+    {
+      "reason": "寒暄与课堂管理",
+      "start_ms": 827220,
+      "end_ms": 833500
+    },
+    {
+      "reason": "口头禅",
+      "start_ms": 872180,
+      "end_ms": 874280
+    },
+    {
+      "reason": "口头禅",
+      "start_ms": 902820,
+      "end_ms": 909100
+    },
+    {
+      "reason": "技术故障",
+      "start_ms": 1008040,
+      "end_ms": 1025920
+    },
+    {
+      "reason": "寒暄与课堂管理",
+      "start_ms": 1047500,
+      "end_ms": 1066660
+    },
+    {
+      "reason": "寒暄与课堂管理",
+      "start_ms": 1071280,
+      "end_ms": 1082440
+    },
+    {
+      "reason": "寒暄与课堂管理",
+      "start_ms": 1120520,
+      "end_ms": 1138580
+    }
+  ],
+  "chapters": [
+    {
+      "number": 1,
+      "title": "学习低效从何而来：多对多模式的问题",
+      "points": 16,
+      "chars": 3057,
+      "minutes": 3.77,
+      "chars_per_minute": 811.6,
+      "copy_ratio": 0.0,
+      "rounds": 1,
+      "missing": [],
+      "weak": [],
+      "review": {
+        "questions": 13,
+        "answered": 10,
+        "background": 0,
+        "revised": true,
+        "reverted": false,
+        "second_reader": true,
+        "unfinished": false
+      }
+    },
+    {
+      "number": 2,
+      "title": "理想学习系统的设计原则与总体目标",
+      "points": 8,
+      "chars": 3075,
+      "minutes": 2.47,
+      "chars_per_minute": 1246.6,
+      "copy_ratio": 0.022,
+      "rounds": 2,
+      "missing": [],
+      "weak": [],
+      "review": {
+        "questions": 10,
+        "answered": 7,
+        "background": 0,
+        "revised": true,
+        "reverted": false,
+        "second_reader": true,
+        "unfinished": false
+      }
+    },
+    {
+      "number": 3,
+      "title": "从测量到教学：AI 学习系统的运行机制",
+      "points": 6,
+      "chars": 2250,
+      "minutes": 2.78,
+      "chars_per_minute": 808.4,
+      "copy_ratio": 0.014,
+      "rounds": 0,
+      "missing": [],
+      "weak": [],
+      "review": {
+        "questions": 10,
+        "answered": 7,
+        "background": 0,
+        "revised": true,
+        "reverted": true,
+        "second_reader": true,
+        "unfinished": false
+      }
+    },
+    {
+      "number": 4,
+      "title": "系统实现与学习环境架构",
+      "points": 19,
+      "chars": 5234,
+      "minutes": 4.78,
+      "chars_per_minute": 1094.2,
+      "copy_ratio": 0.006,
+      "rounds": 2,
+      "missing": [],
+      "weak": [],
+      "review": {
+        "questions": 25,
+        "answered": 8,
+        "background": 6,
+        "revised": true,
+        "reverted": false,
+        "second_reader": true,
+        "unfinished": false
+      }
+    },
+    {
+      "number": 5,
+      "title": "微分形式学习案例：探测、推理与反馈",
+      "points": 17,
+      "chars": 4933,
+      "minutes": 4.72,
+      "chars_per_minute": 1045.9,
+      "copy_ratio": 0.006,
+      "rounds": 2,
+      "missing": [],
+      "weak": [],
+      "review": {
+        "questions": 21,
+        "answered": 7,
+        "background": 9,
+        "revised": true,
+        "reverted": false,
+        "second_reader": true,
+        "unfinished": false
+      }
+    }
+  ],
+  "problems": {
+    "ledger": [],
+    "unassigned_spans": [],
+    "plan": []
+  },
+  "viewpoints": {
+    "points": 11,
+    "links": 0,
+    "kept": 0,
+    "dropped": 0,
+    "unsourced": 0,
+    "unreachable": 0,
+    "unrelated": 0
+  }
+}

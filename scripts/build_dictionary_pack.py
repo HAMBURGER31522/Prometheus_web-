@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["mdict-utils==1.3.14"]
 # ///
-"""Make a browser dictionary pack from a local MDX and the words in a subtitle."""
+"""Make a browser dictionary pack from a local MDX (e.g. F:\\mdx) and subtitle vocabularies."""
 
 import argparse
 import json
@@ -21,10 +21,18 @@ MAX_ENTRY_CHARS = 12_000
 MAX_HEADWORD_CHARS = 120
 MAX_TERMS = 20_000
 LANGUAGES = ("en-zh", "en-en", "zh-en", "zh-zh")
+PRESETS: dict[str, tuple[str, str, str]] = {
+    "longman-6": ("longman-6", "朗文 6 双解", "en-zh"),
+    "oxford-10": ("oxford-10", "牛津高阶 10 双解", "en-zh"),
+    "collins": ("collins-cobuild", "柯林斯 COBUILD 双解", "en-zh"),
+    "merriam-webster": ("mw-2026", "韦氏大学词典 2026", "en-en"),
+    "sio": ("sio-bilingual", "SIO 双向双解", "en-zh"),
+}
 WORD = re.compile(r"[A-Za-z]+(?:['’-][A-Za-z]+)*")
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 CUE_TIME = re.compile(r"^\s*(?:\d+:)?\d{2}:\d{2}[.,]\d{3}\s+-->")
 VTT_METADATA = re.compile(r"^(?:WEBVTT|NOTE|STYLE|REGION)(?:\s|$)")
+IPA_SLASH = re.compile(r"/[^/\n]{1,48}/")
 SUFFIXES = (("ies", "y"), ("ied", "y"), ("ying", "ie"), ("ing", ""), ("ing", "e"),
             ("ed", ""), ("ed", "e"), ("es", ""), ("s", ""), ("er", ""), ("est", ""))
 BLOCKS = {"article", "blockquote", "br", "dd", "div", "dl", "dt", "h1", "h2", "h3", "hr", "li", "ol", "p", "q",
@@ -108,6 +116,201 @@ def article_text(html: str, *, limit: int | None = None) -> str:
     return text if limit is None else clip(text, limit, "…")
 
 
+class OxfordArticle(HTMLParser):
+    """Read the lemma, pronunciation, senses and examples from an OALECD10 record."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack: list[tuple[str, set[str]]] = []
+        self.title: list[str] = []
+        self.part: list[str] = []
+        self.phones: list[list[str]] = []
+        self.senses: list[dict] = []
+
+    def handle_starttag(self, tag, attrs):
+        classes = set((dict(attrs).get("class") or "").split())
+        if tag not in VOID_TAGS:
+            self.stack.append((tag, classes))
+        if "t-phon" in classes:
+            self.phones.append([])
+        if "t-def" in classes:
+            self.senses.append({"en": [], "zh": [], "examples": []})
+        if "t-x" in classes and self.senses:
+            self.senses[-1]["examples"].append({"en": [], "zh": []})
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                break
+
+    def handle_data(self, data):
+        context = set().union(*(classes for _, classes in self.stack))
+        if "t-h" in context:
+            self.title.append(data)
+        if "t-pos" in context:
+            self.part.append(data)
+        if "t-phon" in context and self.phones:
+            self.phones[-1].append(data)
+        if not self.senses or not context & {"t-eng", "t-chn"}:
+            return
+        language = "zh" if "t-chn" in context else "en"
+        sense = self.senses[-1]
+        if "t-def" in context:
+            sense[language].append(data)
+        elif "t-x" in context and sense["examples"]:
+            sense["examples"][-1][language].append(data)
+
+    def entry(self) -> dict | None:
+        def joined(parts):
+            return " ".join("".join(parts).split())
+
+        senses = []
+        for sense in self.senses:
+            definition, translation = joined(sense["en"]), joined(sense["zh"])
+            if not definition and not translation:
+                continue
+            lines = [f"{len(senses) + 1}. {translation or definition}"]
+            if translation and definition:
+                lines.append(definition)
+            for example in sense["examples"][:2]:
+                english, chinese = joined(example["en"]), joined(example["zh"])
+                if english:
+                    lines.append("例句 " + english)
+                if chinese:
+                    lines.append(chinese)
+            senses.append("\n".join(lines))
+        headword = joined(self.title)
+        if not headword or not senses:
+            return None
+        part = joined(self.part)
+        text = "\n\n".join(([part] if part else []) + senses)
+        phones = list(dict.fromkeys(value for group in self.phones if (value := joined(group))))
+        entry = {"headword": clip(headword, MAX_HEADWORD_CHARS), "text": clip(text, MAX_ENTRY_CHARS, "…")}
+        if phones:
+            entry["phonetic"] = " · ".join(phones[:2])
+        return entry
+
+
+class LongmanArticle(HTMLParser):
+    """Structured extractor for Longman 6 Bilingual (lm6) MDX HTML."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack: list[tuple[str, set[str], bool]] = []
+        self.head: list[str] = []
+        self.pos: list[str] = []
+        self.phones: list[str] = []
+        self.senses: list[dict] = []
+
+    def handle_starttag(self, tag, attrs):
+        parent_hidden = bool(self.stack and self.stack[-1][2])
+        attrs_map = dict(attrs)
+        classes = set((attrs_map.get("class") or "").lower().split())
+        longman_buttons = ("buttons" in classes and any("entryhead" in c for _, c, _ in self.stack))
+        hidden = parent_hidden or tag in HIDDEN or "hidden" in attrs_map or longman_buttons
+        if tag not in VOID_TAGS:
+            self.stack.append((tag, classes, hidden))
+        if hidden:
+            return
+        if "sense" in classes:
+            self.senses.append({"en": [], "zh": [], "examples": []})
+        elif tag in {"expen", "explen"} or "exa" in classes or "example" in classes:
+            if not self.senses:
+                self.senses.append({"en": [], "zh": [], "examples": []})
+            self.senses[-1]["examples"].append({"en": [], "zh": []})
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                break
+
+    def handle_data(self, data):
+        if not self.stack or self.stack[-1][2]:
+            return
+        tags = {t for t, _, _ in self.stack}
+        classes = set().union(*(c for _, c, _ in self.stack))
+        if "hwd" in classes or ("entryhead" in classes and not (classes & {"pron", "proncodes", "pos", "gram"})):
+            for match in IPA_SLASH.findall(data):
+                self.phones.append(match)
+            cleaned = IPA_SLASH.sub("", data)
+            if cleaned.strip():
+                self.head.append(cleaned)
+        if classes & {"pron", "proncodes"}:
+            self.phones.append(data)
+        if classes & {"pos", "lm5pp_pos"}:
+            self.pos.append(data)
+        if not self.senses:
+            return
+        sense = self.senses[-1]
+        if tags & {"expcn", "explcn"} or "exa_cn" in classes or "tran" in classes:
+            if not sense["examples"]:
+                sense["examples"].append({"en": [], "zh": []})
+            sense["examples"][-1]["zh"].append(data)
+        elif tags & {"expen", "explen"} or classes & {"exa", "example"}:
+            if not sense["examples"]:
+                sense["examples"].append({"en": [], "zh": []})
+            sense["examples"][-1]["en"].append(data)
+        elif "defcn" in classes:
+            sense["zh"].append(data)
+        elif "def" in classes:
+            sense["en"].append(data)
+
+    def entry(self, fallback_head: str) -> dict | None:
+        def joined(parts):
+            return " ".join("".join(parts).split())
+
+        senses = []
+        for sense in self.senses:
+            en, zh = joined(sense["en"]), joined(sense["zh"])
+            if not en and not zh:
+                continue
+            lines = [f"{len(senses) + 1}. {zh or en}"]
+            if zh and en:
+                lines.append(en)
+            for ex in sense["examples"][:2]:
+                ex_en, ex_zh = joined(ex["en"]), joined(ex["zh"])
+                if ex_en:
+                    lines.append("例句 " + ex_en)
+                if ex_zh:
+                    lines.append(ex_zh)
+            senses.append("\n".join(lines))
+        if not senses:
+            return None
+        headword = joined(self.head) or fallback_head
+        pos = joined(self.pos)
+        text = "\n\n".join(([pos] if pos else []) + senses)
+        entry = {"headword": clip(headword, MAX_HEADWORD_CHARS), "text": clip(text, MAX_ENTRY_CHARS, "…")}
+        phones = list(dict.fromkeys(p.strip() for p in self.phones if p.strip()))
+        if phones:
+            phonetic = " · ".join(phones[:2])
+            entry["phonetic"] = phonetic if phonetic.startswith(("/", "[")) else f"/{phonetic}/"
+        return entry
+
+
+def read_article(head: str, html: str) -> dict | None:
+    if "t-oalecd10" in html:
+        parser = OxfordArticle()
+        parser.feed(html)
+        parser.close()
+        if entry := parser.entry():
+            return entry
+    if 'class="lm6"' in html or "class='lm6'" in html or " lm6" in html:
+        parser_lm = LongmanArticle()
+        parser_lm.feed(html)
+        parser_lm.close()
+        if entry := parser_lm.entry(head):
+            return entry
+    if text := article_text(html, limit=MAX_ENTRY_CHARS):
+        result: dict[str, str] = {"headword": clip(head, MAX_HEADWORD_CHARS), "text": text}
+        first_line = text.splitlines()[0] if text else ""
+        if ipa := IPA_SLASH.search(first_line):
+            result["phonetic"] = ipa.group(0)
+        return result
+    return None
+
+
 def subtitle_terms(path: Path):
     source = path.read_text(encoding="utf-8-sig")
     if path.suffix.lower() == ".json":
@@ -128,6 +331,21 @@ def subtitle_terms(path: Path):
     else:
         source = "\n".join(line for line in source.splitlines() if not CUE_TIME.match(line))
     return WORD.findall(article_text(source))
+
+
+def discover_content_subtitles(content_dir: Path) -> list[Path]:
+    found: list[Path] = []
+    if not content_dir.is_dir():
+        return found
+    for item in sorted(content_dir.iterdir()):
+        if not item.is_dir():
+            continue
+        for name in ("segments.json", "subtitles.srt", "subtitles.txt"):
+            candidate = item / name
+            if candidate.is_file():
+                found.append(candidate)
+                break
+    return found
 
 
 def candidates(word: str) -> list[str]:
@@ -168,7 +386,7 @@ def select_entries(dictionary, terms: set[str]) -> dict:
     alternatives = {term: candidates(term) for term in sorted(terms)}
     pending = {key for keys in alternatives.values() for key in keys}
     heads: dict[str, str] = {}
-    articles: dict[str, str] = {}
+    articles: dict[str, dict] = {}
     links: dict[str, str] = {}
     searched: set[str] = set()
     for _ in range(5):
@@ -183,10 +401,8 @@ def select_entries(dictionary, terms: set[str]) -> dict:
             article = raw_article.decode("utf-8", errors="replace").strip()
             if article.startswith("@@@LINK="):
                 links.setdefault(key, normalize(article.removeprefix("@@@LINK=")))
-            elif (key not in articles or head == key and heads[key] != key) and (
-                text := article_text(article, limit=MAX_ENTRY_CHARS)
-            ):
-                heads[key], articles[key] = clip(head, MAX_HEADWORD_CHARS), text
+            elif (key not in articles or head == key and heads[key] != key) and (entry := read_article(head, article)):
+                heads[key], articles[key] = head, entry
         pending = {target for target in links.values() if target} - searched
 
     def resolve(key: str):
@@ -194,12 +410,14 @@ def select_entries(dictionary, terms: set[str]) -> dict:
         while key not in articles and key in links and key not in seen:
             seen.add(key)
             key = links[key]
-        return {"headword": heads[key], "text": articles[key]} if key in articles else None
+        return articles.get(key)
 
     entries = {}
     for term, keys in alternatives.items():
         for key in keys:
             if (entry := resolve(key)) is not None:
+                if entry["headword"].lower().startswith("hkouplink"):
+                    entry = {**entry, "headword": term}
                 entries[term] = entry
                 break
     return entries
@@ -209,6 +427,7 @@ def write_pack(target: Path, pack: dict) -> int:
     raw = json.dumps(pack, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     if len(raw) > MAX_PACK_BYTES:
         raise ValueError("词典包超过 15 MiB。请拆分字幕，或用 --words 指定较少的词")
+    target.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=target.parent, prefix=".dictionary-", delete=False) as temp:
         temporary = Path(temp.name)
     try:
@@ -221,28 +440,39 @@ def write_pack(target: Path, pack: dict) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("dictionary", type=Path, help="本地 .mdx 或 ZIP")
+    parser.add_argument("dictionary", type=Path, help="本地 .mdx 或 ZIP（例如 F:/mdx/朗文6双解.zip）")
     parser.add_argument("--member", help="ZIP 中 .mdx 的完整文件名")
+    parser.add_argument("--preset", choices=tuple(PRESETS.keys()), help="常用词典预设（自动填充 id / name / language）")
+    parser.add_argument("--content-dir", type=Path, help="自动扫描整个 content/ 目录下所有笔记字幕词汇")
     parser.add_argument("--subtitle", type=Path, action="append", default=[], help="SRT/VTT/TXT 或 segments.json，可重复")
     parser.add_argument("--words", type=Path, action="append", default=[], help="UTF-8 词表，每行一个词或词组，可重复")
-    parser.add_argument("--id", required=True, help="词典 ID，例如 oxford-en-zh")
-    parser.add_argument("--name", required=True, help="选择器里显示的名称")
-    parser.add_argument("--language", required=True, choices=LANGUAGES)
+    parser.add_argument("--id", help="词典 ID，例如 oxford-10")
+    parser.add_argument("--name", help="选择器里显示的名称")
+    parser.add_argument("--language", choices=LANGUAGES)
     parser.add_argument("--out", type=Path, required=True, help="将 JSON 保存到本地私有目录或忽略的 tmp/")
     args = parser.parse_args()
-    if not args.subtitle and not args.words:
-        parser.error("至少需要一个 --subtitle 或 --words")
-    if len(args.id) > 64 or not SLUG.fullmatch(args.id) or not 0 < browser_length(args.name.strip()) <= 100:
+
+    preset = PRESETS.get(args.preset) if args.preset else None
+    pack_id = args.id or (preset[0] if preset else None)
+    pack_name = args.name or (preset[1] if preset else None)
+    pack_lang = args.language or (preset[2] if preset else None)
+    if not pack_id or not pack_name or not pack_lang:
+        parser.error("请指定 --preset，或同时提供 --id、--name、--language")
+
+    subtitles = [*args.subtitle, *(discover_content_subtitles(args.content_dir) if args.content_dir else [])]
+    if not subtitles and not args.words:
+        parser.error("至少需要一个 --subtitle、--content-dir 或 --words")
+    if len(pack_id) > 64 or not SLUG.fullmatch(pack_id) or not 0 < browser_length(pack_name.strip()) <= 100:
         parser.error("--id 使用不超过 64 字符的小写字母、数字和中划线；--name 需 1–100 字符")
     if args.out.suffix.lower() != ".json" or args.out.resolve() in {
-        path.resolve() for path in [args.dictionary, *args.subtitle, *args.words]
+        path.resolve() for path in [args.dictionary, *subtitles, *args.words]
     }:
         parser.error("--out 必须是不同于输入文件的 .json 路径")
 
     try:
         from mdict_utils.base.readmdict import MDX
 
-        terms = {normalize(word) for path in args.subtitle for word in subtitle_terms(path)}
+        terms = {normalize(word) for path in subtitles for word in subtitle_terms(path)}
         terms.update(normalize(word) for path in args.words for word in path.read_text(encoding="utf-8-sig").splitlines())
         terms = {term for term in terms if 0 < browser_length(term) <= MAX_HEADWORD_CHARS}
         if not 0 < len(terms) <= MAX_TERMS:
@@ -252,7 +482,7 @@ def main() -> None:
         if not entries:
             raise ValueError("词典中没有匹配条目，请检查字幕或词表语言")
         size = write_pack(args.out, {
-            "version": 1, "id": args.id, "name": args.name.strip(), "language": args.language, "entries": entries,
+            "version": 1, "id": pack_id, "name": pack_name.strip(), "language": pack_lang, "entries": entries,
         })
     except ModuleNotFoundError as error:
         parser.exit(1, f"缺少 MDX 读取依赖：{error}。请用 uv run scripts/build_dictionary_pack.py 启动。\n")

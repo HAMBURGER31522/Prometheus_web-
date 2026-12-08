@@ -1,0 +1,16 @@
+{
+  "title": "大语言模型怎样学会接续文本",
+  "date": "2026-11-30",
+  "category": "人工智能",
+  "source": "https://www.bilibili.com/video/BV1EJ4m1t7Zs/?p=1",
+  "uploader": "LLM张老师",
+  "duration_s": 797,
+  "tags": [
+    "大语言模型",
+    "Transformer",
+    "MoE",
+    "Next-Token",
+    "预训练"
+  ],
+  "description": "从词元概率接续机制讲起，串联预训练参数压缩、上下文注意力路由与混合专家（MoE）推理链路。"
+}

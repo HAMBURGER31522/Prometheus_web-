@@ -1,15 +1,10 @@
-// The report keeps its light paper (the agent draws charts for white paper, D-29), but is
-// shown in the app's palette: the override is injected at display time and the file on
-// disk is never touched (PLAN 15.4.5). Every value comes from tokens.css / motion.css at
-// runtime. The injected script also serves the reader (PLAN 15.4.7): table of contents,
-// zoom and click-to-zoom images, talking to the app through postMessage (the report runs
-// sandboxed in an opaque origin).
 import { chapterAt } from "./chapters";
 
 /** Report template variable -> app token that supplies its value. */
 export const REPORT_TOKENS: Record<string, string> = {
   "--paper": "--report-paper",
   "--canvas": "--report-paper",
+  "--p-chart-paper": "--report-chart-bg",
   "--ink": "--report-ink",
   "--heading": "--report-heading",
   "--muted": "--report-muted",
@@ -20,6 +15,8 @@ export const REPORT_TOKENS: Record<string, string> = {
   "--blue-wash": "--report-blue-wash",
   "--wash": "--report-wash",
   "--p-around": "--window",
+  "--p-canopy": "--studio-canopy-gradient",
+  "--p-horizon": "--studio-horizon-gradient",
   "--p-shadow": "--report-shadow",
   "--p-bar-from": "--report-bar-from",
   "--p-bar-to": "--report-bar-to",
@@ -40,24 +37,28 @@ export function reportThemeVars(read: (token: string) => string): Record<string,
 }
 
 const RULES = `
-html, body { background: var(--p-around); }
-.paper { box-shadow: var(--p-shadow); }
-.paper:before, .paper:after { background: linear-gradient(90deg, var(--p-bar-from), var(--p-bar-to)); }
+html, body { background: var(--p-around); transition: background-color var(--p-dur-fx) var(--p-ease-fx); }
+.paper { box-shadow: var(--p-shadow); transition: background-color var(--p-dur-fx) var(--p-ease-fx), color var(--p-dur-fx) var(--p-ease-fx); }
+.paper:before, .paper:after { display: none !important; }
 h1, h2, h3, .subtitle, .report-nav-title { font-family: var(--p-serif); }
-/* The paper follows the window (15.4.10): 40px each side, at most 1280px; the template's left nav
-   is hidden (the toolbar's 目录 does its job) so the template's room for it goes back to the text. */
-.paper { width: auto; max-width: min(1280px, calc(100% - 80px)); margin-left: auto; margin-right: auto; }
+.paper { width: auto; max-width: min(1120px, calc(100% - 64px)); margin-left: auto; margin-right: auto; }
 .report-nav { display: none !important; }
-.paper img { width: auto; max-width: 100%; height: auto; }
+.paper img { width: auto; max-width: 100%; height: auto; border-radius: 8px; }
 .paper svg.pz-capped { display: block; margin-left: auto; margin-right: auto; }
-::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
+html[data-paper-mode="night"] .paper svg:not(.pz-keep-dark),
+html[data-paper-mode="night"] .paper img {
+  background: var(--p-chart-paper);
+  padding: 12px;
+  border-radius: 10px;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
 ::-webkit-scrollbar-thumb {
-  border: 4px solid transparent; border-radius: 12px; background-clip: padding-box;
+  border: 3px solid transparent; border-radius: 10px; background-clip: padding-box;
   background-color: var(--p-thumb-idle);
 }
 ::-webkit-scrollbar-thumb:hover,
 html[data-scrolling]::-webkit-scrollbar-thumb,
-html[data-scrolling] ::-webkit-scrollbar-thumb { border-width: 3px; background-color: var(--p-thumb); }
+html[data-scrolling] ::-webkit-scrollbar-thumb { border-width: 2px; background-color: var(--p-thumb); }
 .pz-zoomable { cursor: zoom-in; }
 .pz-lightbox {
   position: fixed; inset: 0; z-index: 2147483000; background: var(--p-backdrop); opacity: 0;
@@ -65,64 +66,150 @@ html[data-scrolling] ::-webkit-scrollbar-thumb { border-width: 3px; background-c
 }
 .pz-lightbox[data-open] { opacity: 1; }
 .pz-image {
-  position: fixed; left: 0; top: 0; max-width: none; margin: 0; transform-origin: 0 0; border-radius: 6px;
+  position: fixed; left: 0; top: 0; max-width: none; margin: 0; transform-origin: 0 0; border-radius: 8px;
   box-shadow: var(--p-shadow); cursor: grab; user-select: none; -webkit-user-drag: none;
   transition: transform var(--p-dur) var(--p-ease);
 }
 .pz-image[data-dragging] { transition: none; cursor: grabbing; }
-.pz-svg { background: var(--paper); }
+.pz-svg { background: var(--p-chart-paper); padding: 12px; }
 .pz-nav {
-  position: fixed; top: 50%; width: 44px; height: 64px; margin-top: -32px; border: 0; border-radius: 12px;
-  background: var(--paper); color: var(--ink); opacity: .8; font-size: 32px; line-height: 1; cursor: pointer;
+  position: fixed; top: 50%; width: 44px; height: 60px; margin-top: -30px; border: 0; border-radius: 12px;
+  background: var(--paper); color: var(--ink); opacity: .88; font-size: 28px; line-height: 1; cursor: pointer;
 }
 .pz-nav:hover { opacity: 1; }
 .pz-nav:disabled { opacity: .25; cursor: default; }
 .pz-prev { left: 20px; }
 .pz-next { right: 20px; }
-.pz-close { top: 16px; right: 16px; height: 44px; margin-top: 0; }
+.pz-close { top: 16px; right: 16px; height: 44px; margin-top: 0; font-size: 22px; }
 .pz-caption {
   position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; gap: 12px;
-  align-items: baseline; max-width: min(80%, 900px); padding: 6px 14px; border-radius: 12px;
+  align-items: baseline; max-width: min(82%, 900px); padding: 8px 16px; border-radius: 12px;
   background: var(--paper); color: var(--ink); font-size: 14px; line-height: 1.5; cursor: default;
 }
 .pz-count { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
-  .pz-image, .pz-lightbox { transition: none; }
+  .pz-image, .pz-lightbox, html, body, .paper { transition: none; }
 }
 `;
 
 const WEB_RULES = `
-html { color-scheme: light; }
-body { margin: 0; }
-.paper { box-sizing: border-box; max-width: min(1080px, calc(100% - 48px)); padding: clamp(24px, 5vw, 68px); }
+html {
+  color-scheme: dark;
+  background-color: var(--p-around) !important;
+}
+body {
+  margin: 0;
+  padding-top: var(--p-stage-top, 68px);
+  background: transparent !important;
+  position: relative;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -12% -8%;
+  top: calc(-12% - var(--p-offset-y, 0px));
+  z-index: 0;
+  pointer-events: none;
+  background: var(--p-canopy);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: -8%;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--p-horizon);
+}
+.paper {
+  position: relative;
+  z-index: 1;
+  color-scheme: light;
+}
+.paper section:nth-of-type(n+3) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 680px;
+}
+html[data-full-layout] .paper section {
+  content-visibility: visible;
+}
+html[data-paper-mode="night"] .paper { color-scheme: dark; }
+html[data-companion] { --p-stage-top: 6px; --p-offset-y: 60px; }
+.pz-close { top: calc(var(--p-stage-top, 16px) + 8px); }
+@media (max-width: 820px) {
+  html:not([data-companion]) { --p-stage-top: 92px; }
+}
+.paper {
+  box-sizing: border-box;
+  max-width: min(980px, calc(100% - 40px));
+  padding: clamp(28px, 5.5vw, 72px) clamp(24px, 6vw, 80px);
+  border: 1px solid var(--line);
+}
 .paper p, .paper li, .paper blockquote { overflow-wrap: anywhere; }
-.paper p, .paper ul, .paper ol { max-width: 45em; }
-.paper figure { margin-inline: 0; }
+.paper p, .paper ul, .paper ol { max-width: 44em; }
+.paper figure { margin: 28px 0; }
 .paper figcaption { color: var(--muted); }
 .paper pre, .markdown-table { max-width: 100%; overflow: auto; }
 .paper svg { max-width: 100%; }
-.markdown-paper { background: var(--paper); color: var(--ink); margin: 16px auto 36px; border-radius: 3px 3px 10px 10px; font: 17px/1.75 var(--p-ui); border-top: 3px solid var(--p-bar-from); }
-.markdown-paper h1, .markdown-paper h2, .markdown-paper h3 { color: var(--heading); line-height: 1.26; overflow-wrap: anywhere; }
-.markdown-paper h1 { font-size: clamp(26px, 5vw, 48px); margin: 0 0 28px; }
-.markdown-paper h2 { font-size: 1.38em; margin: 1.8em 0 .55em; }
-.markdown-paper .section-time { color: var(--muted); font: .63em/1 var(--p-mono); white-space: nowrap; }
-.pz-subtitle-link { display: inline-flex; align-items: center; padding: 0 4px; min-height: 44px; margin: 0 0 .6em; border: 0;
-  background: transparent; color: var(--accent); font: 13px/1.45 var(--p-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.paper [data-current-chapter] { scroll-margin-top: 14px; }
-.markdown-paper p, .markdown-paper ul, .markdown-paper ol { max-width: 43em; margin-block: 0 1em; }
-.markdown-paper li + li { margin-top: .35em; }
+.markdown-paper {
+  background: var(--paper);
+  color: var(--ink);
+  margin: 16px auto 44px;
+  border-radius: 14px;
+  font: 17px/1.8 var(--p-ui);
+}
+.markdown-paper h1, .markdown-paper h2, .markdown-paper h3 {
+  color: var(--heading);
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.markdown-paper h1 { font-size: clamp(26px, 4.4vw, 44px); margin: 0 0 28px; }
+.markdown-paper h2 { font-size: 1.36em; margin: 2em 0 0.55em; padding-top: 0.4em; }
+.markdown-paper .section-time {
+  color: var(--muted);
+  font: 0.62em/1 var(--p-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-right: 4px;
+}
+.pz-subtitle-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+  min-height: 32px;
+  margin: 0 0 0.85em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--wash);
+  color: var(--accent);
+  font: 12px/1.4 var(--p-mono);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.pz-subtitle-link:hover { border-color: var(--accent); }
+.paper [data-current-chapter], .paper section[id], .paper h2 { scroll-margin-top: calc(var(--p-stage-top, 0px) + 18px); }
+.markdown-paper p, .markdown-paper ul, .markdown-paper ol { max-width: 44em; margin-block: 0 1.1em; }
+.markdown-paper li + li { margin-top: 0.4em; }
 .markdown-paper a { color: var(--accent); text-underline-offset: 3px; }
-.markdown-paper blockquote { margin-inline: 0; padding: .65em 1em; border-inline-start: 3px solid var(--p-bar-from); background: var(--wash); }
+.markdown-paper blockquote {
+  margin: 1.2em 0;
+  padding: 0.75em 1.15em;
+  border-inline-start: 2px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--wash);
+}
 .markdown-paper blockquote p:last-child { margin-bottom: 0; }
 .markdown-paper figure img { display: block; margin: auto; }
-.markdown-paper figcaption { margin-top: .45em; text-align: center; font-size: .85em; }
-.markdown-paper pre { background: var(--blue-wash); padding: .75em 1em; }
-.markdown-paper table { border-collapse: collapse; width: 100%; font-size: .93em; }
-.markdown-paper th, .markdown-paper td { padding: .55em .65em; border-bottom: 1px solid var(--line); text-align: start; }
-.markdown-paper th { background: var(--wash); color: var(--heading); }
+.markdown-paper figcaption { margin-top: 0.55em; text-align: center; font-size: 0.84em; }
+.markdown-paper pre { background: var(--blue-wash); padding: 0.85em 1.1em; border-radius: 8px; }
+.markdown-paper table { border-collapse: collapse; width: 100%; font-size: 0.93em; }
+.markdown-paper th, .markdown-paper td { padding: 0.65em 0.75em; border-bottom: 1px solid var(--line); text-align: start; }
+.markdown-paper th { background: var(--wash); color: var(--heading); font-weight: 600; }
 @media (max-width: 700px) {
-  .paper { width: auto; max-width: calc(100% - 16px); padding: 24px 16px; margin-top: 8px; }
-  .markdown-paper { font-size: 16px; }
+  .paper { width: auto; max-width: calc(100% - 12px); padding: 22px 16px; margin-top: 6px; border-radius: 10px; }
+  .markdown-paper { font-size: 16px; line-height: 1.75; }
+  .pz-subtitle-link { min-height: 40px; }
 }
 `;
 
@@ -131,19 +218,42 @@ const SCRIPT = `
   var post = function (message) { parent.postMessage(message, "*"); };
   var reduced = matchMedia("(prefers-reduced-motion: reduce)");
   function scrollToElement(el) {
+    document.documentElement.setAttribute("data-full-layout", "");
     el.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "start" });
   }
 
-  /* floating scrollbar: visible while scrolling, fades 800 ms after */
-  var idle = 0;
+  var idle = 0, progressFrame = 0;
+  function reportProgress() {
+    progressFrame = 0;
+    var root = document.documentElement;
+    var max = Math.max(1, root.scrollHeight - innerHeight);
+    var ratio = Math.max(0, Math.min(1, root.scrollTop / max));
+    post({ type: "scroll-progress", value: ratio });
+  }
   addEventListener("scroll", function () {
     document.documentElement.setAttribute("data-scrolling", "");
     clearTimeout(idle);
     idle = setTimeout(function () { document.documentElement.removeAttribute("data-scrolling"); }, 800);
+    if (!progressFrame) progressFrame = requestAnimationFrame(reportProgress);
   }, { passive: true, capture: true });
 
-  /* In-page links (#s3 in the report's own table of contents): a srcdoc page resolves
-     "#s3" against the app's address, so following it would load the app (a blank page). */
+  document.addEventListener("pointerdown", function () {
+    post({ type: "frame-pointerdown" });
+  }, { passive: true, capture: true });
+
+  var moveFrame = 0, lastMoveX = 0, lastMoveY = 0;
+  document.addEventListener("pointermove", function (event) {
+    if (event.pointerType && event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+    lastMoveX = event.clientX;
+    lastMoveY = event.clientY;
+    if (!moveFrame) {
+      moveFrame = requestAnimationFrame(function () {
+        moveFrame = 0;
+        post({ type: "frame-pointermove", x: lastMoveX, y: lastMoveY });
+      });
+    }
+  }, { passive: true });
+
   document.addEventListener("click", function (event) {
     var link = event.target.closest && event.target.closest('a[href^="#"]');
     if (!link) return;
@@ -153,7 +263,6 @@ const SCRIPT = `
     if (target) scrollToElement(target);
   }, true);
 
-  /* table of contents for the reader toolbar */
   function toc() {
     var items = [];
     document.querySelectorAll("h2").forEach(function (heading, index) {
@@ -166,7 +275,6 @@ const SCRIPT = `
     return items;
   }
 
-  /* zoom: the app sends a factor, the page eases towards it */
   var zoom = 1, frame = 0;
   function zoomTo(value) {
     cancelAnimationFrame(frame);
@@ -175,7 +283,7 @@ const SCRIPT = `
       document.documentElement.style.zoom = String(value);
       return;
     }
-    var from = zoom, start = performance.now(), span = 220;
+    var from = zoom, start = performance.now(), span = 200;
     function step(now) {
       var t = Math.min(1, (now - start) / span), eased = 1 - Math.pow(1 - t, 3);
       zoom = t < 1 ? from + (value - from) * eased : value;
@@ -185,8 +293,6 @@ const SCRIPT = `
     frame = requestAnimationFrame(step);
   }
 
-  /* the chapter a moment belongs to (导图's 在精读中查看): chapters.ts, tested there and
-     injected here from its source; the headings give it each chapter's time range */
   function toSeconds(label) {
     return label.split(":").reduce(function (total, part) { return total * 60 + Number(part); }, 0);
   }
@@ -194,6 +300,26 @@ const SCRIPT = `
     if (heading.hasAttribute("data-start")) return [Number(heading.dataset.start), Number(heading.dataset.end)];
     var match = heading.textContent.match(/(\\d{1,2}:\\d{2}(?::\\d{2})?)\\s*[–—-]\\s*(\\d{1,2}:\\d{2}(?::\\d{2})?)/);
     return match ? [toSeconds(match[1]), toSeconds(match[2])] : null;
+  }
+  var trackedHeadings = [], trackedTime, trackingFrame = 0, hasInitialTarget = false;
+  function trackChapter() {
+    trackingFrame = 0;
+    var root = document.documentElement;
+    var topScroll = root.scrollTop || (document.body && document.body.scrollTop) || 0;
+    if (!hasInitialTarget && topScroll <= 24) return;
+    var boundary = Math.min(140, innerHeight / 4), current;
+    for (var i = 0; i < trackedHeadings.length; i++) {
+      var heading = trackedHeadings[i];
+      if (heading.getBoundingClientRect().top > boundary) break;
+      current = rangeOf(heading)[0];
+    }
+    if (current !== undefined && current !== trackedTime) {
+      trackedTime = current;
+      post({ type: "reading-chapter", seconds: current });
+    }
+  }
+  function scheduleChapter() {
+    if (!trackingFrame) trackingFrame = requestAnimationFrame(trackChapter);
   }
   var chapterIndex = ${chapterAt.toString()};
   function chapterAt(seconds) {
@@ -225,10 +351,19 @@ const SCRIPT = `
   addEventListener("message", function (event) {
     if (event.source !== parent) return;
     var data = event.data || {};
-    if (data.type === "goto") {
+    if (data.type === "track-chapter" && !trackedHeadings.length) {
+      trackedHeadings = Array.from(document.querySelectorAll("h2")).filter(function (heading) {
+        var range = rangeOf(heading);
+        return range && Number.isFinite(range[0]) && range[0] >= 0;
+      });
+      addEventListener("scroll", scheduleChapter, { passive: true });
+      addEventListener("resize", scheduleChapter);
+      scheduleChapter();
+    } else if (data.type === "goto") {
       var target = document.getElementById(data.id);
       if (target) scrollToElement(target);
     } else if (data.type === "goto-time" && typeof data.seconds === "number") {
+      hasInitialTarget = true;
       var chapter = chapterAt(data.seconds);
       if (chapter) {
         var previous = document.querySelector("[data-current-chapter]");
@@ -240,12 +375,17 @@ const SCRIPT = `
       addSubtitleLinks();
     } else if (data.type === "zoom" && typeof data.value === "number") {
       zoomTo(data.value);
+    } else if (data.type === "layout") {
+      if (data.companion) document.documentElement.setAttribute("data-companion", "");
+      else document.documentElement.removeAttribute("data-companion");
+    } else if (data.type === "theme" && data.vars) {
+      var rootStyle = document.documentElement.style;
+      Object.keys(data.vars).forEach(function (k) { rootStyle.setProperty(k, data.vars[k]); });
+      if (data.mode) document.documentElement.setAttribute("data-paper-mode", data.mode);
+      else document.documentElement.removeAttribute("data-paper-mode");
     }
   });
 
-  /* click-to-zoom pictures (like Discourse): float up from the page, wheel to zoom around the
-     cursor, drag to move, the side buttons or ← → for the next picture in page order (PLAN
-     15.4.11), click outside or Esc to fly back. Screenshots and drawn diagrams (top-level SVG) alike. */
   var open = null;
   function pictures() {
     return Array.prototype.filter.call(document.querySelectorAll(".paper img, main img, .paper svg, main svg"), function (el) {
@@ -298,7 +438,6 @@ const SCRIPT = `
     image.addEventListener("pointermove", move);
     image.addEventListener("pointerup", up);
   }
-  /* show el in the open viewer: flying up from its place, or straight in the middle */
   function mount(state, el, fly) {
     if (state.image) {
       state.image.remove();
@@ -348,7 +487,7 @@ const SCRIPT = `
     if (!open) return;
     var next = open.list[open.index + delta];
     if (!next) return;
-    next.scrollIntoView({ block: "center" }); /* the page behind follows, so closing flies back to it */
+    next.scrollIntoView({ block: "center" });
     mount(open, next, false);
   }
   function openImage(el) {
@@ -423,59 +562,68 @@ const SCRIPT = `
       event.preventDefault();
     }
     else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-      event.preventDefault();
       step(event.key === "ArrowRight" ? 1 : -1);
     }
   });
-  /* one listener for every picture, also those added after load */
-  document.addEventListener("click", function (event) {
-    if (open || !event.target.closest) return;
-    var el = event.target.closest("img, svg");
-    while (el && el.parentElement && el.parentElement.closest("svg")) el = el.parentElement.closest("svg");
-    if (!el || pictures().indexOf(el) < 0) return;
-    event.preventDefault();
-    openImage(el);
-  });
-
-  function ready() {
-    /* a chart is drawn for about 900px: a wider paper must not blow it up past its own width */
-    document.querySelectorAll(".paper svg[viewBox]").forEach(function (svg) {
+  function wireMedia() {
+    document.querySelectorAll("svg").forEach(function (svg) {
       if (svg.parentElement && svg.parentElement.closest("svg")) return;
-      var width = parseFloat((svg.getAttribute("viewBox") || "").trim().split(/[^0-9.eE+-]+/)[2]);
-      if (!(width > 0)) return;
-      svg.style.maxWidth = width + "px";
-      svg.classList.add("pz-capped");
+      var view = svg.viewBox && svg.viewBox.baseVal;
+      if (view && view.width > 0 && !svg.getAttribute("width") && !svg.style.width && !svg.style.maxWidth) {
+        svg.style.maxWidth = view.width + "px";
+        svg.classList.add("pz-capped");
+      }
     });
     pictures().forEach(function (el) {
       el.classList.add("pz-zoomable");
-      el.tabIndex = 0;
+      el.setAttribute("tabindex", "0");
       el.setAttribute("role", "button");
-      el.setAttribute("aria-label", captionOf(el) || "放大图片");
+      var label = captionOf(el);
+      if (label) el.setAttribute("aria-label", label);
+      el.addEventListener("click", function () { openImage(el); });
     });
-    if (document.querySelector("base[data-prometheus-web]")) {
-      document.querySelectorAll('a[href]:not([href^="#"])').forEach(function (link) {
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-      });
-    }
-    post({ type: "toc", items: toc() });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
+  function ready() {
+    post({ type: "toc", items: toc() });
+    requestAnimationFrame(function () {
+      wireMedia();
+      reportProgress();
+    });
+  }
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", ready);
   else ready();
 })();
 `;
 
-export function themeReport(html: string, vars: Record<string, string>, base?: string, fonts = ""): string {
+const BASE_ESCAPE: Record<string, string> = { "&": "&amp;", '"': "&quot;", "<": "&lt;", ">": "&gt;" };
+
+export function themeReport(html: string, vars: Record<string, string>, baseUrl?: string, fonts = ""): string {
   const declarations = Object.entries(vars)
-    .map(([name, value]) => `  ${name}: ${value};`)
-    .join("\n");
-  if (base) {
-    const tag = `<base data-prometheus-web href="${new URL(base, location.href).href.replaceAll('"', '%22')}">`;
-    const head = /<head(?:\s[^>]*)?>/i;
-    html = head.test(html) ? html.replace(head, (opening) => opening + tag)
-      : html.replace(/^(<!doctype[^>]*>)?/i, (declaration) => declaration + tag);
-  }
-  const block = `<style id="prometheus-theme">\n${fonts}\n:root {\n${declarations}\n}\n${RULES}${base ? WEB_RULES : ""}</style>\n<script>${SCRIPT}</script>\n`;
-  const head = html.search(/<\/head>/i);
-  return head >= 0 ? html.slice(0, head) + block + html.slice(head) : block + html;
+    .filter(([, value]) => value)
+    .map(([name, value]) => `${name}: ${value};`)
+    .join(" ");
+  const paperMode = typeof document !== "undefined" ? document.documentElement.dataset.paper : undefined;
+  const base = baseUrl
+    ? `<base href="${new URL(baseUrl, "https://prometheus.invalid").href.replace(/^https:\/\/prometheus\.invalid/, "")
+        .replace(/[&"<>]/g, (ch) => BASE_ESCAPE[ch])}">`
+    : "";
+  const external = baseUrl
+    ? `(function(){function mark(){document.querySelectorAll('a[href^="http://"], a[href^="https://"]').forEach(function (link) { link.target = "_blank"; link.rel = "noopener noreferrer"; });}if(document.readyState==="loading")addEventListener("DOMContentLoaded",mark);else mark();})();`
+    : `document.addEventListener("click", function (event) {
+    var link = event.target.closest && event.target.closest('a[href^="http://"], a[href^="https://"]');
+    if (!link) return;
+    event.preventDefault();
+    parent.postMessage({ type: "open-external", href: link.href }, "*");
+  }, true);`;
+  const modeInit = paperMode ? `document.documentElement.setAttribute("data-paper-mode", "${paperMode}");` : "";
+  const injection = `${base}<style id="prometheus-theme">${fonts}\n:root{${declarations}}${RULES}${baseUrl ? WEB_RULES : ""}</style><script>${modeInit}${SCRIPT}${external}</script>`;
+  // Keep the first 2 above-the-fold figures eager; defer below-the-fold chapter images so 20+ screenshots never block initial Report render.
+  let imgCount = 0;
+  const optimizedHtml = baseUrl
+    ? html.replace(/<img\b(?![^>]*\bloading=)/gi, (tag) => {
+        imgCount += 1;
+        return imgCount <= 2 ? `${tag} decoding="async"` : `${tag} loading="lazy" decoding="async"`;
+      })
+    : html;
+  return optimizedHtml.includes("</head>") ? optimizedHtml.replace("</head>", `${injection}</head>`) : `${injection}${optimizedHtml}`;
 }

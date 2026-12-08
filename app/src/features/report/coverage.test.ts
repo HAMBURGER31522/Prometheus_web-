@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type Coverage } from "../../shared/api";
+import { type Coverage } from "../../shared/types";
 import { coverageLabel } from "./coverage";
 
 const COVERAGE: Coverage = {

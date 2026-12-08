@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("reads a Git-published Markdown note through Workers static assets", async ({ page, request }) => {
+test("reads a Git-published Markdown note, tests ⌘K spotlight & companion study through static assets", async ({ page, request }) => {
   const requested: string[] = [];
   page.on("request", (event) => requested.push(event.url()));
   await page.goto("/");
@@ -9,7 +9,17 @@ test("reads a Git-published Markdown note through Workers static assets", async 
   await expect(page.getByRole("link", { name: title })).toBeVisible();
   expect(requested.filter((url) => url.includes("/content/"))).toEqual(["http://127.0.0.1:8787/content/index.json"]);
   expect(requested.some((url) => /\/assets\/(Mindmap|Subtitles|Report)-/.test(url))).toBe(false);
-  await page.getByRole("searchbox").fill("财政");
+
+  // Test Global ⌘K Spotlight search jumping to a chapter
+  await page.keyboard.press("Control+k");
+  const spotlight = page.getByRole("dialog", { name: "全局检索" });
+  await expect(spotlight).toBeVisible();
+  await spotlight.getByRole("searchbox").fill("存量与流量");
+  await expect(spotlight.getByRole("option").first()).toContainText("存量与流量");
+  await page.keyboard.press("Escape");
+  await expect(spotlight).toHaveCount(0);
+
+  await page.getByRole("searchbox", { name: "搜索笔记" }).fill("财政");
   await page.getByRole("link", { name: title }).click();
   await expect(page).toHaveURL(/#\/items\/three-pockets\/report$/);
   const frame = page.frameLocator("iframe");
@@ -19,13 +29,22 @@ test("reads a Git-published Markdown note through Workers static assets", async 
   await expect(page.getByRole("menuitem", { name: /存量与流量/ })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "目录" })).toBeFocused();
+
+  // Test Paper Comfort Mode toggle & Dual-Pane Companion Study on desktop
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByRole("button", { name: /纸张主题/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-paper", "sepia");
+  await page.getByRole("button", { name: "伴读" }).click();
+  await expect(page.getByRole("complementary", { name: "伴读视图" })).toBeVisible();
+  await page.getByRole("button", { name: "关闭伴读" }).click();
+
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "MD", exact: true }).click();
   expect((await download).suggestedFilename()).toBe("summary.md");
   await page.reload();
   await expect(frame.getByRole("heading", { name: title })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole("searchbox")).toHaveValue("财政");
+  await expect(page.getByRole("searchbox", { name: "搜索笔记" })).toHaveValue("财政");
   await page.goForward();
   await expect(frame.getByRole("heading", { name: title })).toBeVisible();
   expect(requested.every((value) => value.startsWith("http://127.0.0.1:8787/") && !value.includes("/api/"))).toBe(true);
@@ -49,7 +68,7 @@ test("opens, navigates and dismisses a figure, then follows a timed map leaf", a
   await expect(lightbox).toHaveCount(0);
   await expect(paper.getByRole("button", { name: "余额是时点上的数，流入和流出发生在两个时点之间" })).toBeFocused();
 
-  await page.getByRole("navigation", { name: "阅读视图" }).getByRole("link", { name: "导图" }).click();
+  await page.getByRole("navigation", { name: "阅读视图" }).getByRole("link", { name: "思维导图" }).click();
   await page.getByRole("button", { name: "适应画布" }).click();
   await page.locator(".mind-label").getByText("存量与流量", { exact: true }).click();
   await expect(page.getByRole("complementary", { name: "节点摘要" })).toContainText("期末余额");
@@ -67,7 +86,7 @@ test("reads legacy HTML, an outline, plain TXT and a Bilibili P3 SRT", async ({ 
   const external = paper.getByRole("link", { name: "原报告外链" });
   await expect(external).toHaveAttribute("target", "_blank");
   await expect(external).toHaveAttribute("href", /p=3&t=125/);
-  await expect(page.getByRole("button", { name: /要点/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /要点/ })).toHaveCount(0);
   await page.getByRole("link", { name: "字幕", exact: true }).click();
   await expect(page.getByText("只从 SRT 恢复字幕时间。")).toBeVisible();
   await expect(page.getByRole("link", { name: "00:02:05" })).toHaveAttribute("href", /p=3&t=125$/);
@@ -86,7 +105,7 @@ test("shows a missing view, an unknown note and a recoverable resource error", a
   await expect(page.getByRole("heading", { name: "此笔记不存在" })).toBeVisible();
   await page.goto("/#/items/only-summary/mindmap");
   await expect(page.getByText("这篇笔记没有该视图。")).toBeVisible();
-  await expect(page.getByRole("link", { name: "打开精读" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "打开文章总结" })).toBeVisible();
   await page.route("**/content/three-pockets/report.html", (route) => route.fulfill({ status: 503 }), { times: 1 });
   await page.goto("/#/items/three-pockets/report");
   await expect(page.getByRole("alert")).toContainText("精读报告打不开");
@@ -104,7 +123,8 @@ test("touch lookup and 1,000 virtual subtitle rows at narrow and tablet widths",
     await word.tap();
     const lookup = page.getByRole("dialog", { name: "查词" });
     await expect(lookup).toBeVisible();
-    await expect(lookup.getByRole("link").first()).toHaveAttribute("href", /^https:\/\//);
+    await expect(lookup.getByRole("tablist", { name: "切换词典" })).toBeVisible();
+    await expect(lookup.getByRole("link")).toHaveCount(0);
     await expect.poll(async () => {
       const bounds = await lookup.boundingBox();
       return Boolean(bounds && bounds.x >= 7 && bounds.x + bounds.width <= 383);

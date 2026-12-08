@@ -1,0 +1,76 @@
+/* Prometheus Web 3.0 Continuity & Liquid Pill Motion (see DESIGN.md Module 4). */
+
+.web-views {
+  position: relative;
+  isolation: isolate;
+}
+.web-view-marker {
+  position: absolute;
+  inset-block: 3px;
+  left: 0;
+  z-index: -1;
+  border-radius: var(--radius-xs);
+  background: var(--raised-hi);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 1px 3px var(--glass-shadow);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.web-primary-pane {
+  animation: reader-view-enter var(--dur-effects) var(--ease-continuity) both;
+}
+
+@keyframes reader-view-enter {
+  from {
+    opacity: 0.56;
+    transform: translate3d(calc(var(--tab-dir, 1) * 8px), 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (min-width: 901px) and (pointer: fine), (min-width: 1301px) {
+  .web-mindmap:has(.mind-panel) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(34%, 376px);
+  }
+  .web-mindmap:has(.mind-panel) .mind-canvas {
+    position: relative;
+    min-width: 0;
+  }
+  .web-mindmap .mind-panel {
+    position: static;
+    align-self: start;
+    width: auto;
+    max-height: calc(100% - 32px);
+    margin: 16px 16px 16px 0;
+  }
+}
+
+/* Full-bleed Studio Glass Report stage: iframe spans from y=0 behind the floating frosted glass bar
+   so there is ZERO horizontal cutoff seam and scrolling glides behind backdrop-filter blur. */
+.web-reader:has(.report-frame):not(:has(.has-companion)) .web-reader-bar {
+  grid-row: 1;
+  grid-column: 1;
+  z-index: 30;
+}
+.web-reader:has(.report-frame):not(:has(.has-companion)) .web-reader-body {
+  grid-row: 1 / 3;
+  grid-column: 1;
+}
+.web-reader .report-frame {
+  background: var(--window);
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .web-primary-pane {
+    animation: none;
+  }
+  .cursor-field,
+  .cursor-trail-canvas {
+    display: none;
+  }
+}

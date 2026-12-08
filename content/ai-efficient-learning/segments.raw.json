@@ -1,0 +1,472 @@
+[
+  {
+    "start": 0.0,
+    "end": 11.74,
+    "text": "How could we use AI to learn better? I mean, there's got to be some way to optimize learning with AI. I think it's the perfect tool for it. It's just not entirely clear yet how."
+  },
+  {
+    "start": 12.08,
+    "end": 24.86,
+    "text": "So yeah, this video will be me sharing my own current approach to this. First, I'll go through the reasoning behind the approach and the design, and then we'll do a live demo."
+  },
+  {
+    "start": 25.22,
+    "end": 39.66,
+    "text": "All right, so this is the standard way of learning that we're used to. Each outlet, so a teacher, a book, a course, whatever, they all are designed to teach many students."
+  },
+  {
+    "start": 40.02,
+    "end": 54.58,
+    "text": "And also each student learns from many outlets. So there's a many-to-many relation between the learners and the outlets, and both directions of it produce their own kind of inefficiency."
+  },
+  {
+    "start": 55.12,
+    "end": 67.02,
+    "text": "First, one outlet teaches many. An outlet that's designed for many people cannot be optimal for any one of them. That's because optimal, quote-unquote optimal teaching,"
+  },
+  {
+    "start": 67.56,
+    "end": 82.3,
+    "text": "that would clearly depend entirely on the learner's current understanding. And this includes both the whole teaching arc from their current understanding to their goal understanding, as well as each explanation along the way."
+  },
+  {
+    "start": 82.3,
+    "end": 93.0,
+    "text": "An optimal teaching path, then, would be one that minimizes teaching stuff that the learner already holds, and also stuff that they can't yet understand."
+  },
+  {
+    "start": 93.52,
+    "end": 104.14,
+    "text": "So it would work exactly at the edge of their understanding. So ideally, a teacher would have exactly one student. All right, so second direction."
+  },
+  {
+    "start": 104.14,
+    "end": 116.78,
+    "text": "One student learns from many outlets. This means many teaching styles to get used to, many notations, many levels of reliability, many interfaces."
+  },
+  {
+    "start": 116.78,
+    "end": 129.94,
+    "text": "And the switching between them costs mental effort that's not gone into learning the material. But I think there's a much deeper cost in this, which is trust."
+  },
+  {
+    "start": 130.22,
+    "end": 143.82,
+    "text": "With an unfamiliar outlet, the brain, I think the brain kind of hedges. So it won't fully commit to accepting a fact until the outlet has proven itself and is familiar enough."
+  },
+  {
+    "start": 143.82,
+    "end": 154.84,
+    "text": "I think a good way to illustrate this with is with the following example. Let's say we want to understand the hairy ball theorem. And we have two identical explanations."
+  },
+  {
+    "start": 155.32,
+    "end": 166.08,
+    "text": "But the other one is in a 3 blue 1 brown video. And the other is on X posted by some random guy. Now, even though the explanations are identical,"
+  },
+  {
+    "start": 166.54,
+    "end": 171.16,
+    "text": "I think it is clear that we're going to learn better from the familiar source."
+  },
+  {
+    "start": 171.16,
+    "end": 182.48,
+    "text": "The brain is going to have a much easier time internalizing the information when it trusts the outlet, even though the explanation is identical."
+  },
+  {
+    "start": 183.38,
+    "end": 194.9,
+    "text": "All right? So ideally, a student would have exactly one teacher. Now, we've established that the ideal scenario is one-to-one in both directions."
+  },
+  {
+    "start": 194.9,
+    "end": 204.54,
+    "text": "But there's an obvious objection to this, which is that having only one teacher means getting only one perspective."
+  },
+  {
+    "start": 205.06,
+    "end": 215.84,
+    "text": "But I think that the objection conflates a source with an interface. So a teacher doesn't reduce the number of sources' perspectives."
+  },
+  {
+    "start": 216.74,
+    "end": 226.3,
+    "text": "Instead, it aggregates all of them and delivers them through one interface. So we don't lose many perspectives."
+  },
+  {
+    "start": 226.82,
+    "end": 234.48,
+    "text": "Now, with AI being the teacher, trust isn't really built over time. Rather, it's engineered into the system."
+  },
+  {
+    "start": 234.86,
+    "end": 248.9,
+    "text": "The reason we have to have reliable verification and fact-checking is one, correct information. Obviously, we absolutely don't want the AI to hallucinate false information."
+  },
+  {
+    "start": 248.9,
+    "end": 261.82,
+    "text": "But also, too, because it makes learning easier when we know that the system is reliable. So, one interface fitted to one mind over all sources."
+  },
+  {
+    "start": 262.36,
+    "end": 274.32,
+    "text": "Now, the two inefficiencies that we went over, they give us the two principles that the system runs on. First, optimized teaching. The answer to the first inefficiency."
+  },
+  {
+    "start": 274.32,
+    "end": 285.1,
+    "text": "And two, optimized allocation of mental resources. Answer to the second one. And this does not mean removing difficulty."
+  },
+  {
+    "start": 285.58,
+    "end": 297.3,
+    "text": "Instead, it's about concentrating all cognitive work into the material itself. We want to maximize struggle. We want to learn difficult things."
+  },
+  {
+    "start": 297.3,
+    "end": 310.26,
+    "text": "So, struggling is very important, but it has to be in the material itself and not in logistics, planning, finding resources, verifying facts, figuring out what to learn in what order."
+  },
+  {
+    "start": 310.44,
+    "end": 322.66,
+    "text": "All of that is for the system to absorb. Next, the actual process. How this is implemented. First, optimized teaching. To teach optimally whatever."
+  },
+  {
+    "start": 322.66,
+    "end": 334.82,
+    "text": "However, this might be very different from person to person, but in order to do that, the system obviously needs to know the person's exact current understanding."
+  },
+  {
+    "start": 335.14,
+    "end": 345.84,
+    "text": "So, it has to measure. And it does this with a quiz tool, which lets it ask graded multiple choice questions. It starts off with very broad questions."
+  },
+  {
+    "start": 345.84,
+    "end": 360.72,
+    "text": "And then, basically, binary search is the edge on every possible strand that the lesson will depend on. So, it's going to get a very detailed map of the learner's understanding."
+  },
+  {
+    "start": 361.12,
+    "end": 373.1,
+    "text": "So, that's phase one, probe. Second, phase two, is plan. Basically, just reasons everything out. How do I teach this mind, this specific thing?"
+  },
+  {
+    "start": 373.1,
+    "end": 386.7,
+    "text": "And here's also where it fires off its first verification and fact-checking subagents. And then, it presents the plan as a mermaid graph and diagram."
+  },
+  {
+    "start": 387.66,
+    "end": 397.16,
+    "text": "And, okay, basically two reasons for why it has to show a graph. One, it gives the learner a better sense of what's to come."
+  },
+  {
+    "start": 397.16,
+    "end": 408.28,
+    "text": "And also, two, the actual reason I implemented it is to actually force the AI to reason everything out. That's the real reason."
+  },
+  {
+    "start": 408.86,
+    "end": 422.1,
+    "text": "So, it cannot just cheat and wing it. And then, finally, the teaching itself. And this phase is going to be very different because it's going to depend on entirely how you want to learn."
+  },
+  {
+    "start": 422.1,
+    "end": 436.3,
+    "text": "You want to install the system with your own learning philosophy and how you learn best. But one detail that I think is going to be important regardless of the exact way of learning is feedback."
+  },
+  {
+    "start": 436.78,
+    "end": 446.6,
+    "text": "So, the AI is going to quiz you periodically to check whether you actually understood the thing. And this is important for three reasons."
+  },
+  {
+    "start": 446.6,
+    "end": 461.06,
+    "text": "One, it's very easy to sort of gaslight yourself into thinking that you understood something, especially when learning with AI. So, actually testing your understanding is important feedback for yourself."
+  },
+  {
+    "start": 461.5,
+    "end": 475.44,
+    "text": "Two, the system needs continuous feedback to stay calibrated. And three, applying the material, doing practice problems, using the stuff that you learned also just helps you learn better."
+  },
+  {
+    "start": 475.44,
+    "end": 487.6,
+    "text": "It's a part of how the new information and the new understanding locks in. So, yeah, that's the general idea. Now, let's see it in action."
+  },
+  {
+    "start": 487.96,
+    "end": 501.08,
+    "text": "All right, we're in the PyAgent harness now in my learning directory. And, yeah, this is where I've got everything set up. So, in the .py folder, I've got the teach skill, some visualization stuff,"
+  },
+  {
+    "start": 501.82,
+    "end": 513.26,
+    "text": "the quiz extension, the MD log extension, which I'll show you in a bit, and two sub-agents to make visuals. Hopefully, we'll see those also."
+  },
+  {
+    "start": 513.72,
+    "end": 525.1,
+    "text": "So, yeah, I think the only way to demo a system like this is actually to try to learn something. And to really go full circle, in my previous learning-related video,"
+  },
+  {
+    "start": 525.26,
+    "end": 536.02,
+    "text": "I mentioned the Maxwell's equations and how they can be expressed in just two equations using differential forms. And as you can see,"
+  },
+  {
+    "start": 536.9,
+    "end": 546.1,
+    "text": "I don't really know anything about differential forms. So, I think this is what we're going to learn today. Now, obviously, we're not going to get to this level,"
+  },
+  {
+    "start": 546.32,
+    "end": 556.8,
+    "text": "but I think this is a very good example to showcase the system with an actual learning process. So, yeah, let's begin. Let me pull up Obsidian here,"
+  },
+  {
+    "start": 557.12,
+    "end": 568.36,
+    "text": "because this is what I use as sort of like the UI for everything. Learning differential forms. This is what the MD log extension is for."
+  },
+  {
+    "start": 568.88,
+    "end": 580.14,
+    "text": "It lets me link a markdown file to the session, and then everything is going to get printed right here. Just a nicer way to see things and also get the LaTeX rendering."
+  },
+  {
+    "start": 580.46,
+    "end": 590.88,
+    "text": "So, yeah, that's my solution. And, yeah, it's also nice to have like persistent artifacts from each learning session. So, yeah, let's begin. Teach."
+  },
+  {
+    "start": 591.28,
+    "end": 605.32,
+    "text": "I want to get like a solid introduction to differential forms. And we're using Kimike 3 on Max, because I've really found that the intelligence of the model really matters in teaching."
+  },
+  {
+    "start": 605.64,
+    "end": 620.26,
+    "text": "The teaching instructions are quite specific. Anyway, let's see how this goes. We're going to get questions now. A force field F acts on a particle as it moves along a curve C."
+  },
+  {
+    "start": 620.5,
+    "end": 633.72,
+    "text": "What does the line integral compute? Let me also, I've got this note here where I can just yap into. Basically, just to give it more context and sort of talk through my reasoning."
+  },
+  {
+    "start": 633.72,
+    "end": 644.14,
+    "text": "It's not going to be number one. I mean, number one does hold for conservative fields, but for any force field F, it's going to be number three."
+  },
+  {
+    "start": 644.7,
+    "end": 651.0,
+    "text": "The network done by the field on the particle. All right, next one."
+  },
+  {
+    "start": 651.4,
+    "end": 663.16,
+    "text": "The divergence of a vector field at a point measures the net outward flux per unit volume at that point. All right."
+  },
+  {
+    "start": 663.26,
+    "end": 677.66,
+    "text": "Now the Stokes theorem. Yes. And I would give Faraday's law of induction. I mean, you can always just give it more context at the beginning about what stuff you already understand very thoroughly."
+  },
+  {
+    "start": 678.32,
+    "end": 688.5,
+    "text": "In this case, I gave it very little context, so we're going to get a long probing phase. Oh, shit. We're going to have to go into relativity."
+  },
+  {
+    "start": 689.46,
+    "end": 700.52,
+    "text": "In special relativity, when you change to a moving reference frame, what happens to the electric and magnetic fields? Okay, let's read through these. Both are invariant."
+  },
+  {
+    "start": 700.7,
+    "end": 711.08,
+    "text": "All observers measure the same E and B at each event. They mix. A purely electric field in one frame has both electric and magnetic parts in another. Hold on."
+  },
+  {
+    "start": 711.36,
+    "end": 722.16,
+    "text": "Only E changes. B stays fixed. No. Obviously not. Three. Each transforms independently. And I'll go ahead and answer I don't know."
+  },
+  {
+    "start": 722.68,
+    "end": 733.64,
+    "text": "And it was two. They mix. All right. It's stopped with questions. So, yeah. Finally done with the probing phase."
+  },
+  {
+    "start": 734.32,
+    "end": 745.98,
+    "text": "It did ask a lot of questions, but now it's got a very detailed image of my understanding. And it's also just a nice warm-up as well. And I don't really gotta worry about anything."
+  },
+  {
+    "start": 746.08,
+    "end": 758.84,
+    "text": "Just answer the questions and it handles all the logistics. Now, we've got a researcher still going on fact-checking stuff. Although usually math isn't really something you would need to fact-check."
+  },
+  {
+    "start": 759.12,
+    "end": 768.14,
+    "text": "But, well, it's good practice anyway. Then after this it's gonna fully plan everything out. All right. Finally, we're getting the plan."
+  },
+  {
+    "start": 770.14,
+    "end": 781.86,
+    "text": "I did start rendering the mermaid in the two-way, but don't know what happened. Because probably in the most recent release, I believe, added mermaids."
+  },
+  {
+    "start": 782.22,
+    "end": 796.68,
+    "text": "But anyway, we get it in the obsidian. This is the plan. Let's go. And while it thinks I'm gonna be reading reading the plan. All right. So that's cool. We're gonna get to generalized stokes well before the actual goal."
+  },
+  {
+    "start": 797.0,
+    "end": 810.24,
+    "text": "Okay. Perfect. It's using the visualization skill. So we're gonna get some visuals soon. All right. It's making an SVG. And the reason that these are done in subagents is to obviously preserve context."
+  },
+  {
+    "start": 810.76,
+    "end": 822.38,
+    "text": "But also the subagents will look at the image to verify whether it actually looks correct. It wrote an SVG and now it's gonna view it."
+  },
+  {
+    "start": 822.76,
+    "end": 833.5,
+    "text": "It's gonna edit it a bit. Look at it again. Yes. So we're gonna get that in the next message. But now the first node."
+  },
+  {
+    "start": 833.5,
+    "end": 840.92,
+    "text": "So it's gonna start walking down the path one reasoning step at a time."
+  },
+  {
+    "start": 841.26,
+    "end": 854.06,
+    "text": "Because what usually happens if you're like talking to chat GPT or something trying to get it to explain or teach you anything it usually just is way too excited and it rushes through the whole thing."
+  },
+  {
+    "start": 854.2,
+    "end": 865.14,
+    "text": "So I like to keep this very slow. One reasoning step at a time. So now we're introducing co-vectors. Let me read through this. Alright."
+  },
+  {
+    "start": 865.26,
+    "end": 880.26,
+    "text": "So now it's introduced co-vectors and also given a new perspective on DX. This is really cool. Yeah. It's gonna quiz me on this reasoning step to confirm that everything is actually understood."
+  },
+  {
+    "start": 880.4,
+    "end": 893.6,
+    "text": "Confirm my understanding. Now yeah. It's gonna incorporate the visual which will be all rendered into Obsidian and automatically here as an embedded file."
+  },
+  {
+    "start": 894.28,
+    "end": 904.7,
+    "text": "Let's alpha be 3DX minus 2DY and V this. What is alpha of V? Which is gonna be negative 4. Okay."
+  },
+  {
+    "start": 904.76,
+    "end": 914.2,
+    "text": "This makes perfect sense. The picture helped. Oh yeah. The Pi also got like built-in LaTeX rendering which is kind of cool. Yeah."
+  },
+  {
+    "start": 914.2,
+    "end": 927.94,
+    "text": "It does the job but it's definitely not the same as this. But yeah. Cool feature still. So now we're extending the co-vectors to a co-vector field."
+  },
+  {
+    "start": 928.44,
+    "end": 942.4,
+    "text": "So we get a new perspective on what the line integral actually is. Yeah. One thing I don't like about this is I haven't really configured its style of speaking"
+  },
+  {
+    "start": 942.4,
+    "end": 957.36,
+    "text": "so we get a lot of it sounds very AI which I don't really mind because I don't want to cram it with too many instructions to worry about so I'm fine with these LLM isms it's not X"
+  },
+  {
+    "start": 957.36,
+    "end": 967.58,
+    "text": "it's Y Wow insane the quality of the teaching is what matters but yeah it's basically walking down the dependency tree"
+  },
+  {
+    "start": 967.58,
+    "end": 982.44,
+    "text": "seems like we're still here soon we're gonna get I think this is the wedge product but yeah I like that it moves one reasoning step at a time so if at any point I have questions I can always ask and it doesn't"
+  },
+  {
+    "start": 982.44,
+    "end": 997.28,
+    "text": "rush forward the each step is very easy to digest and and it's gonna give everything that I can accept at face value like this all integration over a one dimensional thing is the integration of a one form"
+  },
+  {
+    "start": 997.28,
+    "end": 1008.04,
+    "text": "now I assume that this continues yeah a k form will be the kind of thing a k dimensional surface can eat sure"
+  },
+  {
+    "start": 1008.04,
+    "end": 1019.5,
+    "text": "all right we're getting a new new SVG seems like our SVG maker died"
+  },
+  {
+    "start": 1019.5,
+    "end": 1029.68,
+    "text": "agent error overloaded bro not now trying to learn differential forms oh now we're getting the wedge products that's cool"
+  },
+  {
+    "start": 1029.68,
+    "end": 1043.36,
+    "text": "machines that are bilinear and anti-symmetric yeah where do we get them sure this is not anti-symmetric the minimal fix is the oldest trick in the book uh-huh yeah that gives something anti-symmetric"
+  },
+  {
+    "start": 1043.36,
+    "end": 1058.04,
+    "text": "so is that just what it is sure okay fine but yeah anyway this is we're obviously not gonna go through the whole dependency graph here um this is gonna be this one i believe"
+  },
+  {
+    "start": 1058.04,
+    "end": 1069.7,
+    "text": "yeah but yeah anyway where did we get to in the DAG here yeah i think we got here yeah we're approaching generalized stokes now"
+  },
+  {
+    "start": 1069.7,
+    "end": 1082.44,
+    "text": "yeah that's cool um but yeah i think this is enough for a demo so this has been sort of a second part or continuation of where we left off last time in my previous learning related video"
+  },
+  {
+    "start": 1082.44,
+    "end": 1093.16,
+    "text": "so what this video has been really about is how to take a learning philosophy or way of teaching and implement that as an AI system"
+  },
+  {
+    "start": 1093.16,
+    "end": 1106.72,
+    "text": "i think the main reason for why this has worked so well for me is none of the stuff i talked here but rather just the style of teaching i covered in the previous video which affects exactly two things"
+  },
+  {
+    "start": 1106.72,
+    "end": 1118.68,
+    "text": "the learning arc the path that we're going to take from our current understanding to our goal understanding and to the individual steps and explanations along the way"
+  },
+  {
+    "start": 1118.68,
+    "end": 1131.1,
+    "text": "yes anyway just some ideas for you for you to think about i'd like to hear your your thoughts on this how could the system be improved how do you use AI and learning"
+  },
+  {
+    "start": 1131.1,
+    "end": 1138.58,
+    "text": "i'd like to know i'm very invested into refining this further so yeah that's it you"
+  }
+]

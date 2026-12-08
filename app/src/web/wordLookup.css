@@ -1,0 +1,416 @@
+.web-word {
+  all: unset;
+  cursor: pointer;
+  border-radius: 4px;
+  padding-inline: 1px;
+  margin-inline: -1px;
+  -webkit-tap-highlight-color: var(--accent-wash);
+  transition:
+    color var(--dur-hover) var(--ease-effects),
+    background-color var(--dur-hover) var(--ease-effects);
+}
+.web-word:hover,
+.web-word:focus-visible {
+  background-color: var(--accent-wash);
+  color: var(--ink);
+}
+.web-word:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.web-word:active,
+.web-word[data-lookup-anchor] {
+  background-color: var(--accent-wash-strong);
+  color: var(--accent-bright);
+  box-shadow: 0 1px 0 var(--accent);
+}
+
+.lookup.web-lookup {
+  --lookup-origin-y: 0%;
+  --lookup-direction: -1;
+  position: fixed;
+  z-index: 60;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: stretch;
+  width: min(372px, calc(100vw - 16px));
+  gap: 0;
+  padding: 0;
+  background: var(--raised);
+  backdrop-filter: blur(20px) saturate(1.35);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop), inset 0 1px 0 var(--glass-hi);
+  transform-origin: var(--lookup-origin-x) var(--lookup-origin-y);
+  will-change: transform, opacity;
+  animation: lookup-enter var(--dur-effects) var(--ease-continuity) both;
+}
+.lookup.web-lookup[data-instant] {
+  animation: none;
+}
+.lookup.web-lookup[data-side="above"] {
+  --lookup-origin-y: 100%;
+  --lookup-direction: 1;
+}
+.lookup.web-lookup[data-state="closing"] {
+  pointer-events: none;
+  animation: lookup-exit var(--dur-hover) var(--ease-effects) both;
+}
+.lookup.web-lookup::after {
+  position: absolute;
+  content: "";
+  left: var(--lookup-origin-x);
+  top: -1px;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--raised);
+  border-top: 1px solid var(--line-strong);
+  border-left: 1px solid var(--line-strong);
+  pointer-events: none;
+}
+.lookup.web-lookup[data-side="above"]::after {
+  top: auto;
+  bottom: -1px;
+  transform: translate(-50%, 50%) rotate(225deg);
+}
+
+@keyframes lookup-enter {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateY(calc(5px * var(--lookup-direction))) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes lookup-exit {
+  to {
+    opacity: 0;
+    transform: translateY(calc(3px * var(--lookup-direction))) scale(0.97);
+  }
+}
+
+.web-lookup-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 10px 10px 16px;
+}
+.web-lookup-headword {
+  min-width: 0;
+  flex: 1;
+}
+.web-lookup-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.web-lookup-headword strong {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.web-lookup-icon-btn {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-xs);
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color var(--dur-hover) var(--ease-effects),
+    background-color var(--dur-hover) var(--ease-effects),
+    transform var(--dur-micro) var(--ease-continuity);
+}
+.web-lookup-icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+.web-lookup-icon-btn:hover {
+  color: var(--ink);
+  background: var(--line);
+}
+.web-lookup-icon-btn:active {
+  transform: scale(0.92);
+}
+.web-lookup-star[data-starred] {
+  color: var(--accent);
+}
+.web-lookup-pronunciation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  margin-top: 4px;
+  color: var(--muted);
+  font: 12px/1.4 var(--font-mono);
+}
+.web-lookup-form {
+  color: var(--accent);
+}
+.web-lookup-close,
+.web-lookup-manage {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  cursor: pointer;
+}
+.web-lookup-close {
+  margin-top: -4px;
+}
+.web-lookup-close svg,
+.web-lookup-manage svg {
+  width: 16px;
+  height: 16px;
+}
+.web-lookup-close:hover,
+.web-lookup-manage:hover,
+.web-lookup-manage[aria-expanded="true"] {
+  color: var(--ink);
+  background: var(--line);
+}
+
+.web-lookup-entry {
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 14px 12px 16px;
+  border-top: 1px solid var(--line);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  transition: opacity var(--dur-micro) var(--ease-effects);
+}
+.web-lookup-entry[data-switching] {
+  opacity: 0.76;
+}
+.web-lookup-definition {
+  display: grid;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.62;
+  overflow-wrap: anywhere;
+  animation: lookup-slide var(--dur-effects) var(--ease-continuity) both;
+}
+@keyframes lookup-slide {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--switch-dir, 1) * 6px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.web-lookup-pos-header {
+  display: inline-flex;
+  justify-self: start;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: var(--accent-wash);
+  color: var(--accent);
+  font: 11px/1.5 var(--font-mono);
+}
+.web-lookup-sense {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+.web-lookup-sense + .web-lookup-sense {
+  padding-top: 8px;
+  border-top: 1px solid var(--line-subtle);
+}
+.web-lookup-badge {
+  min-width: 22px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--accent);
+  text-align: center;
+  font: 11px/1.5 var(--font-mono);
+}
+.web-lookup-sense-body {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.web-lookup-meaning {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 500;
+}
+.web-lookup-gloss {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.web-lookup-example {
+  margin-top: 4px;
+  padding-left: 8px;
+  border-left: 2px solid var(--line-strong);
+  display: grid;
+  gap: 2px;
+}
+.web-lookup-example-en {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.web-lookup-example-zh {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.web-lookup-message {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.web-lookup-message p {
+  margin: 0;
+}
+.web-lookup-skeleton {
+  display: grid;
+  gap: 8px;
+  padding-top: 6px;
+}
+.web-lookup-skeleton span {
+  display: block;
+  height: 7px;
+  width: 82%;
+  border-radius: 4px;
+  background: var(--line);
+}
+.web-lookup-skeleton span:nth-child(2) { width: 96%; }
+.web-lookup-skeleton span:nth-child(3) { width: 58%; }
+
+/* Liquid Stretching Dictionary Pill Bar */
+.web-lookup-footer {
+  padding: 8px 10px 8px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  min-width: 0;
+}
+.web-lookup-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.web-lookup-tabs {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--window);
+  border: 1px solid var(--line);
+}
+.web-lookup-tabs::-webkit-scrollbar {
+  display: none;
+}
+.web-lookup-tab-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  z-index: -1;
+  border-radius: var(--radius-xs);
+  background: var(--raised-hi);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 1px 3px var(--glass-shadow);
+  will-change: transform;
+  pointer-events: none;
+}
+.web-lookup-tab {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1 0 auto;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-xs);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease-effects);
+}
+.web-lookup-tab:hover {
+  color: var(--ink-2);
+}
+.web-lookup-tab[aria-selected="true"] {
+  color: var(--accent-bright);
+  font-weight: 600;
+}
+.web-lookup :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.web-lookup-error {
+  margin: 0 0 6px;
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.web-lookup-management {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+@media (pointer: coarse) {
+  .web-lookup-tab {
+    min-height: 36px;
+  }
+  .web-lookup-close,
+  .web-lookup-manage {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-height: 470px) {
+  .web-lookup-head {
+    padding-block: 8px 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lookup.web-lookup,
+  .lookup.web-lookup[data-state="closing"],
+  .web-lookup-definition {
+    animation: none;
+  }
+}

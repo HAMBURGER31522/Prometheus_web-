@@ -1,6 +1,7 @@
-"""Author commands. Generation uses the same settings and task queue as the desktop."""
+"""Cloud-AI & Author CLI commands (decoupled from FastAPI sidecar)."""
 
 import argparse
+import json
 import sys
 import time
 from contextlib import contextmanager
@@ -8,6 +9,7 @@ from pathlib import Path
 
 from prometheus import paths, runtime
 from prometheus.agents.external import ExternalAgent
+from prometheus.author import AuthorState, match_published_source
 from prometheus.ingest.links import parse_url
 from prometheus.ingest.source_subtitles import SourceSubtitles
 from prometheus.library import items
@@ -38,8 +40,6 @@ def _author_lock(data_dir: Path):
 
 
 def _generate(args) -> int:
-    from prometheus.server import AppState
-
     source = parse_url(args.url)
     external = ExternalAgent(args.agent_jobs) if args.agent_jobs else None
     depth = args.depth or ("full" if external else None)
@@ -52,11 +52,11 @@ def _generate(args) -> int:
     elif args.source_title or args.subtitle_language or args.source_duration is not None:
         raise ValueError("--source-title、--subtitle-language、--source-duration 需与 --subtitle-file 一起使用")
     data_dir = args.data_dir.resolve()
-    state = AppState(fake=None, external_agent=external, source_subtitles=captions, author_asr=args.asr)
+    state = AuthorState(fake=None, external_agent=external, source_subtitles=captions, author_asr=args.asr)
     if not state.fake:
         settings = store.load(data_dir)
         if external is None and sys.platform == "linux" and settings["llm"]["agent"] != "pi":
-            raise ValueError("Linux 生成使用 Pi 模型配置")
+            raise ValueError("未指定 --agent-jobs 时，Linux 生成需使用 Pi 模型配置")
         runtime.activate(state.get_runtime())
     with _author_lock(data_dir):
         state.initialize(data_dir, start_queue=False)
@@ -118,26 +118,37 @@ def _run_item(state, source, selected: dict, depth: str | None, args) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(prog="prometheus")
     commands = parser.add_subparsers(required=True, dest="command")
-    generate = commands.add_parser("generate", help="从视频生成知识库条目")
+
+    check_src = commands.add_parser("check-source", help="规范化 B 站/YouTube 链接并在 content/ 中查重")
+    check_src.add_argument("url")
+    check_src.add_argument("--content", type=Path, default=Path("content"), help="公开条目目录（默认 content）")
+
+    generate = commands.add_parser("generate", help="从视频生成文章总结、字幕与思维导图")
     generate.add_argument("url")
     generate.add_argument("--data-dir", type=Path, required=True)
     generate.add_argument("--outputs", choices=outputs.PARTS, nargs="+", default=outputs.PARTS)
     generate.add_argument("--depth", choices=outputs.DEPTHS)
     generate.add_argument("--figures", action=argparse.BooleanOptionalAction)
     generate.add_argument("--retry", action="store_true", help="重试失败或中断的原任务")
-    generate.add_argument("--agent-jobs", type=Path, help="将模型任务交给能读写此目录的 Agent，使用它已有的模型")
-    generate.add_argument("--asr", choices=("local", "cloud"), help="仅对本次生成选择本地转写或必剪")
+    generate.add_argument("--agent-jobs", type=Path, help="将模型任务交给宿主云端 AI（Muse / Hark），无需填写 API Key")
+    generate.add_argument("--asr", choices=("local", "cloud"), help="仅对本次生成选择本地转写或必剪云转写")
     generate.add_argument("--subtitle-file", type=Path, help="导入同一版本视频的 SRT / VTT 字幕")
     generate.add_argument("--subtitle-language", default="", help="导入字幕的原始语言，例如 en 或 zh-CN")
     generate.add_argument("--source-title", default="", help="导入字幕时使用的视频原标题")
     generate.add_argument("--source-duration", type=float, help="导入字幕时视频实长（秒），省略时以字幕终点为准")
-    export = commands.add_parser("export-web", help="从现有 PDC 知识库导出公开条目")
+
+    export = commands.add_parser("export-web", help="从 PDC 工作库导出公开条目到 content/")
     export.add_argument("--data-dir", type=Path, required=True)
     export.add_argument("--out", type=Path, required=True)
     export.add_argument("--id", action="append", default=[])
     export.add_argument("--outputs", choices=outputs.PARTS, nargs="+", default=outputs.PARTS)
+
     args = parser.parse_args()
     try:
+        if args.command == "check-source":
+            info = match_published_source(args.url, args.content.resolve())
+            print(json.dumps(info, ensure_ascii=False, indent=2))
+            return 0
         if args.command == "generate":
             return _generate(args)
         exported = export_web(args.data_dir, args.out, ids=set(args.id), outputs=set(args.outputs))

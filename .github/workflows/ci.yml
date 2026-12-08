@@ -20,11 +20,13 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
       - name: Backend tests
-        run: uv run pytest backend/tests -q -m "not live"
+        run: uv run pytest backend/tests scripts/test_build_dictionary_pack.py scripts/test_build_sharded_dictionary.py -q -m "not live"
       - name: Backend lint
-        run: uv run ruff check backend
+        run: uv run ruff check backend scripts/build_dictionary_pack.py scripts/test_build_dictionary_pack.py scripts/build_sharded_dictionary.py scripts/test_build_sharded_dictionary.py
       - name: Install frontend dependencies
         run: npm --prefix app ci
+      - name: Content & PDC check
+        run: npm --prefix app run check:content
       - name: Frontend tests
         run: npm --prefix app run test
       - name: Design-token lint

@@ -28,6 +28,61 @@ export function validateTree(value, file) {
   }
   if (typeof value?.title !== "string" || !value.title.trim()) throw new Error(`${file} [title] 需要非空标题`);
   visit(value.root, "root", true);
+  return value;
+}
+
+export function formatShortClock(seconds) {
+  const whole = Math.floor(seconds);
+  const s = String(whole % 60).padStart(2, "0");
+  const m = String(Math.floor(whole / 60) % 60).padStart(2, "0");
+  const h = Math.floor(whole / 3600);
+  return h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
+}
+
+export function treeToMarkdown(tree) {
+  const lines = [`# ${tree.title.trim()}`, ""];
+  if (tree.root.summary?.trim()) {
+    lines.push(`> ${tree.root.summary.trim()}`, "");
+  }
+  function walk(node, depth) {
+    const timePrefix = node.time != null ? `[${formatShortClock(node.time)}] ` : "";
+    if (depth === 1) {
+      lines.push(`## ${timePrefix}${node.label.trim()}`);
+      if (node.summary?.trim()) lines.push("", node.summary.trim());
+      if (node.detail?.trim()) lines.push("", node.detail.trim());
+      lines.push("");
+      for (const child of node.children) walk(child, depth + 1);
+      return;
+    }
+    const indent = "  ".repeat(Math.max(0, depth - 2));
+    const summaryPart = node.summary?.trim() ? ` — ${node.summary.trim()}` : "";
+    lines.push(`${indent}- **${timePrefix}${node.label.trim()}**${summaryPart}`);
+    if (node.detail?.trim()) {
+      lines.push(`${indent}  ${node.detail.trim().replace(/\s*\n\s*/g, " ")}`);
+    }
+    for (const child of node.children) walk(child, depth + 1);
+    if (depth === 2 && node.children.length === 0) lines.push("");
+  }
+  for (const branch of tree.root.children) walk(branch, 1);
+  return `${lines.join("\n").replace(/\n{3,}/g, "\n\n").trim()}\n`;
+}
+
+export function collectTreeNodes(tree) {
+  const out = [];
+  function walk(node, trail) {
+    const nextTrail = node.type === "root" ? [] : [...trail, node.label.trim()];
+    if (node.type !== "root") {
+      out.push({
+        label: node.label.trim(),
+        path: nextTrail.join(" › "),
+        ...(node.summary?.trim() ? { summary: node.summary.trim().slice(0, 140) } : {}),
+        ...(node.time != null ? { time: node.time } : {}),
+      });
+    }
+    for (const child of node.children) walk(child, nextTrail);
+  }
+  walk(tree.root, []);
+  return out;
 }
 
 export function validateSegments(value, file) {

@@ -93,7 +93,7 @@ test("records the chapter-to-picture interaction and grayscale spacing", async (
   const frame = page.frameLocator("iframe");
   await expect(frame.getByRole("heading", { name: title })).toBeVisible();
   await record("motion-1-report");
-  await page.getByRole("link", { name: "导图", exact: true }).click();
+  await page.getByRole("link", { name: "思维导图", exact: true }).click();
   await page.getByRole("button", { name: "适应画布" }).click();
   await page.locator(".mind-label").getByText("存量与流量", { exact: true }).click();
   await record("motion-2-map-detail");

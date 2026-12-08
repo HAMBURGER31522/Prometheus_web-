@@ -13,6 +13,6 @@ export default defineConfig({
     url: "http://127.0.0.1:8787/content/index.json",
     timeout: 120_000,
     reuseExistingServer: !process.env.CI,
-    env: { WRANGLER_SEND_METRICS: "false" },
+    env: { WRANGLER_SEND_METRICS: "false", WRANGLER_LOG_PATH: ".wrangler/test-logs" },
   },
 });

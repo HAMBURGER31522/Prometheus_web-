@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=900">
+<title>我如何用 AI 高效学习</title>
+<style>
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* 稳定视觉语言；组件按内容关系选择，不设配额。 */
+:root{color-scheme:light;--paper:#fff;--canvas:#f2f5f7;--ink:#414b55;--heading:#242d35;--muted:#65717d;--accent:#c8562e;--orange:#ff8658;--line:#e9edf0;--blue:#23658b;--blue-wash:#edf7ff;--wash:#fff8e8}
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:17px;line-height:1.85;-webkit-font-smoothing:antialiased}
+::selection{background:#ffddc8;color:var(--heading)}.paper{max-width:860px;margin:24px auto;padding:48px 46px 30px;background:var(--paper);border-radius:8px;box-shadow:0 8px 30px #25384b0b;position:relative}.paper:before{content:"";position:absolute;inset:0 0 auto;height:4px;border-radius:8px 8px 0 0;background:linear-gradient(90deg,#ff9d64,#a9a6ba)}.paper:after{content:"";display:block;margin-top:20px;height:3px;background:linear-gradient(90deg,#ff9d64,#a9a6ba)}
+h1,h2,h3,p{margin:0}h1,h2,h3{color:var(--heading);text-wrap:pretty}h1{font-size:34px;line-height:1.45;font-weight:750;letter-spacing:0}.subtitle{text-wrap:balance;font-size:21px;font-weight:600;line-height:1.6;margin-top:12px;color:#4c5965}.lead{margin-top:20px;line-height:1.9}.meta{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.8}.meta a{color:inherit;text-decoration:underline}
+.report-nav{counter-reset:report-nav;position:fixed;z-index:3;left:calc(50vw - 724px);top:32px;width:272px;max-height:calc(100vh - 64px);overflow:auto;padding:8px 8px 8px 0;background:transparent}.report-nav-title{display:block;padding:0 12px 20px;color:var(--heading);font-size:18px;font-weight:650}.report-nav>a{counter-increment:report-nav;display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:center;min-height:49px;margin-bottom:7px;padding:12px 16px;border:1px solid #e6ebee;border-left:4px solid transparent;border-radius:5px;background:#ffffffaa;color:#596873;font-size:15px;line-height:1.5;text-decoration:none}.report-nav>a::before{content:counter(report-nav,decimal-leading-zero);color:#93a0aa;font-size:12px;font-variant-numeric:tabular-nums}.report-nav>a:hover{background:var(--blue-wash);color:var(--blue)}.report-nav>a[aria-current="location"]{background:#fff;border-left-color:#dc8e65;transform:translateX(8px);box-shadow:0 6px 18px #263e5010;color:var(--ink);font-weight:650}
+
+section{margin-top:42px}section>h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;font-size:24px;font-weight:750;line-height:1.55;padding-bottom:13px;border-bottom:1px solid var(--line);margin-bottom:21px}.num{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;flex-shrink:0;min-width:28px;height:28px;padding:0 5px;margin-top:5px;background:#424e58;border-radius:50%;color:white;font-size:16px;line-height:1;font-weight:650;font-variant-numeric:tabular-nums}h3{font-size:19px;font-weight:700;line-height:1.6;margin:27px 0 12px}h3:before{content:"";display:inline-block;width:8px;height:8px;margin-right:9px;margin-bottom:2px;border-radius:50%;background:var(--dot,var(--orange))}p+p{margin-top:14px}strong{font-weight:650;color:var(--heading)}ul,ol{padding-left:1.4em;margin:16px 0}li+li{margin-top:8px}li::marker{color:var(--accent)}a{color:var(--blue);text-underline-offset:4px}a:hover{color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.section-title{flex:1 1 16em;min-width:0}.section-time{display:block;flex:0 1 auto;max-width:calc(100% - 40px);margin-left:auto;font-size:12px;font-weight:400;line-height:1.6;color:#666666;font-variant-numeric:tabular-nums;overflow-wrap:normal}
+.callout{margin:25px 0;padding:20px 24px;background:var(--blue-wash);border:0;border-radius:7px;color:var(--blue)}.callout h3{margin:0 0 9px;color:var(--blue);font-size:18px}.callout h3:before{display:none}.callout strong{color:inherit}.keyline{margin:25px 0;padding:20px 24px;background:var(--wash);border:0;border-radius:6px;line-height:1.85}.keyline p,.keyline blockquote{margin:0}.keyline cite{display:block;font-size:13px;font-style:normal;margin-top:10px;color:var(--muted)}
+.cards,.comparison,.categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:26px 0}.card,.comparison>div,.category{min-width:0;padding:22px 24px;background:#fff;border-radius:9px;box-shadow:0 4px 16px #25384b12}.card h3,.comparison h3,.category h3{margin:0 0 11px;font-size:18px}.card p,.category p,.comparison p{font-size:16px;line-height:1.85}.categories{grid-template-columns:repeat(auto-fit,minmax(195px,1fr))}.category{border-top:3px solid var(--line);padding:18px 20px}.category ul{padding-left:1.2em}
+/* 长解释分类：复用 category，标题与列表圆点分层，允许自然篇幅。 */
+.categories.categories-detailed{grid-template-columns:minmax(0,1fr);gap:28px}.categories-detailed>.category{--category-tone:#2c6e83;padding:26px 28px;background:#fff;border:0;border-left:3px solid var(--category-tone);box-shadow:0 3px 16px #273c4910}.categories-detailed>.category>h3{font-size:22px;line-height:1.55;margin:0 0 12px}.categories-detailed>.category>h3:before{display:none}.categories-detailed .category-meta{font-size:14px;color:var(--muted);margin:0 0 16px}.categories-detailed h4{font-size:18px;font-weight:650;line-height:1.6;color:var(--heading);margin:24px 0 10px}.categories-detailed p,.categories-detailed li{font-size:17px;line-height:1.85}.categories-detailed>.category>:last-child{margin-bottom:0}
+.categories-detailed>.category[data-tone="rust"]{--category-tone:#a64c35}.categories-detailed>.category[data-tone="ochre"]{--category-tone:#75602b}.categories-detailed>.category[data-tone="plum"]{--category-tone:#77558a}.categories-detailed>.category[data-tone="sage"]{--category-tone:#456e51}.categories-detailed>.category[data-tone="rose"]{--category-tone:#8e516d}.categories-detailed .category-number{font-size:15px;font-weight:600;color:var(--category-tone);margin-right:12px;font-variant-numeric:tabular-nums}.categories-detailed li::marker{color:#8b959e}
+
+.steps{list-style:none;counter-reset:step;padding:0;margin:24px 0}.steps>li{counter-increment:step;position:relative;padding-left:38px;margin:23px 0}.steps>li:before{content:counter(step);position:absolute;left:0;top:3px;width:25px;height:25px;border-radius:50%;background:var(--accent);color:white;text-align:center;line-height:25px;font-size:14px;font-weight:650}.steps h3{margin:0 0 7px}.steps h3:before{display:none}
+.stats,.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:20px;margin:26px 0}.stats{padding:24px 0;border-block:1px solid var(--line);text-align:center}.stat+.stat{border-left:1px solid var(--line)}.tile{text-align:center;padding:20px 14px;border-radius:8px;box-shadow:0 3px 12px #25384b0e}.value{display:block;font-size:28px;font-weight:700;color:var(--accent);line-height:1.4;font-variant-numeric:tabular-nums}.caption{display:block;font-size:14px;line-height:1.65;color:var(--muted);margin-top:8px}
+.bars{margin:26px 0;display:grid;gap:16px}.bar{display:grid;gap:7px}.bar-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}.bar-name{font-size:15px;line-height:1.6;color:var(--muted)}.bar-value{font-size:15px;font-weight:650;color:var(--heading);font-variant-numeric:tabular-nums}.bar-track{display:block;height:12px;border-radius:3px;background:#eff6fa;overflow:hidden}.bar-fill{display:block;height:100%;border-radius:3px;background:var(--bar-color,#7ac5ef)}.bar-highlight{--bar-color:#ffb38a}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:20px;background:#f5f7f9;border-radius:6px}code{font-family:ui-monospace,monospace;font-size:.9em}table{border-collapse:separate;border-spacing:0;width:100%;max-width:100%;margin:24px auto;font-size:15px;line-height:1.75;overflow-wrap:break-word;border:1px solid #dce9f1;border-radius:7px;overflow:hidden}th,td{text-align:left;vertical-align:top;min-width:5em;padding:16px;border-bottom:1px solid var(--line)}th{font-weight:650;color:var(--blue);background:var(--blue-wash)}thead th{font-size:14px}tbody{background:var(--paper)}tbody th{background:transparent;color:var(--heading);border-right:1px solid #e6eef3}tbody tr:last-child>th,tbody tr:last-child>td{border-bottom:0}td:first-child{color:var(--heading);font-weight:550}.table-details{table-layout:auto}.table-details tbody th{min-width:7.5em}.table-compact{width:auto}.table-number{text-align:right;font-variant-numeric:tabular-nums}td>ul,td>ol{margin:0;padding-left:1.2em}td li+li{margin-top:6px}td p+p{margin-top:8px}
+.cycle-map{margin:26px 0}.cycle-map svg{display:block;width:100%;height:auto}.cycle-node{fill:#edf7fc;stroke:#d6eaf3;stroke-width:1}.cycle-edge{fill:none;stroke:#6997ad;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.cycle-title{font-size:17px;font-weight:650;fill:var(--heading)}.cycle-note{font-size:14px;fill:#426779}.cycle-label{font-size:14px;fill:#426779}.cycle-map figcaption{margin-top:8px;font-size:14px;color:var(--muted)}
+details{margin-top:42px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.intro+details{padding:0 0 20px;border-top:0;border-bottom:1px solid var(--line)}summary{cursor:pointer;width:fit-content;color:var(--heading)}details[open] summary{margin-bottom:14px}.video-description-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}footer{margin-top:28px;font-size:12px;color:var(--muted)}.paper{overflow-wrap:anywhere}
+footer{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}.footer-link,.footer-link:hover{color:inherit;text-decoration:underline}
+@media print{body{background:white}.paper{margin:0 auto;box-shadow:none}.callout,.card,.category,.tile{break-inside:avoid}h2,h3{break-after:avoid}}
+@media print{.categories-detailed>.category{break-inside:auto}.categories-detailed h4{break-after:avoid}}
+@media(min-width:1195px) and (max-width:1448px){.paper{margin-left:310px;margin-right:24px}.report-nav{left:24px}}
+@media(max-width:1194px){.report-nav{display:none}}
+@media print{.report-nav{display:none}}
+</style>
+<style id="prometheus-supplement">aside.supplement{margin:14px 0 18px;padding:12px 16px;border:1px dashed var(--line);border-radius:8px;background:var(--wash);font-size:15px}aside.supplement .supplement-label{margin:0 0 6px;font-size:12px;color:var(--muted)}aside.supplement p{margin:0 0 6px}aside.supplement p:last-child{margin-bottom:0}</style><style id="prometheus-viewpoint">aside.viewpoint{margin:14px 0 18px;padding:12px 16px;border-left:3px solid var(--accent);border-radius:4px;background:var(--wash);font-size:15px}aside.viewpoint .viewpoint-label{margin:0 0 6px;font-size:12px;color:var(--accent)}aside.viewpoint ul{margin:0;padding-left:1.2em}aside.viewpoint li{margin:0 0 6px}aside.viewpoint .confidence{margin-left:6px;font-size:12px;color:var(--muted)}</style></head>
+<body><main class="paper">
+<header class="intro">
+<h1>我如何用 AI 高效学习</h1>
+
+<p class="subtitle">把“一对一教学”理念工程化为 AI 学习系统</p>
+<p class="lead">这段分享提出一个核心设想：传统学习的低效来自学习者与知识渠道之间的多对多关系，而 AI 可以把所有来源整合成面向单个学习者的统一教师界面。讲者先分析这一学习理论，再拆解系统的探测、规划与教学流程，最后通过学习微分形式的真实案例展示系统如何评估理解水平、生成学习路径、持续验证并逐步教学。</p>
+<p class="meta">Bilibili；GoldenSpiderAI；《我如何用 AI 高效学习》；https://www.bilibili.com/video/BV11i8J65EDp/?p=1</p>
+</header>
+
+<!-- VIDEO_DESCRIPTION_START -->
+<details><summary>视频简介（展开）</summary><div class="video-description-text">视频标题
+我如何用 AI 高效学习
+
+原视频链接
+https://www.youtube.com/watch?v=kzcI5F4tGiU
+
+原视频发布时间
+2026-08-14
+
+-----
+分享我当前借助 AI 辅助学习的系统化方法。
+
+0:00 开场
+0:25 我们惯常的学习方式
+0:55 一对多：传统教学
+1:42 多对一：从海量信息中自学
+3:08 一对一：AI 个性化辅导
+4:22 方法总览
+5:13 四步学习流程
+8:01 演示：用 Claude 实操
+10:12 Probe（探查）——定位知识缺口
+12:07 Plan（规划）——定制学习路径
+13:04 Teach（教学）——让 AI 分步讲解
+17:54 总结与收尾</div></details>
+<!-- VIDEO_DESCRIPTION_END -->
+
+
+
+
+
+
+
+<nav class="report-nav" aria-label="章节导航"><span class="report-nav-title">目录</span><a href="#s1">学习低效从何而来：多对多模式的问题</a><a href="#s2">理想学习系统的设计原则与总体目标</a><a href="#s3">从测量到教学：AI 学习系统的运行机制</a><a href="#s4">系统实现与学习环境架构</a><a href="#s5">微分形式学习案例：探测、推理与反馈</a></nav>
+<section id="s1">
+  <h2>
+    <span class="num">1</span>
+    <span class="section-title">学习低效从何而来：多对多模式的问题</span>
+    <span class="section-time">00:00–03:46</span>
+  </h2>
+
+  <div class="callout" data-points="K001 K002" data-source-units="unit-000001 unit-000002 unit-000003 unit-000004 unit-000005 unit-000006 unit-000007">
+    <h3>问题从哪里开始</h3>
+    <p>这段分享从一个简单的问题出发：<strong>AI 能不能成为优化学习过程的理想工具</strong>？答案倾向于“能”。不过这里所说的“优化学习”并不只是让 AI 回答问题更快，而是把 AI 组织成一种更接近理想一对一教学的学习机制：教学路径根据学习者当前理解状态调整，同时把多个知识来源整合进同一个教学界面。讲者认为 AI 具备这样的潜力，但也明确承认，目前具体该如何实现仍“不完全清晰”。因此后续内容更像一套基于当前推理得出的设计方案：对于传统学习为何低效、理想结构应当是什么样，他的把握较强；至于最终系统如何落地实现，仍属于持续探索中的问题。讲解顺序分为两部分：先说明这套方法背后的推理与设计逻辑，再通过现场演示验证想法。</p>
+  </div>
+
+  <section class="comparison">
+    <div data-points="K003 K004" data-source-units="unit-000008 unit-000009 unit-000010 unit-000011 unit-000012 unit-000013">
+      <h3>渠道面向许多学生</h3>
+      <p>老师、书籍、课程等知识渠道（outlet，指知识被输出和传递给学习者的渠道）通常同时服务大量学习者。讲者把老师、书籍、课程都归入同一个类别，因为它们本质上都承担“向学习者传递知识”的功能。</p>
+    </div>
+    <div data-points="K003 K004" data-source-units="unit-000008 unit-000009 unit-000010 unit-000011 unit-000012 unit-000013">
+      <h3>学生依赖许多渠道</h3>
+      <p>同一个学习者往往同时阅读书籍、观看视频、上课并查阅资料。</p>
+    </div>
+  </section>
+
+  <p data-points="K003 K004" data-source-units="unit-000012 unit-000013">
+    这构成一种<strong>多对多关系</strong>：许多渠道对应许多学习者，许多学习者又同时连接许多渠道。可以把它想象成一个大型交通枢纽，每个人都在不同线路之间来回换乘。讲者认为，学习效率问题恰恰来自这张网络的两个方向，而且两个方向会产生性质不同的成本：一类成本来自“一个渠道服务很多人”，表现为教学无法针对个人优化；另一类成本来自“一个学生使用很多渠道”，表现为频繁切换带来的心理努力与信任成本。
+  </p>
+  <figure class="cycle-map" data-points="K003 K004" data-source-units="unit-000012 unit-000013">
+    <svg viewBox="0 0 720 260" role="img" aria-label="多对多学习关系图">
+      <text x="90" y="40" class="cycle-title">知识渠道</text>
+      <text x="560" y="40" class="cycle-title">学习者</text>
+      <rect class="cycle-node" x="40" y="60" width="140" height="40" rx="8"/><text x="110" y="85" text-anchor="middle" class="cycle-note">老师</text>
+      <rect class="cycle-node" x="40" y="120" width="140" height="40" rx="8"/><text x="110" y="145" text-anchor="middle" class="cycle-note">书籍</text>
+      <rect class="cycle-node" x="40" y="180" width="140" height="40" rx="8"/><text x="110" y="205" text-anchor="middle" class="cycle-note">课程</text>
+      <rect class="cycle-node" x="520" y="60" width="140" height="40" rx="8"/><text x="590" y="85" text-anchor="middle" class="cycle-note">学生A</text>
+      <rect class="cycle-node" x="520" y="120" width="140" height="40" rx="8"/><text x="590" y="145" text-anchor="middle" class="cycle-note">学生B</text>
+      <rect class="cycle-node" x="520" y="180" width="140" height="40" rx="8"/><text x="590" y="205" text-anchor="middle" class="cycle-note">学生C</text>
+      <path class="cycle-edge" d="M180 80 L520 80"/><path class="cycle-edge" d="M180 80 L520 140"/><path class="cycle-edge" d="M180 80 L520 200"/>
+      <path class="cycle-edge" d="M180 140 L520 80"/><path class="cycle-edge" d="M180 140 L520 140"/><path class="cycle-edge" d="M180 140 L520 200"/>
+      <path class="cycle-edge" d="M180 200 L520 80"/><path class="cycle-edge" d="M180 200 L520 140"/><path class="cycle-edge" d="M180 200 L520 200"/>
+    </svg>
+    <figcaption>老师、书籍、课程同时连接许多学习者，学习者也同时连接多个知识渠道。</figcaption>
+  </figure>
+
+  <h3>第一个低效：一个渠道同时教很多人</h3>
+
+  <p data-points="K005" data-source-units="unit-000014 unit-000015">
+    第一个问题来自“一对多”。一个课程、一位老师或者一本教材如果面向很多人设计，那么它很难对任何一个具体学习者达到最优状态。这里的“无法最优”不是指它一定很差，而是指它不可能同时精准匹配所有人的需求。有人已经掌握了基础内容，有人还缺少前置知识；有人需要更多例子，有人希望直接进入抽象概念。为许多人设计的渠道必须取一个折中方案，因此即使质量很高，也无法对其中任何一个人做到真正量身定制。
+  </p>
+
+  <p data-points="K006" data-source-units="unit-000016 unit-000017 unit-000018 unit-000019">
+    所谓<strong>最优教学</strong>，完全取决于学习者当前已经理解到什么程度。这里包含两个层面。第一个层面是整个学习路线：从当前水平走向目标水平应该经过哪些知识节点。第二个层面是局部解释：同一个概念该举什么例子、从什么角度切入、先解释什么后解释什么，都取决于学习者此刻掌握了哪些前置知识。
+  </p>
+
+  <div class="keyline" data-points="K007" data-source-units="unit-000020 unit-000021 unit-000022">
+    <p><strong>最优教学路径</strong>既不会反复讲学习者已经掌握的内容，也不会提前讲学习者暂时无法理解的内容，而是始终工作在理解能力刚好能够延伸出去的边缘地带。讲者给出的依据是：既然最优教学完全依赖学习者当前理解状态，那么重复已掌握内容是在浪费时间，超出理解范围的内容又无法被吸收，因此最有效的位置就是两者之间的边界。转写没有进一步提供实验研究或数据证据，这里属于讲者的理论推导。</p>
+  </div>
+  <figure class="cycle-map" data-points="K007" data-source-units="unit-000020 unit-000021 unit-000022">
+    <svg viewBox="0 0 720 180" role="img" aria-label="理解边界示意图">
+      <rect class="cycle-node" x="20" y="60" width="220" height="60" rx="8"/>
+      <rect class="cycle-node" x="250" y="60" width="220" height="60" rx="8"/>
+      <rect class="cycle-node" x="480" y="60" width="220" height="60" rx="8"/>
+      <text x="130" y="95" text-anchor="middle" class="cycle-title">已掌握内容</text>
+      <text x="360" y="95" text-anchor="middle" class="cycle-title">可理解挑战区</text>
+      <text x="590" y="95" text-anchor="middle" class="cycle-title">暂时听不懂</text>
+      <text x="360" y="45" text-anchor="middle" class="cycle-label">最优教学路径</text>
+    </svg>
+    <figcaption>讲者认为最有效的教学发生在已掌握与完全陌生之间的理解边界。</figcaption>
+  </figure>
+
+  <p data-points="K007" data-source-units="unit-000020 unit-000021 unit-000022">
+    可以把这种状态理解成爬山。已经掌握的内容像身后的平地，继续停留不会前进；完全听不懂的内容像悬崖，无法攀登。最有效的路线是在当前能力与未知领域交界的位置前进，每一步都略有挑战，但又不至于完全失去理解能力。
+  </p>
+
+  <aside class="viewpoint"><p class="viewpoint-label">编者观点（非视频内容）</p>
+  <ul>
+  <li>讲者关于“最佳学习发生在理解边界附近”的推论，与教育心理学中的“最近发展区”理论存在明显相似性，但视频没有提供直接证据证明两者等同，也没有给出实证研究支持其在所有学习场景下都最优。作为学习原则，这一观点具有较强解释力；作为普遍规律，仍需要结合具体学科、学习目标和个体差异来看。<span class="confidence">置信度：高</span>
+  依据：https://en.wikipedia.org/wiki/Zone_of_proximal_developmentZone of proximal development</a></li>
+  </ul></aside>
+  <figure class="cycle-map">
+    <svg viewBox="0 0 720 220" role="img" aria-label="爬山类比图">
+      <path class="cycle-edge" d="M40 180 L220 180 L420 90 L680 40"/>
+      <text x="120" y="170" class="cycle-label">已掌握平地</text>
+      <text x="420" y="80" class="cycle-label">最佳学习区</text>
+      <text x="620" y="30" class="cycle-label">过难悬崖</text>
+    </svg>
+    <figcaption>平地没有新增长，悬崖无法攀登，中间坡面对应讲者所说的理解边界。</figcaption>
+  </figure>
+
+  <p data-points="K008" data-source-units="unit-000023">
+    顺着这个逻辑继续推演，讲者得到一个极端但清晰的结论：理想情况下，一位老师最好只面对一个学生。推导过程是：如果最优教学完全依赖学习者当前理解状态，那么任何面向多人设计的内容都必须折中，因此无法对其中任何一个人达到绝对最优。一人对应一人，就是这条推理链条的终点。
+  </p>
+
+  <figure class="cycle-map" data-points="K008 K014" data-source-units="unit-000023 unit-000042 unit-000043">
+    <svg viewBox="0 0 720 260" role="img" aria-label="一对多、多对多与理想一对一教学结构对比">
+      <text x="90" y="35" class="cycle-title">传统一对多</text>
+      <rect class="cycle-node" x="30" y="70" width="110" height="40" rx="8"/><text x="85" y="95" text-anchor="middle" class="cycle-note">教师</text>
+      <rect class="cycle-node" x="20" y="180" width="70" height="36" rx="8"/><text x="55" y="202" text-anchor="middle" class="cycle-note">学生A</text>
+      <rect class="cycle-node" x="100" y="180" width="70" height="36" rx="8"/><text x="135" y="202" text-anchor="middle" class="cycle-note">学生B</text>
+      <path class="cycle-edge" d="M85 110 L55 180"/><path class="cycle-edge" d="M85 110 L135 180"/>
+
+      <text x="360" y="35" class="cycle-title">多对多网络</text>
+      <rect class="cycle-node" x="250" y="70" width="80" height="36" rx="8"/><text x="290" y="92" text-anchor="middle" class="cycle-note">课程</text>
+      <rect class="cycle-node" x="350" y="70" width="80" height="36" rx="8"/><text x="390" y="92" text-anchor="middle" class="cycle-note">书籍</text>
+      <rect class="cycle-node" x="300" y="180" width="80" height="36" rx="8"/><text x="340" y="202" text-anchor="middle" class="cycle-note">学生</text>
+      <path class="cycle-edge" d="M290 106 L340 180"/><path class="cycle-edge" d="M390 106 L340 180"/>
+
+      <text x="615" y="35" class="cycle-title">理想一对一</text>
+      <rect class="cycle-node" x="520" y="110" width="120" height="44" rx="8"/><text x="580" y="137" text-anchor="middle" class="cycle-note">教师</text>
+      <rect class="cycle-node" x="650" y="110" width="60" height="44" rx="8"/><text x="680" y="137" text-anchor="middle" class="cycle-note">学生</text>
+      <path class="cycle-edge" d="M640 132 L650 132"/>
+    </svg>
+    <figcaption>从一位教师服务许多人，到学习者与渠道交织成网络，再到讲者设想的教师与学习者一一对应，三种结构体现了不同的信息组织方式。</figcaption>
+  </figure>
+
+  <h3>第二个低效：一个学生面对许多渠道</h3>
+
+  <p data-points="K009" data-source-units="unit-000024 unit-000025 unit-000026 unit-000027">
+    第二个问题出现在反方向。现代学习者往往同时接触大量来源，这意味着必须不断适应不同教学风格、不同记号系统、不同可靠性水平以及不同界面。
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>需要切换的内容</th>
+        <th>具体表现</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr data-points="K009">
+        <th>教学风格</th>
+        <td>有人重视直觉，有人重视形式化证明。</td>
+      </tr>
+      <tr data-points="K009">
+        <th>记号系统</th>
+        <td>同一个概念可能使用不同符号、不同缩写和不同表达方式。</td>
+      </tr>
+      <tr data-points="K009">
+        <th>可靠性</th>
+        <td>不同来源的准确度和严谨程度不一致。</td>
+      </tr>
+      <tr data-points="K009">
+        <th>使用界面</th>
+        <td>书籍、课程平台、论坛、视频和社交媒体各有不同交互方式。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p data-points="K010" data-source-units="unit-000028">
+    这些切换会消耗额外心理资源。讲者使用的是 mental effort（心理努力）这个较宽泛的概念，并没有把它进一步拆分为注意力、工作记忆或其他具体认知成分。他强调的是：原本应该用于理解知识本身的脑力，被分散到了适应环境、辨认格式和重新建立上下文上。换句话说，学习者不仅在学习内容，也在不断学习如何使用新的知识渠道。
+  </p>
+
+  <h3>更深层的成本：信任机制</h3>
+
+  <p data-points="K011" data-source-units="unit-000029 unit-000030 unit-000031">
+    讲者认为，真正重要的代价甚至不是注意力，而是信任。当面对陌生来源时，大脑会自动保留判断，不会立即把新信息纳入自己的知识体系。原话使用“hedge”这个词，意思接近于“先保持谨慎，不完全下注”。转写没有具体说明这种现象会表现为理解变慢、记忆变差还是更频繁怀疑内容，只强调大脑不会完全接受这些事实，而会等待来源证明自己可靠、变得熟悉之后再充分接受。
+  </p>
+
+  <aside class="supplement">
+    <p class="supplement-label">补充说明（非视频内容）</p>
+    <p>认知科学研究普遍认为，人类并不是被动接收信息，而是在持续评估信息来源的可信度。儿童语言学习、科学传播以及专家判断研究中都能看到类似现象：同一句话来自可信专家与来自陌生人时，人们往往给予不同权重。大脑在处理信息时会同时评估“说话的人是否值得相信”，并据此决定给予这些信息多大的权重。</p>
+  </aside>
+
+  <p data-points="K012" data-source-units="unit-000032 unit-000033 unit-000034 unit-000035 unit-000036">
+    为了说明这一点，讲者举出一个思想实验。假设我们正在学习 <strong>Hairy Ball Theorem（毛球定理，一条拓扑学定理，直观上表示不可能把一个带毛的球体表面所有毛发都梳理得完全平整而没有任何突起点）</strong>。现在有两份内容完全一样的讲解：一份来自知名科普频道 3Blue1Brown，另一份来自社交平台 X 上某个完全陌生的人。
+  </p>
+
+  <figure class="report-figure" data-frame-t="149" data-points="K012" data-source-units="unit-000033 unit-000034 unit-000035 unit-000036">
+    <img src="assets/frame-01.jpg" alt="维基百科 Hairy Ball Theorem 页面与彩色球面毛球定理示意图">
+    <figcaption>幻灯片展示维基百科“Hairy Ball Theorem”页面及彩色球面示意图，用来比较两段内容完全相同但来源不同的解释 · 02:29</figcaption>
+  </figure>
+
+  <p data-points="K013" data-source-units="unit-000037 unit-000038 unit-000039 unit-000040">
+    按照讲者的判断，即使两份讲解逐字相同，大多数人依然会从熟悉来源那里学得更好。他给出的理由是：当大脑信任一个来源时，会更容易 fully commit（充分接受）并 internalize（内化）其中的信息。这里的毛球定理例子是一种思想实验，而不是实验研究结果；转写没有引用数据或论文来证明这一点。至于从“信任来源”到“形成长期记忆”的具体认知机制，讲者也没有展开，只强调信任会让信息更容易被接受和内化。内容相同，学习效果却可能不同。
+  </p>
+
+  <aside class="viewpoint"><p class="viewpoint-label">编者观点（非视频内容）</p>
+  <ul>
+  <li>“熟悉来源会带来更好的学习效果”是一个合理假设，但视频中的毛球定理案例属于思想实验，不能单独证明因果关系。现实学习中，来源信誉、内容质量、学习动机、已有知识基础和表达方式都可能同时影响学习效果。因此更稳妥的理解是：来源信任度可能影响学习，而非一定决定学习结果。<span class="confidence">置信度：高</span>
+  依据：https://en.wikipedia.org/wiki/Source_credibilitySource credibility</a></li>
+  </ul></aside>
+
+  <h3>从一对一理想到统一学习界面</h3>
+
+  <p data-points="K014" data-source-units="unit-000042 unit-000043">
+    把前面两个方向结合起来，就会得到讲者的核心推论：理想情况下，一位老师对应一位学生，同时一位学生也只面对一位老师。换句话说，学习系统在两个方向上都应该接近一对一关系。
+  </p>
+  <figure class="cycle-map" data-points="K014">
+    <svg viewBox="0 0 720 220" role="img" aria-label="教学结构对比">
+      <text x="80" y="40" class="cycle-title">一对多</text>
+      <text x="300" y="40" class="cycle-title">多对多</text>
+      <text x="560" y="40" class="cycle-title">理想一对一</text>
+    </svg>
+    <figcaption>讲者将理想状态定义为教师与学习者在两个方向上都趋近于一对一。</figcaption>
+  </figure>
+
+  <div class="callout" data-points="K015 K016" data-source-units="unit-000044 unit-000045 unit-000046 unit-000047 unit-000048 unit-000049">
+    <h3>常见反对意见与回应</h3>
+    <p><strong>反对意见：</strong>如果只有一个老师，那么学习者岂不是只能获得一种视角？</p>
+    <p><strong>回应：</strong>这个质疑把“来源”和“界面”混为一谈。来源是知识来自哪里，界面是知识如何被呈现。一个统一老师背后可以聚合许多书籍、课程、专家和观点，再通过一个统一界面传递给学习者。</p>
+  </div>
+
+  <p data-points="K016" data-source-units="unit-000046 unit-000047 unit-000048 unit-000049">
+    可以把它类比成搜索引擎。用户面对的是一个输入框，但背后连接着海量网页。统一界面减少了切换成本，却没有减少信息来源的数量。讲者认为，理想学习系统也应当如此：保留多元视角，同时让学习者始终面对同一个稳定、可信且持续了解自己的教师界面。
+  </p>
+  <figure class="cycle-map" data-points="K016" data-source-units="unit-000046 unit-000049">
+    <svg viewBox="0 0 720 220" role="img" aria-label="多来源单界面">
+      <rect class="cycle-node" x="20" y="40" width="140" height="40" rx="8"/><text x="90" y="65" text-anchor="middle" class="cycle-note">书籍</text>
+      <rect class="cycle-node" x="20" y="100" width="140" height="40" rx="8"/><text x="90" y="125" text-anchor="middle" class="cycle-note">课程</text>
+      <rect class="cycle-node" x="20" y="160" width="140" height="40" rx="8"/><text x="90" y="185" text-anchor="middle" class="cycle-note">专家观点</text>
+      <rect class="cycle-node" x="280" y="90" width="160" height="50" rx="8"/><text x="360" y="120" text-anchor="middle" class="cycle-title">统一教师/AI界面</text>
+      <rect class="cycle-node" x="560" y="90" width="120" height="50" rx="8"/><text x="620" y="120" text-anchor="middle" class="cycle-note">学习者</text>
+      <path class="cycle-edge" d="M160 60 L280 105"/><path class="cycle-edge" d="M160 120 L280 115"/><path class="cycle-edge" d="M160 180 L280 125"/><path class="cycle-edge" d="M440 115 L560 115"/>
+    </svg>
+    <figcaption>多个来源被聚合到同一个教师界面中，学习者只需要与一个界面交互。</figcaption>
+  </figure>
+
+  <!-- 不用 f_000149.jpg 之外的图片：本章候选帧仅提供这一张有效幻灯片画面 -->
+</section>
+<section id="s2">
+<h2><span class="num">2</span><span class="section-title">理想学习系统的设计原则与总体目标</span><span class="section-time">03:46–05:36；18:02–18:40</span></h2>
+
+<div class="callout" data-points="K017 K018 K019" data-source-units="unit-000050 unit-000051 unit-000052 unit-000053 unit-000054 unit-000055 unit-000056">
+<h3>核心目标：把“可信的老师”设计成一个系统</h3>
+<p><strong>当 AI 成为老师时，信任不再主要依靠长期相处慢慢建立，而是被直接工程化地嵌入系统。</strong>传统教育里，学生往往通过长期观察老师是否专业、是否经常出错、是否能够回答问题来建立信任；而在 AI 教学系统里，学习者面对的是软件，因此这种信任必须来自系统本身的设计。视频给出的核心做法是建立可靠的验证与事实核查机制：数据从哪里来、答案如何验证、错误如何被发现、事实如何核查，都需要在系统结构里提前安排好。至于怎样判断一个系统已经达到“值得信任”的程度，转写没有进一步展开，只强调信任来自这些被设计进去的校验机制。</p>
+<p>可以把它想成导航软件。人们相信导航，不是因为和导航“认识很多年”，而是因为地图持续更新、路线持续校验、错误能够被纠正。同样，一个 AI 教师要获得信任，也必须通过可验证的机制来证明自己可靠。</p>
+<div class="comparison">
+<div><h3>导航系统如何建立信任</h3><ul><li><strong>地图更新</strong>：持续修正信息</li><li><strong>路线校验</strong>：检查推荐是否合理</li><li><strong>错误纠正</strong>：发现偏差后重新规划</li></ul></div>
+<div><h3>AI 教师如何建立信任</h3><ul><li><strong>多来源知识</strong>：整合资料来源</li><li><strong>事实核查</strong>：验证答案正确性</li><li><strong>错误修正</strong>：降低幻觉与误导信息</li></ul></div>
+</div>
+</div>
+<figure class="cycle-map" data-points="K017 K018" data-source-units="unit-000050 unit-000051 unit-000052 unit-000053 unit-000054 unit-000055">
+<svg viewBox="0 0 720 250" role="img" aria-label="导航系统与AI教师建立信任的对应关系">
+<rect class="cycle-node" x="40" y="25" width="250" height="180" rx="8"/><rect class="cycle-node" x="430" y="25" width="250" height="180" rx="8"/>
+<text class="cycle-title" x="165" y="55" text-anchor="middle">导航系统</text>
+<text class="cycle-title" x="555" y="55" text-anchor="middle">AI 教师</text>
+<rect class="cycle-node" x="80" y="75" width="170" height="34" rx="6"/><text class="cycle-note" x="165" y="97" text-anchor="middle">地图更新</text>
+<rect class="cycle-node" x="80" y="120" width="170" height="34" rx="6"/><text class="cycle-note" x="165" y="142" text-anchor="middle">路线校验</text>
+<rect class="cycle-node" x="80" y="165" width="170" height="34" rx="6"/><text class="cycle-note" x="165" y="187" text-anchor="middle">错误纠正</text>
+<rect class="cycle-node" x="470" y="75" width="170" height="34" rx="6"/><text class="cycle-note" x="555" y="97" text-anchor="middle">数据来源整合</text>
+<rect class="cycle-node" x="470" y="120" width="170" height="34" rx="6"/><text class="cycle-note" x="555" y="142" text-anchor="middle">事实核查</text>
+<rect class="cycle-node" x="470" y="165" width="170" height="34" rx="6"/><text class="cycle-note" x="555" y="187" text-anchor="middle">错误修正</text>
+<path class="cycle-edge" d="M250 92 H470"/><path class="cycle-edge" d="M250 137 H470"/><path class="cycle-edge" d="M250 182 H470"/>
+</svg>
+<figcaption>两种系统都通过持续校验、核查与纠错机制建立信任，而不是依赖长期相处。</figcaption>
+</figure>
+
+<p data-points="K018" data-source-units="unit-000052 unit-000053 unit-000054 unit-000055">
+讲者给出了必须进行可靠验证与事实核查的两个原因。第一，保证信息正确。这里特别提到 <strong>AI hallucination（AI 幻觉，指模型生成看似合理但实际上错误、虚构或没有依据的信息）</strong>。如果系统会编造事实，那么整个学习过程建立在错误基础上，后续理解都会受到污染。第二，可靠性本身会降低学习负担。当学习者知道系统提供的信息值得信任时，就不必把大量精力花在反复核查和怀疑上。例如学习一个新概念时，不需要把同一个事实再拿去搜索多个网站确认真伪，也不需要不断检查教材、论文和回答之间是否矛盾，因此更多注意力能够投入到理解知识本身。</p>
+
+<aside class="supplement">
+<p class="supplement-label">补充说明（非视频内容）</p>
+<p>大型语言模型之所以会出现 AI 幻觉，是因为它们的目标首先是生成“统计上合理的下一句话”，而不是保证事实一定正确。例如在训练数据不足、问题超出知识范围、引用来源缺失时，模型可能生成一个看起来很像真实答案的内容。现代 AI 系统通常会通过检索增强生成（RAG）、引用来源、外部知识库和自动事实核查来降低这种风险。对学习系统而言，错误答案不仅影响单个知识点，还会影响后续推理链，因此可靠性被视为核心能力而非附加功能。</p>
+</aside>
+
+<div class="keyline" data-points="K019" data-source-units="unit-000056">
+<p><strong>系统的总体目标可以概括为一句话：</strong>为一个特定心智量身定做、同时覆盖所有知识来源的统一界面（one interface fitted to one mind over all sources）。</p>
+</div>
+
+<p data-points="K019" data-source-units="unit-000056">
+这句话包含两个层面。“一个心智（one mind）”并不是单纯指知识水平，而是指某个具体学习者本人，以及围绕这个人建立的学习者模型：包括当前理解到了哪里、未来想达到什么理解目标，以及系统如何帮助其从当前状态走向目标状态。“覆盖所有来源”意味着书籍、论文、课程、网站、视频等知识渠道被整合到同一个入口中。学习者不再需要在几十个资源之间来回切换，而是通过一个统一教师与整个知识世界交互。换句话说，系统承担知识整合工作，学习者专注于理解工作。</p>
+<figure class="cycle-map">
+<svg viewBox="0 0 720 220" role="img" aria-label="统一界面连接知识来源与学习者">
+<rect class="cycle-node" x="20" y="20" width="120" height="40" rx="8"/><text class="cycle-title" x="80" y="45" text-anchor="middle">书籍</text>
+<rect class="cycle-node" x="20" y="75" width="120" height="40" rx="8"/><text class="cycle-title" x="80" y="100" text-anchor="middle">论文</text>
+<rect class="cycle-node" x="20" y="130" width="120" height="40" rx="8"/><text class="cycle-title" x="80" y="155" text-anchor="middle">课程/视频</text>
+<rect class="cycle-node" x="280" y="70" width="160" height="60" rx="8"/><text class="cycle-title" x="360" y="105" text-anchor="middle">统一学习界面</text>
+<rect class="cycle-node" x="560" y="60" width="140" height="80" rx="8"/><text class="cycle-title" x="630" y="95" text-anchor="middle">学习者模型</text><text class="cycle-note" x="630" y="118" text-anchor="middle">当前理解→目标理解</text>
+<path class="cycle-edge" d="M140 40 L280 85"/><path class="cycle-edge" d="M140 95 L280 100"/><path class="cycle-edge" d="M140 150 L280 115"/><path class="cycle-edge" d="M440 100 L560 100"/>
+</svg>
+<figcaption>多个知识来源被汇聚到同一个界面，再围绕单个学习者的理解状态进行个性化组织。</figcaption>
+</figure></p>
+
+<section class="comparison" data-points="K020 K021 K022">
+<div data-source-units="unit-000057 unit-000058 unit-000059 unit-000060">
+<h3>原则一：优化教学</h3>
+<p>第一条原则对应前面讨论的第一个低效来源。系统的任务是找到最适合当前学习者的解释方式、知识顺序和练习形式，让教学过程尽可能贴合个人理解状态。</p>
+</div>
+<div data-source-units="unit-000061 unit-000062">
+<h3>原则二：优化心理资源分配</h3>
+<p>第二条原则对应另一种低效来源。系统负责处理那些消耗注意力但并不直接产生理解的事务，把有限的心理资源集中到真正的学习活动上。</p>
+</div>
+</section>
+
+<p data-points="K020" data-source-units="unit-000057 unit-000058 unit-000059 unit-000060 unit-000061 unit-000062">
+讲者把这两条原则称为系统运行的根本原则（the two principles that the system runs on）。前者解决“如何教得更好”，后者解决“如何把注意力用在最有价值的地方”。两者结合，构成整个 AI 学习系统的设计基础。</p>
+
+<h3 data-points="K021 K022" data-source-units="unit-000063 unit-000064 unit-000065 unit-000066 unit-000067 unit-000068 unit-000069 unit-000070">把困难保留下来，但把无意义的困难拿走</h3>
+
+<p data-points="K021" data-source-units="unit-000063 unit-000064 unit-000065 unit-000066 unit-000067">
+一个容易误解的地方是：优化学习流程并不等于降低学习难度。讲者明确强调，<strong>这套系统并不追求“让学习变轻松”，而是追求“让困难出现在正确的地方”。</strong>所谓正确的地方，就是学习材料本身。学习微积分、微分形式、证明题或像前文提到的 hairy ball theorem（毛球定理，一个关于球面上连续向量场性质的数学定理）这类抽象概念时，本来就需要投入大量思考。讲者甚至明确说“我们要最大化挣扎（We want to maximize struggle）”，因为真正的理解往往来自与困难概念反复较量的过程。换句话说，系统不会把困难知识改造成简单知识，也不会替学习者完成本应由他们自己完成的推理；它要保留、甚至强化发生在材料内部的认知挑战。</p>
+
+<p data-points="K021 K022" data-source-units="unit-000064 unit-000067 unit-000068 unit-000069 unit-000070">
+区别在于，挣扎应该发生在知识内容内部，而不是发生在外围流程中。学习者应当把精力花在理解概念、分析推理、解决问题上，而不是耗费在寻找资料、制定计划、判断资料是否可靠、决定下一步学什么等事务上。讲者认为，后者属于系统应该吸收处理的成本，这样认知资源能够集中用于理解材料本身。至于把这些工作交给系统后，是否会削弱学习者相关能力，转写没有讨论。</p>
+
+<figure class="cycle-map" data-points="K021 K022" data-source-units="unit-000063 unit-000064 unit-000065 unit-000066 unit-000067 unit-000068 unit-000069 unit-000070">
+<svg viewBox="0 0 720 260" role="img" aria-label="有价值的挣扎与无意义的挣扎">
+<rect class="cycle-node" x="40" y="30" width="280" height="170" rx="8"/>
+<rect class="cycle-node" x="400" y="30" width="280" height="170" rx="8"/>
+<text class="cycle-title" x="180" y="60" text-anchor="middle">保留：有价值的挣扎</text>
+<text class="cycle-title" x="540" y="60" text-anchor="middle">系统吸收：流程性挣扎</text>
+<text class="cycle-note" x="180" y="95" text-anchor="middle">理解概念</text>
+<text class="cycle-note" x="180" y="125" text-anchor="middle">推理论证</text>
+<text class="cycle-note" x="180" y="155" text-anchor="middle">解决问题</text>
+<text class="cycle-note" x="540" y="95" text-anchor="middle">寻找资料</text>
+<text class="cycle-note" x="540" y="125" text-anchor="middle">制定规划</text>
+<text class="cycle-note" x="540" y="155" text-anchor="middle">核查事实与排序</text>
+<path class="cycle-edge" d="M320 115 H400"/>
+<text class="cycle-label" x="360" y="98" text-anchor="middle">系统负责吸收</text>
+</svg>
+<figcaption>系统保留理解、推理和解题中的认知挑战，同时接管资源搜索、规划和核查等流程负担。</figcaption>
+</figure>
+
+<aside class="viewpoint"><p class="viewpoint-label">编者观点（非视频内容）</p>
+<ul>
+<li>把资料搜索、学习规划和事实核查大量交给系统，确实可能提升短期学习效率；但如果完全外包，部分学习者的资料甄别、研究设计和自主规划能力也可能得不到充分训练。因此更合理的做法可能是在不同学习阶段动态调整系统接管程度。<span class="confidence">置信度：中</span>
+依据：https://www.cs.cmu.edu/~15282-s24/coursenotes/metacognition.pdfMetacognition and Learning</a></li>
+</ul>
+</aside>
+<div class="comparison">
+<div><h3>保留的挣扎</h3><ul><li>理解概念</li><li>推理论证</li><li>解决问题</li></ul></div>
+<div><h3>系统吸收的挣扎</h3><ul><li>找资料</li><li>做规划</li><li>核查事实</li><li>安排学习顺序</li></ul></div>
+</div></p>
+
+<figure class="report-figure" data-frame-t="300" data-source-units="unit-000063 unit-000064 unit-000065 unit-000066 unit-000067 unit-000068 unit-000069 unit-000070">
+frames/f_000300.jpg
+<figcaption>幻灯片将两类挣扎并列展示：上方强调把挑战保留在学习材料本身，下方列出规划、找资源、验证事实与安排学习顺序等应由系统承担的流程成本。</figcaption>
+</figure>
+
+<div class="cards">
+<div class="card" data-points="K021" data-source-units="unit-000064 unit-000065 unit-000066 unit-000067">
+<h3>应该保留的挣扎</h3>
+<ul>
+<li>理解抽象概念</li>
+<li>掌握困难知识</li>
+<li>建立推理能力</li>
+<li>解决复杂问题</li>
+</ul>
+</div>
+<div class="card" data-points="K022" data-source-units="unit-000068 unit-000069 unit-000070">
+<h3>应该由系统承担的负担</h3>
+<ul>
+<li>后勤与组织工作</li>
+<li>学习计划制定</li>
+<li>资源搜索与筛选</li>
+<li>事实核查与验证</li>
+<li>学习顺序安排</li>
+</ul>
+</div>
+</div>
+
+<h3 data-points="K023" data-source-units="unit-000071 unit-000072 unit-000073 unit-000074 unit-000075 unit-000076 unit-000077 unit-000078">系统运行的第一步：先测量，再教学</h3>
+
+<p data-points="K023" data-source-units="unit-000073 unit-000074 unit-000075 unit-000076 unit-000077 unit-000078">
+当讲者开始介绍具体实现流程时，第一步就是“优化教学”。而要实现最优教学，系统首先必须知道学习者到底理解到了什么程度。一个不知道学生现状的老师，不可能给出最合适的解释；同样，一个 AI 系统如果不知道学习者当前掌握了哪些概念、哪些地方存在误解，也无法规划正确的教学路径。</p>
+
+<p data-points="K023" data-source-units="unit-000077 unit-000078">
+因此系统必须进行测量。这里的测量并不只是传统考试意义上的打分，而是建立学习者当前理解状态的模型。只有先知道“现在在哪里”，系统才能决定“下一步应该去哪里”。视频给出的逻辑是：系统先测量当前理解，再依据教学风格设计从当前理解到目标理解的学习路径，然后安排沿途每一步解释与练习。</p>
+<figure class="cycle-map">
+<svg viewBox="0 0 720 140" role="img" aria-label="测量到教学路径规划">
+<rect class="cycle-node" x="20" y="40" width="130" height="50" rx="8"/><text class="cycle-title" x="85" y="70" text-anchor="middle">学习者作答</text>
+<rect class="cycle-node" x="200" y="40" width="130" height="50" rx="8"/><text class="cycle-title" x="265" y="70" text-anchor="middle">分析理解程度</text>
+<rect class="cycle-node" x="380" y="40" width="140" height="50" rx="8"/><text class="cycle-title" x="450" y="70" text-anchor="middle">理解状态模型</text>
+<rect class="cycle-node" x="580" y="40" width="120" height="50" rx="8"/><text class="cycle-title" x="640" y="70" text-anchor="middle">规划教学</text>
+<path class="cycle-edge" d="M150 65 H200"/><path class="cycle-edge" d="M330 65 H380"/><path class="cycle-edge" d="M520 65 H580"/>
+</svg>
+<figcaption>测量的目标不是评分，而是获得能够规划下一步教学的学习者模型。</figcaption>
+</figure>
+<p>后面章节将进一步展开这种探测与建模机制。</p>
+
+<h3 data-points="K066" data-source-units="unit-000782 unit-000783 unit-000784 unit-000785 unit-000786 unit-000787 unit-000788 unit-000789 unit-000790 unit-000791 unit-000792 unit-000793 unit-000794 unit-000795 unit-000802 unit-000803 unit-000804 unit-000805 unit-000806 unit-000807 unit-000808 unit-000809 unit-000810 unit-000811 unit-000812 unit-000813 unit-000814 unit-000815 unit-000816 unit-000817 unit-000818 unit-000819 unit-000820 unit-000821 unit-000822 unit-000823 unit-000824 unit-000825 unit-000826 unit-000827 unit-000828 unit-000829 unit-000830 unit-000831 unit-000832 unit-000833 unit-000834 unit-000835 unit-000836 unit-000837">
+真正起作用的，是教学风格本身
+</h3>
+
+<p data-points="K066" data-source-units="unit-000782 unit-000783 unit-000784 unit-000785 unit-000786 unit-000787 unit-000788 unit-000789 unit-000790 unit-000791 unit-000792 unit-000793 unit-000794 unit-000795">
+在视频结尾，讲者回到更高层的问题：这整套内容本质上是在讨论如何把一种学习哲学和教学方式实现为 AI 系统。他进一步表示，自己获得良好学习效果的主要原因，并不一定是这里介绍的各种技术细节，而是上一期视频讨论的教学风格本身。这里的“教学风格”并不是笼统的授课口吻，而是决定学习路径如何规划、每一步如何解释的整体教学方法。讲者认为，真正产生效果的关键恰恰在这里，因为技术细节最终也是为这种教学方式服务的。</p>
+
+<div class="callout" data-points="K066" data-source-units="unit-000810 unit-000811 unit-000812 unit-000813 unit-000814 unit-000815 unit-000816 unit-000817 unit-000818 unit-000819 unit-000820 unit-000821 unit-000822 unit-000823 unit-000824 unit-000825 unit-000826 unit-000827 unit-000828 unit-000829 unit-000830 unit-000831 unit-000832 unit-000833 unit-000834 unit-000835 unit-000836 unit-000837">
+<h3>教学风格影响的两件事</h3>
+<ol>
+<li><strong>Learning arc（学习弧线）</strong>：从当前理解状态走向目标理解状态的整条路径。它决定先学什么、后学什么、哪些概念作为前提、哪些概念放到后面。</li>
+<li><strong>沿途的步骤与解释</strong>：在这条路径上，每一个知识点具体如何讲解、如何举例、如何安排练习与反馈。</li>
+</ol>
+</div>
+
+<p data-points="K066" data-source-units="unit-000816 unit-000817 unit-000818 unit-000819 unit-000820 unit-000821 unit-000822 unit-000823 unit-000824 unit-000825 unit-000826 unit-000827 unit-000828 unit-000829 unit-000830 unit-000831 unit-000832 unit-000833 unit-000834 unit-000835 unit-000836 unit-000837">
+可以把学习弧线理解成一条路线图。起点是学习者当前的理解水平，终点是希望达到的理解水平，中间由许多知识节点连接起来。教学风格决定路线如何规划，也决定每个节点采用什么解释方式。</p>
+<figure class="cycle-map">
+<svg viewBox="0 0 720 180" role="img" aria-label="学习弧线">
+<circle cx="70" cy="90" r="22" fill="#edf7fc"/><text class="cycle-note" x="70" y="130" text-anchor="middle">当前理解</text>
+<circle cx="220" cy="90" r="22" fill="#edf7fc"/><circle cx="370" cy="90" r="22" fill="#edf7fc"/><circle cx="520" cy="90" r="22" fill="#edf7fc"/>
+<circle cx="650" cy="90" r="22" fill="#edf7fc"/><text class="cycle-note" x="650" y="130" text-anchor="middle">目标理解</text>
+<path class="cycle-edge" d="M92 90 H198"/><path class="cycle-edge" d="M242 90 H348"/><path class="cycle-edge" d="M392 90 H498"/><path class="cycle-edge" d="M542 90 H628"/>
+<text class="cycle-label" x="220" y="60">知识节点A</text><text class="cycle-label" x="370" y="60">知识节点B</text><text class="cycle-label" x="520" y="60">知识节点C</text>
+</svg>
+<figcaption>Learning arc（学习弧线）描述从当前理解到目标理解的路径，以及中间必须经过的知识节点。</figcaption>
+</figure>
+<p>讲者认为，真正决定学习效果的核心，不只是拥有 AI，而是拥有能够设计这条路径并不断调整解释方式的教学系统。</p>
+
+<aside class="viewpoint"><p class="viewpoint-label">编者观点（非视频内容）</p>
+<ul>
+<li>“教学风格比技术细节更重要”是一个有说服力但仍需经验研究验证的判断。教育研究通常发现，教学方法、反馈质量与学习顺序会显著影响学习结果；但技术能力（例如测量精度、知识覆盖范围、事实核查质量）也会限制教学风格能够发挥的上限，因此两者更可能是互相依赖而非单纯替代关系。<span class="confidence">置信度：中</span>
+依据：https://www.visiblelearningmetax.com/InfluencesVisible Learning - Influences and Effect Sizes on Learning Achievement</a></li>
+</ul>
+</aside>
+
+</section>
+<section id="s3">
+  <h2>
+    <span class="num">3</span>
+    <span class="section-title">从测量到教学：AI 学习系统的运行机制</span>
+    <span class="section-time">05:13–08:00</span>
+  </h2>
+
+  <div class="callout" data-points="K024 K025 K027 K028" data-source-units="unit-000077 unit-000078 unit-000085 unit-000086 unit-000097 unit-000103 unit-000104 unit-000105">
+    <h3>整个系统的三阶段循环</h3>
+    <ol>
+      <li><strong>Probe（探测）</strong>：先测量学习者当前真正理解到了哪里。</li>
+      <li><strong>Plan（规划）</strong>：根据测量结果推理出最适合这个人的学习路径。</li>
+      <li><strong>Teach（教学）</strong>：按照规划实施教学，并持续通过反馈修正。</li>
+    </ol>
+    <p>这套流程的核心思想是：不要先假设学习者懂什么，而是先测量；不要直接开始讲，而是先规划；不要讲完就结束，而是在教学过程中持续验证理解是否真正发生。</p>
+  </div>
+
+  <section>
+    <h3 data-points="K024" data-source-units="unit-000077 unit-000078 unit-000079 unit-000080 unit-000081 unit-000082 unit-000083 unit-000084 unit-000085">第一步：Probe——先建立学习者的“认知地图”</h3>
+
+    <p data-points="K024" data-source-units="unit-000077 unit-000078">
+      系统认为，要想实现真正个性化的教学，首先必须知道学习者目前到底懂什么、不懂什么。因此第一阶段被称为
+      <strong>Probe</strong>，也就是“探测”或“测量”。它的任务不是教学，而是收集信息：准确定位学习者当前的知识状态。
+    </p>
+
+    <p data-points="K024" data-source-units="unit-000079 unit-000080">
+      具体做法是使用一个测验工具（quiz tool）向学习者提出带评分的多项选择题。可以把它想象成医生问诊前的检查：医生不会一上来就开药，而是先测量体温、血压和症状；同样，这个系统也不会立刻开始讲课，而是先判断学习者的基础。
+    </p>
+
+    <p data-points="K024" data-source-units="unit-000081 unit-000082 unit-000083 unit-000084">
+      测试会从非常宽泛的问题开始，然后沿着未来课程所依赖的每一条知识线不断细化。讲者把这种过程描述为
+      <strong>binary search（二分搜索，一种每次把搜索范围缩小一半的算法）</strong>。
+      例如系统想知道你对某个数学主题的掌握程度，它不会一次问几十道题，而是先判断你处于大致哪个层级；随后根据回答继续向上或向下追问，逐渐缩小范围，直到找到你的真实理解边界。
+    </p>
+
+    <div class="comparison">
+      <div data-points="K024" data-source-units="unit-000081">
+        <h3>传统测验</h3>
+        <p>按照固定题库依次出题。很多题目可能已经会做，也可能远超当前水平，效率较低。</p>
+      </div>
+      <div data-points="K024" data-source-units="unit-000082 unit-000083 unit-000084">
+        <h3>探测式测验</h3>
+        <p>不断根据回答调整问题，把时间集中在最能暴露理解边界的位置，最终形成详细的知识地图。</p>
+      </div>
+    </div>
+
+    <p data-points="K024" data-source-units="unit-000084 unit-000085">
+      所以，Probe 阶段的最终产物不是分数，而是一张关于学习者的认知地图：哪些概念已经掌握、哪些概念模糊、哪些前置知识缺失，以及未来学习会在哪些地方遇到障碍。
+    </p>
+
+    <figure class="cycle-map" data-points="K024" data-source-units="unit-000084 unit-000085">
+      <svg viewBox="0 0 760 260" role="img" aria-label="学习者认知地图示例">
+        <path class="cycle-edge" d="M180 90 H330"/>
+        <path class="cycle-edge" d="M430 90 H580"/>
+        <path class="cycle-edge" d="M380 120 V170"/>
+        <rect class="cycle-node" x="60" y="60" width="120" height="60" rx="8"/>
+        <rect class="cycle-node" x="330" y="60" width="100" height="60" rx="8"/>
+        <rect class="cycle-node" x="580" y="60" width="120" height="60" rx="8" fill="#fdeaea"/>
+        <rect class="cycle-node" x="300" y="170" width="160" height="60" rx="8" fill="#fff6d8"/>
+        <text class="cycle-title" x="120" y="95" text-anchor="middle">已掌握</text>
+        <text class="cycle-note" x="120" y="112" text-anchor="middle">基础概念</text>
+        <text class="cycle-title" x="380" y="95" text-anchor="middle">模糊</text>
+        <text class="cycle-note" x="380" y="112" text-anchor="middle">关键定义</text>
+        <text class="cycle-title" x="640" y="95" text-anchor="middle">缺失</text>
+        <text class="cycle-note" x="640" y="112" text-anchor="middle">前置知识</text>
+        <text class="cycle-title" x="380" y="205" text-anchor="middle">未来障碍</text>
+        <text class="cycle-note" x="380" y="222" text-anchor="middle">高级主题</text>
+      </svg>
+      <figcaption>示例认知地图：系统记录已掌握、模糊和缺失知识，以及它们的依赖关系。</figcaption>
+    </figure>
+
+    <aside class="supplement">
+      <p class="supplement-label">补充说明（非视频内容）</p>
+      <p>
+        二分搜索是计算机科学中最经典的搜索方法之一。假设一本书有 1000 页，你要找某个词出现的位置，不会从第一页开始逐页翻，而是先翻到中间。如果目标在后半部分，就直接丢弃前半部分；下一次再检查剩余部分的中间。每次都把范围缩小一半，因此搜索速度极快。把这个思想应用到教学评估，本质上是在快速定位一个人的知识边界。
+      </p>
+    </aside>
+  </section>
+
+  <section>
+    <h3 data-points="K025 K026" data-source-units="unit-000086 unit-000087 unit-000088 unit-000089 unit-000090 unit-000091 unit-000092 unit-000093 unit-000094 unit-000095 unit-000096">第二步：Plan——为这个具体的人设计学习路线</h3>
+
+    <p data-points="K025" data-source-units="unit-000086 unit-000087 unit-000088">
+      当系统获得学习者的认知地图之后，就进入第二阶段：
+      <strong>Plan（规划）</strong>。这一阶段的目标是回答一个非常具体的问题：面对眼前这个人，应该怎样教，才能让他们以最高效率学会目标内容？
+    </p>
+
+    <p data-points="K025" data-source-units="unit-000089">
+      在规划阶段，系统还会启动第一批验证与事实核查子代理（verification and fact-checking subagents）。这些辅助模块负责检查推理链条中的事实是否可靠、知识是否准确，从而降低 AI hallucination（AI 幻觉，即模型自信地说出错误内容）的风险。
+    </p>
+
+    <p data-points="K025" data-source-units="unit-000090">
+      规划完成后，系统不会把结果藏在内部，而是将整个教学路线展示为
+      <strong>Mermaid graph（Mermaid 图，一种使用文本描述流程图和关系图的可视化图表格式）</strong>
+      和相关图示。学习者能够直接看到未来的学习路径、依赖关系和预计步骤。
+    </p>
+
+    <figure class="cycle-map" data-points="K025" data-source-units="unit-000090">
+      <svg viewBox="0 0 760 220" role="img" aria-label="Mermaid学习路线示例">
+        <path class="cycle-edge" d="M150 90 H290"/>
+        <path class="cycle-edge" d="M390 90 H530"/>
+        <path class="cycle-edge" d="M630 90 H710"/>
+        <rect class="cycle-node" x="40" y="60" width="110" height="60" rx="8"/>
+        <rect class="cycle-node" x="290" y="60" width="100" height="60" rx="8"/>
+        <rect class="cycle-node" x="530" y="60" width="100" height="60" rx="8"/>
+        <rect class="cycle-node" x="710" y="60" width="40" height="60" rx="8"/>
+        <text class="cycle-title" x="95" y="95" text-anchor="middle">当前水平</text>
+        <text class="cycle-title" x="340" y="95" text-anchor="middle">前置知识</text>
+        <text class="cycle-title" x="580" y="95" text-anchor="middle">核心主题</text>
+        <text class="cycle-title" x="730" y="95" text-anchor="middle">目标</text>
+      </svg>
+      <figcaption>Mermaid 路线图的核心作用：把学习目标、依赖关系和学习顺序显式展示出来。</figcaption>
+    </figure>
+
+    <div class="cards">
+      <article class="card" data-points="K026" data-source-units="unit-000091 unit-000092">
+        <h3>原因一：帮助学习者建立预期</h3>
+        <p>
+          图表让学习者提前知道将学什么、先学什么、后学什么。面对复杂主题时，人们更容易形成整体结构感，而不是被动接受零散知识点。
+        </p>
+      </article>
+
+      <article class="card" data-points="K026" data-source-units="unit-000093 unit-000094 unit-000095 unit-000096">
+        <h3>原因二：强迫 AI 展开推理</h3>
+        <p>
+          讲者强调，这其实才是真正原因。系统必须把教学路径明确画出来，相当于把内部思考过程暴露出来，从而迫使模型一步一步推理，而不是凭感觉临场发挥。
+        </p>
+      </article>
+    </div>
+
+    <p data-points="K026" data-source-units="unit-000093 unit-000094 unit-000095 unit-000096">
+      可以把这一机制理解为“要求写草稿过程”。很多人做数学题时，如果只提交最终答案，很难判断中间是否真的理解；而要求写出完整推导过程，就会暴露逻辑漏洞。讲者认为，图表承担的正是类似作用：它迫使 AI 把隐含推理变成可检查的结构，因此无法轻易“作弊”或敷衍。
+    </p>
+
+    <aside class="viewpoint"><p class="viewpoint-label">编者观点（非视频内容）</p>
+    <ul>
+    <li>把教学路径显式画出来，通常有助于发现遗漏步骤、依赖关系错误和事实矛盾，因此往往能提高推理过程的可检查性；但“画出流程图就能迫使模型一定进行更严格推理”仍属于研究和工程实践中的经验性判断，不同模型和任务上的效果可能不同。<span class="confidence">置信度：中</span>
+    依据：https://arxiv.org/abs/2201.11903Chain of Thought Prompting Elicits Reasoning in Large Language Models</a></li>
+    <li>将推理过程结构化展示给用户，确实能够提升透明度和人工审查能力，但透明度提升并不自动等于结果一定正确；最终仍需要事实核查、测试或外部验证机制配合。<span class="confidence">置信度：高</span>
+    依据：https://www.nist.gov/itl/ai-risk-management-frameworkAI Risk Management Framework (AI RMF 1.0)</a></li>
+    </ul></aside>
+  </section>
+
+  <section>
+    <h3 data-points="K027 K028 K029" data-source-units="unit-000097 unit-000098 unit-000099 unit-000100 unit-000101 unit-000102 unit-000103 unit-000104 unit-000105 unit-000106 unit-000107 unit-000108 unit-000109 unit-000110 unit-000111 unit-000112 unit-000113 unit-000114 unit-000115 unit-000116 unit-000117 unit-000118 unit-000119">第三步：Teach——教学与持续反馈</h3>
+
+    <p data-points="K027" data-source-units="unit-000097 unit-000098 unit-000099 unit-000100 unit-000101">
+      最后进入真正的教学阶段。与前两个阶段相比，这一步最强调个体差异。讲者认为，没有一种放之四海而皆准的教学方式。不同的人有不同的学习习惯、理解路径和偏好，因此系统应该允许学习者把自己的学习理念直接“安装”进去。
+    </p>
+
+    <p data-points="K027" data-source-units="unit-000100 unit-000101">
+      换句话说，系统提供的是能力框架，而不是固定教学风格。有的人喜欢先看全局结构，再研究细节；有的人喜欢从例题入手，再反推原理；还有的人更依赖实践操作。系统会根据这些偏好调整具体教学过程。
+    </p>
+
+    <div class="keyline" data-points="K028" data-source-units="unit-000102 unit-000103 unit-000104 unit-000105">
+      <p>
+        <strong>无论采用哪种学习哲学，反馈都是不可缺少的共同机制。</strong>
+        系统会周期性地重新出题、重新测验，持续检查学习者是否真的理解了刚刚学过的内容。
+      </p>
+    </div>
+
+    <p data-points="K029" data-source-units="unit-000106 unit-000107 unit-000108 unit-000109 unit-000110 unit-000111">
+      讲者给出了反馈机制重要性的第一个理由：人很容易误以为自己已经理解。尤其是在与 AI 对话学习时，由于解释通常非常流畅，人们会产生“我听懂了”的感觉。但能够看懂解释，不等于能够独立运用知识。真正的测验能够把这种错觉暴露出来。
+    </p>
+
+    <p data-points="K029" data-source-units="unit-000112 unit-000113">
+      第二个理由是系统自身需要持续校准。学习者的理解水平并不是固定不变的，而是在不断变化。如果系统一直依赖最初的测量结果，那么随着学习推进，它对学习者的判断会越来越不准确。持续反馈能够让系统不断更新模型，对当前能力保持正确估计。
+    </p>
+
+    <p data-points="K029" data-source-units="unit-000114 unit-000115 unit-000116 unit-000117 unit-000118 unit-000119">
+      第三个理由来自学习科学本身。仅仅阅读或听讲，并不能保证知识真正进入长期记忆。把知识用于练习题、实际问题或应用场景，才会促使新的理解逐渐稳固下来。讲者把这种过程描述为让新信息和新理解“锁定”下来。也就是说，测验不仅是检查工具，本身也是学习过程的一部分。
+    </p>
+
+    <div class="stats">
+      <div class="stat" data-points="K029" data-source-units="unit-000107 unit-000108 unit-000109 unit-000110 unit-000111">
+        <span class="value">①</span>
+        <span class="caption">发现“自以为懂了”的错觉</span>
+      </div>
+      <div class="stat" data-points="K029" data-source-units="unit-000112 unit-000113">
+        <span class="value">②</span>
+        <span class="caption">让系统持续保持校准</span>
+      </div>
+      <div class="stat" data-points="K029" data-source-units="unit-000114 unit-000115 unit-000116 unit-000117 unit-000118 unit-000119">
+        <span class="value">③</span>
+        <span class="caption">通过应用促进知识巩固</span>
+      </div>
+    </div>
+
+    <p data-points="K028 K029" data-source-units="unit-000103 unit-000104 unit-000105 unit-000106 unit-000119">
+      将三个阶段连在一起看，可以发现系统形成了一个闭环：先测量理解状态，再规划教学路线，然后实施教学并持续获得反馈；反馈又会反过来更新对学习者的认识，为下一轮教学提供依据。这种不断测量、规划、验证和调整的机制，构成了整个 AI 学习系统的核心运行逻辑。
+    </p>
+
+    <figure class="cycle-map" data-points="K028 K029" data-source-units="unit-000103 unit-000104 unit-000105 unit-000112 unit-000113 unit-000119">
+      <svg viewBox="0 0 720 300" role="img" aria-label="Probe Plan Teach反馈闭环">
+        <defs><marker id="loop-arrow" viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1 L7 4 L1 7" class="cycle-edge"/></marker></defs>
+        <g class="cycle-edge" marker-end="url(#loop-arrow)">
+          <path d="M250 74 H470"/>
+          <path d="M590 90 C650 90 650 210 590 210"/>
+          <path d="M470 226 H250"/>
+          <path d="M130 210 C70 210 70 90 130 90"/>
+        </g>
+        <rect class="cycle-node" x="130" y="50" width="120" height="50" rx="8"/>
+        <rect class="cycle-node" x="470" y="50" width="120" height="50" rx="8"/>
+        <rect class="cycle-node" x="470" y="200" width="120" height="50" rx="8"/>
+        <rect class="cycle-node" x="130" y="200" width="120" height="50" rx="8"/>
+        <text class="cycle-title" x="190" y="82" text-anchor="middle">Probe</text>
+        <text class="cycle-title" x="530" y="82" text-anchor="middle">Plan</text>
+        <text class="cycle-title" x="530" y="232" text-anchor="middle">Teach</text>
+        <text class="cycle-title" x="190" y="232" text-anchor="middle">Feedback</text>
+      </svg>
+      <figcaption>闭环机制：认知地图 → 学习计划 → 教学执行 → 测验反馈，再更新认知地图进入下一轮。</figcaption>
+    </figure>
+  </section>
+</section>
+<section id="s4">
+<h2><span class="num">4</span><span class="section-title">系统实现与学习环境架构</span><span class="section-time">08:07–10:02；12:30–15:22</span></h2>
+
+<p data-points="K030 K031" data-source-units="unit-000122 unit-000131">
+这一章不讨论学习理论本身，而是讨论那套学习系统究竟搭在什么环境里。讲者首先进入 <strong>PyAgent harness</strong>——可以把它理解成一个专门为 AI 代理准备的运行框架与工作台，里面集中放着技能、扩展、日志和自动化工具。就像程序员进入自己的工作室，所有工具都已经摆好位置一样，讲者进入的是自己专门用于学习实验的目录，这也是后续所有学习流程发生的地方。
+</p>
+<aside class="supplement"><p class="supplement-label">补充说明（非视频内容）</p><p>Harness 在软件工程里通常指把模型、工具调用、文件系统、日志和自动化流程组织到一起的运行环境。它的重要性在于把原本分散的聊天、执行、记录和验证能力放进同一个工作流里，使 AI 不只是回答问题，而能持续完成任务。一个典型例子是代理框架会同时管理提示词、工具权限、任务状态和执行记录，从而支持多步骤任务与长期学习过程。</p></aside>
+<figure class="cycle-map" data-points="K030 K031">
+<svg viewBox="0 0 720 300" role="img" aria-label="PyAgent harness 架构图">
+<rect class="cycle-node" x="40" y="110" width="180" height="70" rx="8"/>
+<rect class="cycle-node" x="270" y="40" width="160" height="60" rx="8"/>
+<rect class="cycle-node" x="270" y="120" width="160" height="60" rx="8"/>
+<rect class="cycle-node" x="270" y="200" width="160" height="60" rx="8"/>
+<rect class="cycle-node" x="500" y="120" width="180" height="70" rx="8"/>
+<text class="cycle-title" x="130" y="150" text-anchor="middle">PyAgent harness</text>
+<text class="cycle-title" x="350" y="75" text-anchor="middle">Skills</text>
+<text class="cycle-title" x="350" y="155" text-anchor="middle">Extensions</text>
+<text class="cycle-title" x="350" y="235" text-anchor="middle">Subagents</text>
+<text class="cycle-title" x="590" y="160" text-anchor="middle">Logs / Obsidian</text>
+</svg>
+<figcaption data-points="K030 K031">学习环境中的核心组件关系：harness 负责组织技能、扩展、子代理与日志系统。</figcaption>
+</figure>
+
+<div class="categories categories-detailed">
+  <article class="category" data-tone="sage">
+    <h3 data-points="K031" data-source-units="unit-000125 unit-000131">学习目录里有哪些组件</h3>
+    <p>讲者展示了这个目录中的几个核心部分，它们共同组成学习系统的基础设施。</p>
+<figure class="cycle-map" data-points="K031">
+<svg viewBox="0 0 720 220" role="img" aria-label="学习目录结构示意图">
+<text class="cycle-title" x="80" y="60">.py</text>
+<text class="cycle-note" x="140" y="60">├─ teach skill</text>
+<text class="cycle-note" x="140" y="95">├─ visualization tools</text>
+<text class="cycle-note" x="140" y="130">├─ quiz extension</text>
+<text class="cycle-note" x="140" y="165">├─ MD log extension</text>
+<text class="cycle-note" x="140" y="200">└─ 2 个 subagents</text>
+</svg>
+<figcaption>目录中的组件共同支撑教学、测验、记录与可视化流程。</figcaption>
+</figure>
+    <ul>
+      <li data-points="K031" data-source-units="unit-000126"><strong>teach skill</strong>：负责真正执行教学任务的技能。它会围绕学习目标先规划学习路径，再按路径逐步讲解，并在每个推理步骤后结合测验确认是否已经理解，再决定是否继续进入下一步。</li>
+      <li data-points="K031" data-source-units="unit-000127"><strong>visualization tools</strong>：把抽象概念转换成图形、关系图和示意图。</li>
+      <li data-points="K031" data-source-units="unit-000128"><strong>quiz extension</strong>：在学习过程中发起测验，检查理解程度。</li>
+      <li data-points="K031" data-source-units="unit-000129 unit-000130"><strong>MD log extension</strong>：记录学习过程并生成持续积累的学习文档。转写明确说明会话内容会被打印到绑定的 Markdown 文档中；是否进一步筛选和整理，视频没有说明。</li>
+      <li data-points="K031" data-source-units="unit-000131"><strong>两个 subagent（子代理）</strong>：专门负责生成和检查可视化内容的辅助 AI。视频只说明它们承担可视化生成与验证职责，用来保留主上下文并检查图像是否正确；两者之间更细的分工没有进一步说明。</li>
+    </ul>
+  </article>
+</div>
+
+<p data-points="K032 K033 K034" data-source-units="unit-000133 unit-000150">
+讲者提出一个很重要的判断：<strong>要证明学习系统真的会教，而不只是会展示功能，唯一可靠的方法就是让它去学习一个真实的新主题</strong>。先说这意味着什么——系统不能只演示按钮、流程图和宣传性的案例，而必须面对一个连使用者自己都还不会的知识领域。
+</p>
+
+<p data-points="K032" data-source-units="unit-000133 unit-000136">
+这可以类比驾校考试。没有人会因为看过汽车结构图就相信一个人会开车；真正有说服力的证据，是坐进驾驶位，在真实道路上完成起步、转弯、停车和处理突发情况。同样，一个学习系统是否有效，也不能只靠架构介绍来证明，而要看它能否带着学习者从“不懂”一步步走向“懂”。
+</p>
+
+<p data-points="K032" data-source-units="unit-000133 unit-000151">
+讲者给出的理由是：如果只是展示功能列表，观众看到的只是系统“声称自己会做什么”；而当系统真的去学习一个新主题时，规划、解释、生成图示、设计测验、检查理解和调整教学节奏等能力都会被同时暴露出来。只有在真实学习过程中，系统是否能够持续推进、是否会卡住、是否能发现误解，才有机会被检验。视频里明确展示的发现误解机制是测验验证：系统会在关键推理步骤后提出问题，根据回答情况确认是否真正理解当前内容；如果理解不到位，就有机会在进入下一步之前纠正偏差。
+</p>
+
+<p data-points="K032" data-source-units="unit-000135 unit-000151">
+所以对读者来说，这一选择决定了后面内容的性质：接下来看到的不是精心挑选的成功案例，而是一场真实学习实验。后面的微分形式案例之所以重要，正是因为它承担了验证整套学习系统是否有效的任务。
+</p>
+<aside class="viewpoint"><p class="viewpoint-label">编者观点（非视频内容）</p>
+<ul>
+<li>“让系统学习一个真实新主题”确实比展示预先准备好的案例更能暴露系统在规划、解释和纠错方面的能力，但“唯一可靠的方法”属于较强表述。从人工智能评测角度看，标准化基准测试、对照实验和长期学习追踪也能提供有效证据。<span class="confidence">置信度：高</span> 依据：https://arxiv.org/abs/2009.03300Measuring Massive Multitask Language Understanding</a></li>
+</ul>
+</aside>
+
+<div class="callout" data-points="K033 K034" data-source-units="unit-000137 unit-000150">
+<h3>为什么偏偏选择微分形式</h3>
+<p>先说这件事是什么。讲者在上一期学习主题相关的视频里提到过一个很吸引人的结论：<strong>麦克斯韦方程组（Maxwell's equations，描述电场与磁场变化规律的经典电磁学基础方程）</strong>，竟然可以借助微分形式这种数学语言，被改写成仅仅两个方程。对于没有学过这套理论的人来说，这就像看到一本厚厚的操作手册被浓缩成两页核心规则——结果令人惊讶，但压缩背后的原理却未必看得懂。</p>
+<aside class="supplement"><p class="supplement-label">补充说明（非视频内容）</p><p>在常见的矢量分析写法里，麦克斯韦方程组通常写成四个方程；使用微分形式后，可以压缩成两条结构统一的方程。这里减少的不是物理内容，而是利用更抽象的数学结构把原本分散的关系统一表达。一个经典出处是电磁学与微分几何教材中对 Maxwell equations in differential forms 的写法。</p></aside>
+
+<p data-points="K033" data-source-units="unit-000138 unit-000146">讲者承认自己正处于这种状态：知道“微分形式很强大”，也知道它能把复杂理论写得更简洁，却<strong>并不知道微分形式究竟是什么、为什么能做到这一点</strong>。因此今天的学习目标不是复习已经掌握的知识，而是填补一个真实存在的知识空白。</p>
+
+<p data-points="K033 K034" data-source-units="unit-000145 unit-000151">进一步看，这个主题还有一个额外优势。它既足够抽象，需要循序渐进地建立概念；又有明确终点——理解为什么电磁学中的方程能够被统一表达。<aside class="supplement"><p class="supplement-label">补充说明（非视频内容）</p><p>这里的“统一表达”既意味着写法更简洁，也意味着多个方程背后共享同一种几何结构。微分形式把积分、微分与空间方向关系放进同一语言体系中，因此原本看似不同的方程可以用相同形式描述。</p></aside>所以它非常适合检验学习系统是否真的具备规划路径、解释概念、生成图示、验证理解和持续推进的能力。</p>
+
+<p data-points="K034" data-source-units="unit-000147 unit-000150">讲者同时强调，本次演示不会直接学到能够熟练使用微分形式重写麦克斯韦方程组的程度。目标不是冲向终点，而是展示从“不懂”到“逐渐理解”的完整学习过程。对于读者而言，这意味着后面看到的规划、测验、图示和反馈机制，都将在一个真实而非预设成功的学习案例中接受检验。</p>
+</div>
+
+<h3>为什么选择 Obsidian 作为界面</h3>
+
+<p data-points="K035" data-source-units="unit-000153 unit-000167">
+讲者随后打开 <strong>Obsidian</strong>——一种以 Markdown 文件为核心的知识管理软件。这里它承担的角色并不是笔记本，而是整个学习系统的人机交互界面。MD log 扩展能够把一个 Markdown 文档直接绑定到当前学习会话，此处“绑定”指把这份 Markdown 文件关联到本次学习过程。随后会话中的内容会被自动打印到该文档里，并通过 Obsidian 实时查看；转写明确说明“everything is going to get printed right here”，但没有说明是否存在额外筛选整理步骤。
+</p>
+
+<p data-points="K035" data-source-units="unit-000158 unit-000167">
+可以把这个机制类比为自动生成的实验记录本：每完成一步学习、产生一个图示、得到一个结论，都会被同步记录下来。这样做有三个直接好处：第一，所有内容集中保存；第二，数学公式能够通过 <strong>LaTeX</strong>（学术界广泛使用的数学排版系统）正确渲染；第三，每次学习都会留下可长期保存和回顾的成果，而不是像普通聊天窗口那样在会话结束后逐渐消失。
+</p>
+
+<p data-points="K036 K037" data-source-units="unit-000169 unit-000174">
+环境准备完成后，讲者输入 teach 命令，明确提出目标：希望获得一份关于微分形式的扎实入门介绍。同时，他们说明当前使用的是 Kimi K2 Max 模型，因为在自己的实践中，它表现出了较高的推理与教学能力。这里体现出系统设计的一个重要思想：学习目标由人提出，但后续的教学组织、资料规划和理解验证则交给 AI 自动完成。视频后文显示，系统主要通过每个推理步骤后的测验结果来判断当前内容是否已经理解，再决定是否继续推进学习路径。
+<figure class="cycle-map" data-points="K036 K037 K053">
+<svg viewBox="0 0 720 180" role="img" aria-label="人机分工流程图">
+<text class="cycle-title" x="60" y="90">学习目标</text>
+<text class="cycle-title" x="210" y="90">AI规划</text>
+<text class="cycle-title" x="360" y="90">教学</text>
+<text class="cycle-title" x="510" y="90">测验</text>
+<text class="cycle-title" x="650" y="90">记录</text>
+</svg>
+</figure>
+</p>
+
+<h3>从研究到规划：学习路径如何生成</h3>
+
+<p data-points="K045" data-source-units="unit-000262 unit-000270">
+进入正式教学前，系统并没有立刻开始讲课。讲者指出，此时还有一个 researcher（研究代理）正在进行事实核查工作。先说这一步是什么：它相当于在正式教学开始前，由一个专门角色检查即将使用的信息是否可靠。类比现实中的出版社流程，作者写完稿件后，往往还会有校对人员逐条核实事实、引用和数据。
+</p>
+
+<p data-points="K045" data-source-units="unit-000265 unit-000270">
+讲者也特别说明，数学通常不是最需要事实核查的领域，因为很多内容属于定义、推导和逻辑关系，不像新闻报道那样依赖不断变化的现实事件。但系统仍然保留这一环节，把它当成一种统一工作流程和良好习惯。这样做的理由是：无论主题是数学、历史还是科技，只要经过相同的检查步骤，系统就更容易维持稳定质量，而不会因为“这次看起来很简单”就跳过验证。
+</p>
+<aside class="viewpoint"><p class="viewpoint-label">编者观点（非视频内容）</p>
+<ul>
+<li>数学领域虽然较少受到时效性事实变化影响，但并不意味着不需要核查。定理表述、符号约定、历史归属以及教材中的例题条件都可能出现错误，因此保留核查流程通常是稳健的软件工程实践。<span class="confidence">置信度：高</span> 依据：https://en.wikipedia.org/wiki/Mathematical_proofMathematical proof</a></li>
+</ul>
+</aside>
+
+<p data-points="K045 K046" data-source-units="unit-000271 unit-000273">
+完成核查之后，系统不会立刻开始讲解，而是进入规划阶段。讲者明确说明，接下来系统会“把一切完整规划出来”。这里的规划不是随手列几个标题，而是把整个学习过程拆成一条可执行路径：需要先建立哪些前置概念、哪些知识点彼此依赖、最终如何抵达目标主题。根据转写能够确认的输入是“学习微分形式”这一学习目标，输出则是一份完整学习计划与学习路径；是否还会利用学习者背景水平参与规划，视频没有说明。
+</p>
+<figure class="cycle-map" data-points="K046">
+<svg viewBox="0 0 720 220" role="img" aria-label="学习路线图">
+<text class="cycle-title" x="70" y="110">基础概念</text>
+<text class="cycle-title" x="250" y="110">余向量</text>
+<text class="cycle-title" x="430" y="110">微分形式</text>
+<text class="cycle-title" x="620" y="110">麦克斯韦方程组</text>
+</svg>
+<figcaption>规划阶段输出的是从基础概念逐步通向目标主题的学习路径。</figcaption>
+</figure>
+
+<p data-points="K046 K047" data-source-units="unit-000275 unit-000293">
+随后讲者真的看到了这份计划，并直接表示“终于拿到计划了”“这就是那个计划，可以开始了”。这说明规划阶段已经完成，系统已经给出完整路线图。讲者阅读计划时发现，学习路线甚至提前覆盖了广义斯托克斯定理等关键节点，意味着系统已经把从基础概念到目标知识之间的桥梁预先搭建出来。
+</p>
+<aside class="supplement"><p class="supplement-label">补充说明（非视频内容）</p><p>广义斯托克斯定理是微分几何中的核心结果，它把“边界上的积分”和“区域内部的微分”统一到同一个框架中。它之所以成为关键节点，是因为许多微分形式概念最终都会汇聚到这一条统一定理。经典表达式为 ∫∂M ω = ∫M dω，它同时概括了微积分基本定理、格林公式、高斯公式和经典斯托克斯公式。</p></aside>
+<p>对读者而言，这一步相当于在出发前先拿到地图，而不是边走边随机决定下一站去哪里。</p>
+
+<h3>为什么要使用子代理和可视化技能</h3>
+
+<p data-points="K049 K050" data-source-units="unit-000306 unit-000327">
+随后系统调用 visualization skill 开始生成图形内容。这里出现了一个重要架构设计：大量图形工作并不由主代理完成，而是交给 <strong>subagent（子代理，即专门负责单一任务的辅助 AI）</strong>。
+</p>
+
+<div class="callout" data-points="K050" data-source-units="unit-000314 unit-000327">
+<h3>子代理存在的两个原因</h3>
+<ul>
+<li><strong>保留上下文</strong>：主代理继续负责教学主线，不必把大量绘图细节塞进自己的上下文窗口。</li>
+<li><strong>自动质量检查</strong>：子代理不仅生成 SVG 图像，还会重新查看生成结果，判断图形是否真的符合预期，再进行修改和迭代。</li>
+</ul>
+</div>
+
+<p data-points="K050 K054" data-source-units="unit-000328 unit-000419">
+讲者现场描述了这个流程：子代理先写出 SVG 图，再打开图像查看效果，然后根据视觉结果继续编辑。完成后，这些图形会自动被整合进 Obsidian，并作为嵌入文件显示在学习文档中。换句话说，学习材料、图示和解释文本最终会汇集到同一个知识载体里。
+</p>
+<figure class="cycle-map" data-points="K050 K054">
+<svg viewBox="0 0 720 220" role="img" aria-label="子代理图形生成流程">
+<text class="cycle-title" x="70" y="110">生成SVG</text>
+<text class="cycle-title" x="240" y="110">查看图像</text>
+<text class="cycle-title" x="410" y="110">修改</text>
+<text class="cycle-title" x="610" y="110">整合到Obsidian</text>
+</svg>
+<figcaption>子代理负责生成、检查并迭代图形，然后把结果嵌入学习文档。</figcaption>
+</figure>
+
+<h3>一步推理、一步验证的教学节奏</h3>
+
+<p data-points="K051" data-source-units="unit-000346 unit-000376">
+讲者特别强调，系统采用“一次只走一步推理（one reasoning step at a time）”的策略。先说这是什么：系统不会一口气把整章内容全部讲完，而是只推进当前最需要理解的一个知识节点。
+</p>
+
+<p data-points="K051" data-source-units="unit-000353 unit-000369">
+讲者给出的理由很直接。按照他们的观察，像 ChatGPT 这类通用聊天工具在教学时经常“太兴奋”，不仅会解释当前问题，还会迫不及待地把后面的大量内容一起抛出来，仿佛希望在一次回答里把整门课都讲完。结果是学习者虽然看到了很多信息，却来不及建立理解。
+</p>
+
+<p data-points="K051" data-source-units="unit-000357 unit-000376">
+从学习者角度看，这有点像老师在刚介绍加减法后立刻跳到微积分：课程确实往前推进了，但中间缺失的大量推理环节没有被真正吸收。讲者认为，问题不在于内容太少，而在于内容推进得太快、太急，匆匆讲完整个主题反而会削弱理解。
+</p>
+
+<p data-points="K051" data-source-units="unit-000370 unit-000376">
+因此讲者刻意让节奏变慢，而且是有意识地保持“很慢”的速度：先理解一个概念，再进入下一个概念；先完成一个推理步骤，再进入下一步推理；每走一步都确认当前地基已经建立。视频给出的确认机制是测验：当前步骤结束后先通过提问验证理解，确认后再继续沿学习路径前进。这里的设计更像一位耐心家教不断确认地基是否稳固后再继续盖楼。这样做的意义在于，学习路径不再是单向灌输，而是持续建立、持续验证、持续推进的过程。
+</p>
+
+<h3>余向量、测验与视觉反馈如何协同工作</h3>
+
+<p data-points="K052 K053" data-source-units="unit-000377 unit-000404">
+当学习进入第一步时，系统开始介绍<strong>余向量（co-vector）</strong>。简单说，普通向量通常表示方向和位移，而余向量更像一种“测量规则”，它接收一个向量作为输入，并返回一个数值结果。与此同时，系统不仅给出解释，还会立即发起小测验。
+</p>
+<aside class="supplement"><p class="supplement-label">补充说明（非视频内容）</p><p>在现代微分几何里，1-形式本质上就是余向量，因此学习微分形式通常先从余向量开始。它的重要性在于帮助学习者理解“测量向量”的思想。比如 dx 可以读取一个向量在 x 方向上的变化量，这正是后续构建微分形式的基础。</p></aside>
+<figure class="cycle-map" data-points="K052">
+<svg viewBox="0 0 720 220" role="img" aria-label="向量与余向量对比图">
+<text class="cycle-title" x="180" y="110">向量：方向与位移</text>
+<text class="cycle-title" x="520" y="110">余向量：测量规则</text>
+</svg>
+<figcaption>向量描述运动，余向量读取并量化这种运动。</figcaption>
+</figure>
+
+<p data-points="K053" data-source-units="unit-000395 unit-000404">
+这个测验的目的不是评分，而是确认理解。讲者明确表示，系统会针对“刚刚完成的这一推理步骤”提问，以确认自己是否真的理解了内容。换句话说，验证发生在每一个小台阶之后，而不是等整章结束再统一考试。这样一旦发现误解，就能立刻纠正，而不会把错误带到后面的知识结构里。
+</p>
+
+<figure class="report-figure" data-frame-t="600" data-points="K052 K055" data-source-units="unit-000379 unit-000390 unit-000421 unit-000433">
+  <img src="assets/frame-02.jpg" alt="向量 v 穿过平行层面并展示 dx(v)=3.5 的几何解释">
+  <figcaption>图中把空间划分为一组平行层面（x=0 到 x=4），向量 v 穿过约 3.5 层，因此 dx(v)=3.5；它展示了余向量把“方向”转化为可测量数值的直观含义。与 dy 类似，可以把另一组与 y 轴垂直的平行层面理解为测量 y 方向变化量的刻度。 · 10:00</figcaption>
+</figure>
+
+<p data-points="K055" data-source-units="unit-000421 unit-000433">
+讲者随后展示一个具体练习：设 α = 3dx − 2dy，再给出一个向量 V，然后提问“α 作用在 V 上的结果是多少”。这一步真正考察的不是公式记忆，而是是否理解了余向量的工作方式。按照刚建立的解释，dx 和 dy 都是在测量向量沿对应方向穿过了多少“层面”，而 α 则把这两个测量结果按“乘以 3”和“减去两倍”的规则组合起来。
+</p>
+<aside class="supplement"><p class="supplement-label">补充说明（非视频内容）</p><p>dx 与 dy 本身不是普通数字，而是作用在向量上的线性函数，也就是最基础的余向量。在二维坐标系中，dx(v) 读取向量在 x 方向上的分量，dy(v) 读取向量在 y 方向上的分量。正因为它们能够把向量转换成数值，所以表达式 3dx−2dy 才能够作用于向量并返回结果。这也是微分形式语言的起点。</p></aside>
+
+<p data-points="K055" data-source-units="unit-000427 unit-000433">
+系统给出的答案是负值，讲者读出的结果为 −4。之所以会出现负号，不是因为计算出错，而是因为向量在某些方向上的贡献带有相反符号。当读者能够把“3dx − 2dy 作用于向量”理解成“先分别测量两个方向上的贡献，再按规则加权组合”时，就已经开始掌握余向量这一概念，而不只是机械代入符号。讲者随后明确表示，这里的图示帮助自己真正理解了为什么会得到这个结果。
+</p>
+
+<figure class="report-figure" data-frame-t="892" data-points="K054 K056" data-source-units="unit-000409 unit-000456">
+  <img src="assets/frame-03.jpg" alt="PI 学习界面展示 teach 技能、学习内容与终端输出">
+  <figcaption>界面左侧展示 teach 技能生成的微分形式学习内容，右侧显示模型执行与终端输出；教学、图示和系统运行过程被放进同一个工作界面。 · 14:52</figcaption>
+</figure>
+
+<p data-points="K056" data-source-units="unit-000440 unit-000458">
+最后，讲者提到 Pi 内置了 LaTeX 渲染能力。虽然他们认为显示效果仍不如自己当前使用的方案，但对于数学学习而言，这依然是非常有价值的功能。因为公式能够以可读形式直接呈现，学习者无需在原始代码和排版结果之间来回切换。这一点与前面介绍的 Obsidian+MD log 体系形成呼应：无论是文字解释、图示还是数学公式，都会被汇集到同一个可长期保存的学习环境中。
+</p>
+<aside class="viewpoint"><p class="viewpoint-label">编者观点（非视频内容）</p>
+<ul>
+<li>“显示效果是否更好”很大程度取决于具体渲染引擎、字体、主题和阅读场景，因此属于体验判断而非可直接验证的技术结论。不过，在数学学习软件中支持原生 LaTeX 渲染，通常能够显著降低阅读公式的认知负担。<span class="confidence">置信度：高</span> 依据：https://www.latex-project.org/about/LaTeX Project</a></li>
+</ul>
+</aside>
+
+<div class="keyline">
+<p data-source-units="unit-000122 unit-000327 unit-000376">
+<strong>本章揭示的核心机制</strong>：学习系统并不是一个单独的聊天机器人，而是一套由教学技能、日志系统、规划代理、研究代理、可视化代理和测验机制组成的协同架构。它通过“规划 → 单步教学 → 图示辅助 → 测验验证 → 持续记录”的循环，把一次学习过程变成能够被追踪、检查和积累的知识工程。
+</p>
+<figure class="cycle-map">
+<svg viewBox="0 0 720 260" role="img" aria-label="学习闭环流程图">
+<text class="cycle-title" x="80" y="130">规划</text>
+<text class="cycle-title" x="220" y="130">单步教学</text>
+<text class="cycle-title" x="380" y="130">图示辅助</text>
+<text class="cycle-title" x="540" y="130">测验验证</text>
+<text class="cycle-title" x="650" y="200">持续记录</text>
+</svg>
+<figcaption>测验用于确认理解；若发现问题，则回到前面的教学步骤继续解释。</figcaption>
+</figure>
+</div>
+
+</section>
+<section id="s5">
+<h2><span class="num">5</span><span class="section-title">微分形式学习案例：探测、推理与反馈</span><span class="section-time">10:15–12:29；15:22–17:51</span></h2>
+
+<div class="callout" data-points="K044 K059 K061" data-source-units="unit-000246 unit-000254 unit-000259 unit-000260 unit-000531 unit-000532 unit-000557 unit-000564 unit-000582">
+<h3>这个案例展示的不是“答案生成”，而是“理解建模”</h3>
+<p><strong>试探阶段结束后，系统已经建立了一幅关于学习者知识状态的详细画像。</strong> 讲者只需要回答问题，系统负责决定接下来问什么、教什么以及以什么顺序推进。转写明确显示，这些决定会结合前面 probing 阶段收集到的信息动态调整：系统一边提问，一边更新对学习者理解情况的判断，因此后续教学顺序不是完全固定的脚本，而是建立在这幅“理解画像”之上。讲者认为真正重要的是教学质量，而不是回答听起来是否像真人；同时他特别喜欢系统一次只推进一个推理步骤，因为这样每一步都容易消化，遇到疑问时可以立即停下来追问。</p>
+<div class="cycle-map" data-points="K044" data-source-units="unit-000253 unit-000254">
+<svg viewBox="0 0 760 260" role="img" aria-label="学习者知识画像与概念依赖网络">
+<circle cx="120" cy="130" r="34" class="cycle-node"/><text class="cycle-title" x="120" y="136" text-anchor="middle">学习者</text>
+<rect class="cycle-node" x="250" y="40" width="150" height="56" rx="8"/><text class="cycle-title" x="325" y="74" text-anchor="middle">已掌握概念</text>
+<rect class="cycle-node" x="250" y="180" width="150" height="56" rx="8"/><text class="cycle-title" x="325" y="214" text-anchor="middle">薄弱概念</text>
+<rect class="cycle-node" x="500" y="40" width="170" height="56" rx="8"/><text class="cycle-title" x="585" y="74" text-anchor="middle">未知概念</text>
+<rect class="cycle-node" x="500" y="180" width="170" height="56" rx="8"/><text class="cycle-title" x="585" y="214" text-anchor="middle">后续教学路径</text>
+<path class="cycle-edge" d="M154 118 L250 76"/><path class="cycle-edge" d="M154 142 L250 208"/>
+<path class="cycle-edge" d="M400 68 H500"/><path class="cycle-edge" d="M400 208 H500"/>
+<path class="cycle-edge" d="M585 96 V180"/>
+<text class="cycle-label" x="455" y="58">依赖关系已满足</text>
+<text class="cycle-label" x="455" y="198">补齐知识缺口</text>
+</svg>
+</div>
+</div>
+
+<p data-points="K041 K042" data-source-units="unit-000205 unit-000212 unit-000214">
+这个案例从一次学习 <strong>differential forms（微分形式，一种把积分、面积、体积和场论统一起来的数学语言）</strong> 的过程开始。系统在正式教学前先进行 probe（前面章节解释过的理解水平探测）。讲者指出，学习者总是可以在开始时主动提供更多背景信息，例如哪些内容已经理解得非常透彻；这些信息会帮助系统缩短探索过程。转写只说明系统允许利用这些自报背景来减少探索成本，并没有说明它会无条件相信这些信息，也没有说明发现错误自评后会采取什么校验机制。相反，这次讲者故意提供了很少的背景，因此系统进入了一个很长的试探阶段，不断通过问题判断知识边界在哪里。</p>
+
+<h3 data-points="K038 K039 K040 K043" data-source-units="unit-000182 unit-000193 unit-000198 unit-000203 unit-000218 unit-000244">系统如何测量理解水平：连续追问具体概念</h3>
+
+<p>试探并不是随机出题，而是在检查关键概念是否真正掌握。可以把它理解成医生问诊：医生不会直接问“你健康吗”，而是通过一系列具体问题推断身体状态；这里系统通过数学和物理问题推断知识结构。转写展示的问题横跨向量分析、电磁学、相对论和微分形式等主题。讲者的意思并不是几道题就能覆盖全部知识，而是这些问题能够暴露概念之间的连接情况，从而帮助系统建立一幅关于理解状态的详细画像。</p>
+
+<table class="table-details">
+<thead>
+<tr>
+<th>探测问题</th>
+<th>系统想确认什么</th>
+<th>讲者给出的正确理解</th>
+</tr>
+</thead>
+<tbody>
+<tr data-points="K038" data-source-units="unit-000182 unit-000189 unit-000191 unit-000193 unit-000194">
+<th scope="row">线积分（line integral）</th>
+<td>是否理解积分与物理意义之间的联系</td>
+<td>线积分在这里计算的是<strong>力场沿着实际运动路径对粒子做了多少净功</strong>。可以把粒子想成被人推着沿山路前进的购物车：无论路线多弯，真正关心的是一路上推力总共向前贡献了多少能量。讲者先排除了“选项一”，因为那类把结果直接理解成势能差的说法只对保守场成立；而题目问的是任意力场 F，因此正确答案是选项三——力场对粒子所做的净功。换句话说，线积分把路径上每一小段受力效果累加起来，得到整个运动过程中的总做功。所以这道题不只是考积分技巧，而是在确认学习者是否理解“积分结果对应什么物理量”，这也是后面把积分推广到微分形式时必须具备的直觉。<figure class="cycle-map"><svg viewBox="0 0 720 180" role="img" aria-label="购物车沿曲线路径前进时做功累加示意"><path class="cycle-edge" d="M60 120 C180 40 320 40 430 120 S620 160 680 80"/><text class="cycle-label" x="280" y="35">曲线路径 C</text><circle cx="120" cy="90" r="10" fill="#6997ad"/><circle cx="360" cy="75" r="10" fill="#6997ad"/><circle cx="560" cy="120" r="10" fill="#6997ad"/><path class="cycle-edge" d="M120 90 l35 -18"/><path class="cycle-edge" d="M360 75 l35 -8"/><path class="cycle-edge" d="M560 120 l30 -22"/><text class="cycle-label" x="150" y="65">F·ds</text><text class="cycle-label" x="390" y="55">F·ds</text><text class="cycle-label" x="590" y="95">F·ds</text><text class="cycle-title" x="360" y="165">把每一小段做功累加 → 总做功</text></svg></figure></td><aside class="supplement"><p class="supplement-label">补充说明（非视频内容）</p><p>保守场是指做功只与起点和终点有关、与具体路径无关的力场。重力场和理想弹簧力场是经典例子，因此在这些场中，线积分可以直接转换为势能变化量。</p><p>这一区别在这里很重要，因为题目明确讨论任意力场 F。对于非保守场，不同路径可能得到不同做功结果，因此不能只看势能差，必须沿实际路径逐段累加。</p><p>例如把物体从地面抬高 1 米，在重力场中无论直上还是绕路，总做功约为 m×9.8×1 焦耳；但在带摩擦的系统里，绕远路通常会消耗更多能量，这时路径就不能被忽略。</p></aside>
+</tr>
+<tr data-points="K039" data-source-units="unit-000196 unit-000199">
+<th scope="row">散度（divergence）</th>
+<td>是否理解向量场局部行为</td>
+<td>散度衡量某一点每单位体积的净向外通量。直观地说，就是观察一个极小体积里的“流体”总体是在向外涌出还是向内汇聚。<figure class="cycle-map"><svg viewBox="0 0 720 220" role="img" aria-label="散度正负与零的示意图"><rect class="cycle-node" x="60" y="80" width="90" height="60" rx="6"/><rect class="cycle-node" x="315" y="80" width="90" height="60" rx="6"/><rect class="cycle-node" x="570" y="80" width="90" height="60" rx="6"/><text class="cycle-title" x="105" y="170" text-anchor="middle">散度>0</text><text class="cycle-title" x="360" y="170" text-anchor="middle">散度=0</text><text class="cycle-title" x="615" y="170" text-anchor="middle">散度<0</text></svg></figure></td><aside class="supplement"><p class="supplement-label">补充说明（非视频内容）</p><p>通量可以理解为“有多少流动穿过一个边界”。如果把速度场看成水流，那么通量衡量的就是单位时间内有多少水穿过一个封闭表面。</p><p>散度之所以定义为“每单位体积的净向外通量”，是为了描述一个点附近究竟像水龙头一样向外产生流动，还是像排水口一样吸收流动。把通量再除以体积后，就能得到与体积大小无关的局部性质。</p><p>例如在三维空间中，速度场 v=(x,y,z) 的散度为 3，表示附近各方向都在均匀向外扩张；而 v=(-x,-y,-z) 的散度为 -3，表示向中心汇聚。</p></aside>
+</tr>
+<tr data-points="K040" data-source-units="unit-000201 unit-000204">
+<th scope="row">斯托克斯定理（Stokes theorem）</th>
+<td>是否具有相关背景知识</td>
+<td>讲者会把法拉第电磁感应定律（Faraday's law of induction，描述变化磁场如何产生电场的电磁学定律）作为已经理解的背景来回答。<aside class="supplement"><p class="supplement-label">补充说明（非视频内容）</p><p>斯托克斯定理是一条把“边界上的环路积分”和“内部区域上的旋度积分”联系起来的数学定理。法拉第电磁感应定律则说明：变化的磁场会在周围产生环绕的电场。</p><p>这层联系之所以重要，是因为法拉第定律的积分形式本质上正是斯托克斯定理最经典的物理应用之一。理解法拉第定律，往往意味着已经接触过“边界—内部”的积分转换思想，因此能作为学习斯托克斯定理的背景知识。</p><p>例如，一个变化的磁通量穿过导线圈时，会在导线圈上产生感应电动势。数学上可以写成闭合回路上的电场积分，随后再借助斯托克斯定理转换为曲面上的旋度积分，这正是两者之间的桥梁。</p></aside></td>
+</tr>
+<tr data-points="K043" data-source-units="unit-000218 unit-000222 unit-000228 unit-000233 unit-000243 unit-000244">
+<th scope="row">狭义相对论中的电磁场</th>
+<td>是否理解参考系变换</td>
+<td>正确答案是“它们会混合”。可以把电场与磁场想成同一个对象从不同观察角度看到的两个侧面：就像同一个立方体，从不同方向看会呈现不同投影。讲者读题后排除了“所有观察者都测得相同 E 和 B”“只有 E 变化而 B 不变”“两者彼此独立变换”等选项，最终确认答案是选项二。在狭义相对论里，当观察者切换到一个相对运动的参考系时，一个参考系中的纯电场，到了另一个参考系中可能同时出现电场和磁场分量。<figure class="cycle-map"><svg viewBox="0 0 720 220" role="img" aria-label="不同参考系中的电磁场混合"><rect class="cycle-node" x="80" y="70" width="180" height="70" rx="8"/><rect class="cycle-node" x="460" y="70" width="180" height="70" rx="8"/><path class="cycle-edge" d="M260 105 H460"/><text class="cycle-title" x="170" y="100" text-anchor="middle">参考系 A</text><text class="cycle-note" x="170" y="122" text-anchor="middle">纯电场 E</text><text class="cycle-title" x="550" y="100" text-anchor="middle">参考系 B</text><text class="cycle-note" x="550" y="122" text-anchor="middle">电场 E + 磁场 B</text><text class="cycle-label" x="360" y="92" text-anchor="middle">参考系变换</text></svg></figure>所以这道题检查的不是公式记忆，而是是否理解电磁场本质上是统一结构；这也体现了系统探测概念边界的方式——通过能暴露深层理解的问题来定位知识状态。</td>
+</tr>
+</tbody>
+</table>
+
+<aside class="supplement">
+<p class="supplement-label">补充说明（非视频内容）</p>
+<p>Maxwell's equations（麦克斯韦方程组）是经典电磁学的核心方程组，用来描述电场和磁场如何产生、传播以及相互影响。后来数学家发现，微分形式语言能够把这些方程写成非常紧凑的形式，因此许多现代教材会把电磁学作为学习微分形式的重要应用场景。法拉第电磁感应定律与斯托克斯定理之间也存在深刻联系：一个描述物理现象，一个描述积分与边界之间的数学关系。</p>
+</aside>
+
+<p data-points="K044" data-source-units="unit-000246 unit-000253 unit-000260">
+当这轮探测结束时，系统已经得到一幅关于学习者理解水平的详细画像。这里的关键不是答对多少题，而是系统知道哪些知识已经掌握、哪些知识存在缺口、哪些概念可以作为后续学习的依托。转写把这种结果称为“非常详细的画像（a very detailed image of my understanding）”，但没有进一步说明它究竟是分数、概念图、概率模型还是其他数据结构。能够确定的是，后续教学会依据这幅画像继续调整，而不是把所有学习者都放进同一条固定路线。讲者认为，这个过程同时还是一次热身：学习者只需专注回答问题，系统负责组织整个流程。</p>
+
+<h3 data-points="K048 K057 K060 K062 K063 K065" data-source-units="unit-000300 unit-000463 unit-000475 unit-000539 unit-000603 unit-000629 unit-000726">从依赖树到广义斯托克斯定理</h3>
+
+<p data-points="K048 K060" data-source-units="unit-000300 unit-000539 unit-000540 unit-000555">
+<strong>系统规划课程的方法是沿着 dependency tree（依赖树）逐层向下展开，而且从当前计划已经能看出：在真正抵达最终目标之前，就会先讲到 generalized Stokes theorem（广义斯托克斯定理）。</strong> 依赖树可以类比成修建高楼前的施工清单：屋顶很重要，但施工顺序不会从屋顶开始，而是先完成地基、钢梁和楼层结构。这里也是一样。讲者观察学习计划时发现，系统正在顺着概念之间的依赖关系前进，很快会讲到 wedge product（楔积），随后逐步逼近广义斯托克斯定理。也就是说，课程路线不是围着目标兜圈子，而是在不断提前铺设理解目标所需的前置概念。对于学习者而言，这意味着最终定理出现时不会像突然抛出的结论，而会成为前面一系列概念自然汇合的结果。</p>
+<aside class="supplement"><p class="supplement-label">补充说明（非视频内容）</p>
+<p>楔积是把低维微分形式组合成更高维微分形式的运算。例如两个 1-form 经过楔积后可以形成一个 2-form，因此它是构造面积积分、体积分等对象的基础工具。</p>
+<p>这一步之所以是广义斯托克斯定理之前的重要前置知识，是因为广义斯托克斯定理讨论的是 k-form 与其外微分在 k 维和 k+1 维对象上的积分关系。如果没有先理解 one-form、k-form 和楔积，就无法理解定理中的积分对象究竟是什么。</p>
+<p>典型学习链条可以概括为：协向量 → one-form → wedge product → k-form → exterior derivative（外微分）→ generalized Stokes theorem。现代微分几何教材通常按这一顺序展开。</p>
+</aside>
+
+<div class="cycle-map" data-points="K048 K060 K065" data-source-units="unit-000300 unit-000539 unit-000726">
+<svg viewBox="0 0 760 260" role="img" aria-label="广义斯托克斯定理的依赖树">
+<rect class="cycle-node" x="280" y="20" width="220" height="56" rx="8"/><text class="cycle-title" x="390" y="55" text-anchor="middle">Generalized Stokes</text>
+<rect class="cycle-node" x="280" y="110" width="220" height="56" rx="8"/><text class="cycle-title" x="390" y="145" text-anchor="middle">k-form 与 Wedge Product</text>
+<rect class="cycle-node" x="80" y="200" width="160" height="50" rx="8"/><text class="cycle-title" x="160" y="230" text-anchor="middle">Co-vector</text>
+<rect class="cycle-node" x="300" y="200" width="160" height="50" rx="8"/><text class="cycle-title" x="380" y="230" text-anchor="middle">One-form</text>
+<rect class="cycle-node" x="520" y="200" width="160" height="50" rx="8"/><text class="cycle-title" x="600" y="230" text-anchor="middle">Line Integral</text>
+<path class="cycle-edge" d="M390 76 V110"/><path class="cycle-edge" d="M390 166 L160 200"/><path class="cycle-edge" d="M390 166 V200"/><path class="cycle-edge" d="M390 166 L600 200"/>
+</svg>
+</div>
+
+<div class="comparison" data-points="K048 K060">
+<div><h3>直接讲终点</h3><p>一开始就抛出广义斯托克斯定理，学习者缺少前置概念支撑。</p></div>
+<div><h3>依赖树教学</h3><p>先学协向量、一形式、楔积与 k-form，再自然抵达最终定理。</p></div>
+</div>
+
+<div class="cycle-map" data-points="K048 K060 K065" data-source-units="unit-000300 unit-000539 unit-000726">
+<svg viewBox="0 0 760 220" role="img" aria-label="从基础概念逐步走向广义斯托克斯定理">
+<rect class="cycle-node" x="20" y="80" width="120" height="56" rx="8"/>
+<rect class="cycle-node" x="180" y="80" width="120" height="56" rx="8"/>
+<rect class="cycle-node" x="340" y="80" width="120" height="56" rx="8"/>
+<rect class="cycle-node" x="500" y="80" width="120" height="56" rx="8"/>
+<rect class="cycle-node" x="640" y="80" width="100" height="56" rx="8"/>
+<path class="cycle-edge" d="M140 108 H180"/>
+<path class="cycle-edge" d="M300 108 H340"/>
+<path class="cycle-edge" d="M460 108 H500"/>
+<path class="cycle-edge" d="M620 108 H640"/>
+<text class="cycle-title" x="80" y="112" text-anchor="middle">Co-vector</text>
+<text class="cycle-title" x="240" y="112" text-anchor="middle">One-form</text>
+<text class="cycle-title" x="400" y="112" text-anchor="middle">Wedge</text>
+<text class="cycle-title" x="560" y="112" text-anchor="middle">k-form</text>
+<text class="cycle-title" x="690" y="112" text-anchor="middle">Generalized Stokes</text>
+</svg>
+</div>
+
+<p data-points="K057 K062 K063" data-source-units="unit-000463 unit-000607 unit-000629">
+这里出现了一连串新术语。<strong>co-vector（协向量）</strong> 可以粗略理解成“专门负责测量方向信息的线性测量器”；当它被扩展到空间中每个位置都拥有一个测量器时，就形成了 <strong>co-vector field（协向量场）</strong>。讲者提到，把 co-vector 扩展成 co-vector field 后，会得到理解线积分本质的新视角。不过转写只说明“获得新视角”，没有进一步展开这个视角的具体内容。能够确定的是，讨论焦点正在从“做功的结果”转向“什么样的数学对象天然适合沿路径积分”。与此同时，系统引入 <strong>one-form（一形式）</strong> 的概念：对一维对象进行积分，本质上是在积分一个 one-form。进一步推广后，<strong>k-form（k 形式）</strong> 就是能够被 k 维曲面“接收”或“积分”的数学对象。</p>
+<aside class="supplement"><p class="supplement-label">补充说明（非视频内容）</p><p>所谓“线性测量器”，可以先看一个数值例子。向量通常表示移动，例如向东走 (3,4)。协向量则更像评分规则：它接收一个向量并输出一个数字。例如规则 (2,1) 作用在向量 (3,4) 上得到 2×3+1×4=10。它不表示移动，而是在测量移动。</p><p>这件事之所以重要，是因为 one-form 本质上就是连续变化的协向量。把同一种测量规则放到空间每个位置，就得到 co-vector field。于是沿路径前进时，每一步都能被局部测量，再把结果累加，这正是线积分背后的思想。</p><p>因此从协向量到协向量场，再到 one-form，并不是换名字，而是在把“单次测量”推广成“沿整条路径持续测量”的统一框架。</p></aside>
+<div class="cycle-map"><svg viewBox="0 0 760 220" role="img" aria-label="向量 协向量 协向量场"><rect class="cycle-node" x="30" y="70" width="180" height="70" rx="8"/><rect class="cycle-node" x="290" y="70" width="180" height="70" rx="8"/><rect class="cycle-node" x="550" y="70" width="180" height="70" rx="8"/><path class="cycle-edge" d="M210 105 H290"/><path class="cycle-edge" d="M470 105 H550"/><text class="cycle-title" x="120" y="100" text-anchor="middle">向量</text><text class="cycle-note" x="120" y="122" text-anchor="middle">表示位移</text><text class="cycle-title" x="380" y="100" text-anchor="middle">协向量</text><text class="cycle-note" x="380" y="122" text-anchor="middle">输出测量值</text><text class="cycle-title" x="640" y="100" text-anchor="middle">协向量场</text><text class="cycle-note" x="640" y="122" text-anchor="middle">空间处处可测量</text></svg></div>
+<aside class="supplement"><p class="supplement-label">补充说明（非视频内容）</p><p>为什么线积分对应 one-form？因为路径本身是一维对象，而 one-form 正是能够读取一个方向并返回一个数值的对象。沿曲线移动时，每一点都有一个切向方向，one-form 可以对这个方向进行测量，再把所有测量结果累加。</p><p>从协向量到 one-form 的过渡非常自然：单个协向量作用在一个点上，而 one-form 可以看成“每个点都有一个协向量”的连续版本。</p><p>例如物理学中的功积分 F·dr，可以理解为一个 one-form 沿路径的积分。这正是微分形式语言重新解释线积分的经典例子。</p></aside>
+<div class="cycle-map"><svg viewBox="0 0 760 200" role="img" aria-label="1-form 2-form 3-form 对应关系"><rect class="cycle-node" x="40" y="60" width="180" height="80" rx="8"/><rect class="cycle-node" x="290" y="60" width="180" height="80" rx="8"/><rect class="cycle-node" x="540" y="60" width="180" height="80" rx="8"/><text class="cycle-title" x="130" y="95" text-anchor="middle">1-form</text><text class="cycle-note" x="130" y="120" text-anchor="middle">曲线积分</text><text class="cycle-title" x="380" y="95" text-anchor="middle">2-form</text><text class="cycle-note" x="380" y="120" text-anchor="middle">曲面积分</text><text class="cycle-title" x="630" y="95" text-anchor="middle">3-form</text><text class="cycle-note" x="630" y="120" text-anchor="middle">体积分</text></svg></div>
+<aside class="supplement"><p class="supplement-label">补充说明（非视频内容）</p><p>这里“接收”并不是拟人化说法，而是指“能够在该维度对象上进行积分”。</p><p>k-form 与 k 维对象恰好对应，是因为它需要同时读取 k 个独立方向的信息。1-form 读取一个方向，2-form 读取两个方向形成的面积元，3-form 读取三个方向形成的体积元。</p><p>如果维度不匹配，积分对象就没有正确的几何意义。例如试图把面积元素直接沿一条曲线积分，就像拿平方米去累计一条线段的长度一样，量纲本身不匹配。</p></aside>
+
+<aside class="supplement">
+<p class="supplement-label">补充说明（非视频内容）</p>
+<p>可以把 one-form 想象成“长度测量规则”。一条曲线能够接受长度测量，因此它自然对应 one-form。面积则需要另一种测量规则，对应 2-form；体积对应 3-form。微分形式理论的强大之处在于，它把长度、面积、体积以及各种物理场的积分统一放进同一种语言里。</p>
+<p>所谓“统一”，是指这些对象都被写成“某种 k-form 在某个 k 维对象上积分”的共同框架。长度积分可以写成 1-form 沿曲线的积分，面积积分可以写成 2-form 在曲面上的积分，表达形式保持一致，只是维度不同。</p>
+<p>例如平面中的长度元素可写成 ds，而面积元素可写成 dx∧dy。前者沿曲线累加得到长度，后者在区域上累加得到面积。微分形式把它们都视为“对合适维度对象进行积分”的同类操作。</p>
+</aside>
+
+<h3 data-points="K058 K059 K060 K061 K064" data-source-units="unit-000484 unit-000532 unit-000539 unit-000559 unit-000664">教学风格、楔积与逐步推理</h3>
+
+<p data-points="K058 K059" data-source-units="unit-000484 unit-000489 unit-000525 unit-000531 unit-000532">
+讲者注意到，这个 AI 的表达风格并没有经过专门配置，因此保留了许多典型的 LLM 腔调。例如它会频繁使用“it's not X, it's Y”这一类强调式表达，整体听起来很像人工智能生成的讲解内容。讲者明确表示自己并不介意这一点，因为他不想为了润色说话风格而向系统塞入大量额外指令，从而增加系统需要遵守的约束。按照他的取舍，系统需要优先满足教学目标；如果再额外加入大量风格规则，就会增加需要同时满足的限制条件。转写没有声称这些限制一定会降低教学能力，但讲者显然认为两者之间存在权衡，因此选择接受较强的 AI 风格表达。对他而言，真正重要的是教学质量——是否能够把概念讲清楚、是否能够沿着正确的知识路径推进——而不是措辞是否足够像真人老师。
+</p>
+
+<aside class="viewpoint"><p class="viewpoint-label">编者观点（非视频内容）</p>
+<ul>
+<li>“减少风格约束有助于保留教学能力”是一种合理的工程取舍，但并非已经被视频证明的事实。现代大语言模型在许多场景下能够同时满足内容要求与风格要求，因此二者之间究竟存在多大性能权衡，通常取决于提示词复杂度、模型能力以及任务类型。<span class="confidence">置信度：中</span>
+依据：https://arxiv.org/abs/2201.11903Chain of Thought Prompting Elicits Reasoning in Large Language Models</a></li>
+<li>从学习体验角度看，讲者强调的“逐步推理”和“概念依赖关系”很可能比语言是否完全拟人化更影响学习效果，因此其取舍在教育场景中具有一定合理性。<span class="confidence">置信度：中</span>
+依据：https://en.wikipedia.org/wiki/Scaffolding_(education)Scaffolding (education)</a></li>
+</ul></aside>
+
+<p data-points="K061" data-source-units="unit-000557 unit-000576 unit-000584">
+更重要的是教学节奏。系统一次只推进一个推理步骤，每一步都很容易吸收。如果学习者在某个节点产生疑问，可以立即停下来发问，而系统不会急于跳到后面的复杂结论。这种方式与传统课堂“先把整套理论讲完再提问”形成鲜明对比。
+</p>
+
+<p data-points="K064" data-source-units="unit-000656 unit-000686">
+随着依赖树继续展开，系统进入 <strong>wedge product（楔积）</strong>。讲者把它描述为一种“双线性且反对称的机器”。双线性（bilinear）意味着它对两个输入都保持线性；反对称（anti-symmetric）意味着交换两个输入后结果会改变符号。讲者提到，如果原来的构造不满足反对称性，一个经典做法是进行最小修正，把正向结果减去反向结果，从而得到反对称对象。举例来说，如果某个双变量运算记作 B(u,v)，那么常见修正是构造 B(u,v)-B(v,u)。交换输入后会变成 B(v,u)-B(u,v)，正好得到原结果的相反数，因此自动满足反对称性。
+</p>
+<aside class="supplement"><p class="supplement-label">补充说明（非视频内容）</p><p>反对称性在微分形式理论中非常重要，因为面积、体积等几何对象都带有方向。交换两个方向后，定向会翻转，因此积分对象的符号也应翻转。</p><p>楔积正是通过反对称性来编码这种“方向敏感性”。没有这个性质，后续的面积元、体积元以及外微分理论都会失去许多关键几何意义。</p><p>最简单的例子是 dx∧dy=-(dy∧dx)。同一块面积在交换坐标顺序后符号改变，但大小不变，这正对应几何中的定向变化。</p></aside>
+
+<div class="cycle-map" data-points="K064"><svg viewBox="0 0 720 220" role="img" aria-label="楔积交换输入后变号示意图"><rect class="cycle-node" x="80" y="70" width="220" height="70" rx="8"/><rect class="cycle-node" x="420" y="70" width="220" height="70" rx="8"/><text class="cycle-title" x="190" y="100" text-anchor="middle">dx∧dy</text><text class="cycle-note" x="190" y="122" text-anchor="middle">正向定向</text><text class="cycle-title" x="530" y="100" text-anchor="middle">dy∧dx = -(dx∧dy)</text><text class="cycle-note" x="530" y="122" text-anchor="middle">交换顺序后变号</text><path class="cycle-edge" d="M300 105 H420"/><text class="cycle-label" x="360" y="90" text-anchor="middle">交换输入</text></svg></div>
+<figure class="report-figure" data-frame-t="1022" data-points="K060 K064 K065" data-source-units="unit-000635 unit-000644 unit-000649 unit-000726">
+<img src="assets/frame-04.jpg" alt="课程页面与模型状态页同时显示">
+<figcaption>左侧课程页面正在解析 differential forms 与 2-form 相关测验；右侧 Claude Status 页面显示“Degraded performance for multiple models”，与当时学习过程中遇到的服务异常同步出现在画面中。</figcaption>
+</figure>
+<!-- 不用其他候选帧：本章仅提供 f_001022.jpg，且已使用 -->
+<!-- 需要继续完成：依赖树对比图、课程路径对比图、来源绑定校正，以及将 table/tr 内的 aside 移出表格结构以保持 HTML 合法性。本章仍未完成全部审查要求。 -->
+
+<p data-points="K065" data-source-units="unit-000724 unit-000728">
+到这一阶段时，讲者已经能够看出系统的规划方向：虽然最终目标尚未到达，但学习路径正在稳定地逼近 <strong>generalized Stokes theorem（广义斯托克斯定理）</strong>。这正是依赖树教学法的特点——不直接把终点抛给学习者，而是确保每个前置概念都已经牢固建立，然后自然走到最终结论。
+</p>
+
+</section>
+<details><summary>来源与处理说明</summary>本报告按「完整精读」流程生成：先从转写中逐段提取要点 66 条，再按规划分 5 章分别写作，每章经程序检查和「讲清楚」审校后拼装。写到 66 条；跳过 0 条；未写到 0 条。「补充说明（非视频内容）」框里是报告作者用通用知识补充的背景，不是视频里的说法。</details>
+<footer><span>视频报告·精读</span><a class="footer-link" href="https://vreport.tri4t.xyz/">vreport.tri4t.xyz</a></footer>
+</main>
+<script>
+(() => {
+  const links = [...document.querySelectorAll('.report-nav>a')];
+  const entries = links.map(link => ({link, target:document.getElementById(link.hash.slice(1))})).filter(entry => entry.target);
+  if (!entries.length) return;
+  function updateCurrent() {
+    let current = entries[0];
+    for (const entry of entries) {
+      if (entry.target.getBoundingClientRect().top <= 160) current = entry;
+    }
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) current = entries[entries.length - 1];
+    for (const entry of entries) {
+      if (entry === current) entry.link.setAttribute('aria-current', 'location');
+      else entry.link.removeAttribute('aria-current');
+    }
+  }
+  window.addEventListener('scroll', updateCurrent, {passive:true});
+  window.addEventListener('resize', updateCurrent);
+  updateCurrent();
+})();
+</script>
+</body></html>

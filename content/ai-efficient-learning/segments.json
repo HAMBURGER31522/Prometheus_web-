@@ -1,0 +1,566 @@
+[
+  {
+    "start": 0.0,
+    "end": 11.74,
+    "text": "How could we use AI to learn better? I mean, there's got to be some way to optimize learning with AI. I think it's the perfect tool for it. It's just not entirely clear yet how.",
+    "zh": "我们要如何用 AI 更好地学习？我是说，肯定有某种办法能用 AI 优化学习。我觉得它是干这件事的完美工具。只是目前还不完全清楚该怎么做。"
+  },
+  {
+    "start": 12.08,
+    "end": 24.86,
+    "text": "So yeah, this video will be me sharing my own current approach to this. First, I'll go through the reasoning behind the approach and the design, and then we'll do a live demo.",
+    "zh": "所以，这期视频就是我来分享我自己目前对此的方法。首先，我会讲一遍这套方法和设计背后的推理，然后我们会做一次现场演示。"
+  },
+  {
+    "start": 25.22,
+    "end": 39.66,
+    "text": "All right, so this is the standard way of learning that we're used to. Each outlet, so a teacher, a book, a course, whatever, they all are designed to teach many students.",
+    "zh": "好，这就是我们习惯的标准学习方式。每一个出口——老师、书、课程，随便什么——它们都是为教许多学生而设计的。"
+  },
+  {
+    "start": 40.02,
+    "end": 54.58,
+    "text": "And also each student learns from many outlets. So there's a many-to-many relation between the learners and the outlets, and both directions of it produce their own kind of inefficiency.",
+    "zh": "而且每个学生也向许多出口学习。所以学习者和出口之间是一种多对多的关系，而这个关系的两个方向各自都带来自己的一种低效。"
+  },
+  {
+    "start": 55.12,
+    "end": 67.02,
+    "text": "First, one outlet teaches many. An outlet that's designed for many people cannot be optimal for any one of them. That's because optimal, quote-unquote optimal teaching,",
+    "zh": "第一，一个出口面向许多人教学。为许多人设计的出口，无法对其中任何一个人做到最优。这是因为最优的——所谓「最优」的——教学，"
+  },
+  {
+    "start": 67.56,
+    "end": 82.3,
+    "text": "that would clearly depend entirely on the learner's current understanding. And this includes both the whole teaching arc from their current understanding to their goal understanding, as well as each explanation along the way.",
+    "zh": "显然完全取决于学习者当前的理解。这既包括从他们当前理解通往目标理解的整条教学弧线，也包括沿途的每一次讲解。"
+  },
+  {
+    "start": 82.3,
+    "end": 93.0,
+    "text": "An optimal teaching path, then, would be one that minimizes teaching stuff that the learner already holds, and also stuff that they can't yet understand.",
+    "zh": "那么，一条最优的教学路径，就是尽量少教学习者已经掌握的东西，以及他们暂时还无法理解的东西。"
+  },
+  {
+    "start": 93.52,
+    "end": 104.14,
+    "text": "So it would work exactly at the edge of their understanding. So ideally, a teacher would have exactly one student. All right, so second direction.",
+    "zh": "所以它会正好工作在他们理解的边缘。所以理想情况下，一个老师只该有一个学生。好，第二个方向。"
+  },
+  {
+    "start": 104.14,
+    "end": 116.78,
+    "text": "One student learns from many outlets. This means many teaching styles to get used to, many notations, many levels of reliability, many interfaces.",
+    "zh": "一个学生向许多出口学习。这意味着要适应许多种教学风格，许多种记号体系、许多种可靠程度、许多个界面。"
+  },
+  {
+    "start": 116.78,
+    "end": 129.94,
+    "text": "And the switching between them costs mental effort that's not gone into learning the material. But I think there's a much deeper cost in this, which is trust.",
+    "zh": "而在它们之间来回切换会消耗心智，这份心智并没有用在学习材料上。但我觉得这里还有一个更深的成本，就是信任。"
+  },
+  {
+    "start": 130.22,
+    "end": 143.82,
+    "text": "With an unfamiliar outlet, the brain, I think the brain kind of hedges. So it won't fully commit to accepting a fact until the outlet has proven itself and is familiar enough.",
+    "zh": "面对不熟悉的出口，大脑——我觉得大脑会有点犹豫。所以在这个出口证明了自己、变得足够熟悉之前，它不会完全接受一个事实。"
+  },
+  {
+    "start": 143.82,
+    "end": 154.84,
+    "text": "I think a good way to illustrate this with is with the following example. Let's say we want to understand the hairy ball theorem. And we have two identical explanations.",
+    "zh": "我觉得说明这一点的一个好办法，是下面这个例子。假设我们想理解毛球定理。而我们有两份完全相同的讲解。"
+  },
+  {
+    "start": 155.32,
+    "end": 166.08,
+    "text": "But the other one is in a 3 blue 1 brown video. And the other is on X posted by some random guy. Now, even though the explanations are identical,",
+    "zh": "但其中一份是在 3Blue1Brown 的视频里。另一份是某个陌生人发在 X 上的。那么，即便这两份讲解一模一样，"
+  },
+  {
+    "start": 166.54,
+    "end": 171.16,
+    "text": "I think it is clear that we're going to learn better from the familiar source.",
+    "zh": "我觉得很明显，我们会从熟悉的来源学得更好。"
+  },
+  {
+    "start": 171.16,
+    "end": 182.48,
+    "text": "The brain is going to have a much easier time internalizing the information when it trusts the outlet, even though the explanation is identical.",
+    "zh": "大脑会更容易把信息内化，当它信任这个出口的时候，即便讲解是一模一样的。"
+  },
+  {
+    "start": 183.38,
+    "end": 194.9,
+    "text": "All right? So ideally, a student would have exactly one teacher. Now, we've established that the ideal scenario is one-to-one in both directions.",
+    "zh": "对吧？所以理想情况下，一个学生只该有一个老师。现在，我们已经确立了理想的情形是双向一对一。"
+  },
+  {
+    "start": 194.9,
+    "end": 204.54,
+    "text": "But there's an obvious objection to this, which is that having only one teacher means getting only one perspective.",
+    "zh": "但对此有一个明显的反对意见，就是只有一个老师意味着只能得到一个视角。"
+  },
+  {
+    "start": 205.06,
+    "end": 215.84,
+    "text": "But I think that the objection conflates a source with an interface. So a teacher doesn't reduce the number of sources' perspectives.",
+    "zh": "但我觉得这个反对混淆了「来源」和「界面」。唯一的老师并不会减少来源提供的视角数量。"
+  },
+  {
+    "start": 216.74,
+    "end": 226.3,
+    "text": "Instead, it aggregates all of them and delivers them through one interface. So we don't lose many perspectives.",
+    "zh": "相反，它把所有视角汇聚起来，通过同一个界面交付。所以我们并没有丢失许多视角。"
+  },
+  {
+    "start": 226.82,
+    "end": 234.48,
+    "text": "Now, with AI being the teacher, trust isn't really built over time. Rather, it's engineered into the system.",
+    "zh": "那么，当 AI 来当这个老师时，信任并不是真正靠时间建立起来的。相反，它是被工程进系统里的。"
+  },
+  {
+    "start": 234.86,
+    "end": 248.9,
+    "text": "The reason we have to have reliable verification and fact-checking is one, correct information. Obviously, we absolutely don't want the AI to hallucinate false information.",
+    "zh": "我们之所以必须有可靠的验证与事实核查，原因之一是确保信息正确。显然，我们绝对不希望 AI 凭空编造错误的信息。"
+  },
+  {
+    "start": 248.9,
+    "end": 261.82,
+    "text": "But also, too, because it makes learning easier when we know that the system is reliable. So, one interface fitted to one mind over all sources.",
+    "zh": "但还有一点，是因为当我们知道系统可靠时，学习本身也会更轻松。所以，一个贴合单一心智的界面，覆盖所有来源。"
+  },
+  {
+    "start": 262.36,
+    "end": 274.32,
+    "text": "Now, the two inefficiencies that we went over, they give us the two principles that the system runs on. First, optimized teaching. The answer to the first inefficiency.",
+    "zh": "那么，我们刚才讲过的这两种低效，它们给了我们这套系统所依据的两条原则。第一，优化教学。这是对第一种低效的回应。"
+  },
+  {
+    "start": 274.32,
+    "end": 285.1,
+    "text": "And two, optimized allocation of mental resources. Answer to the second one. And this does not mean removing difficulty.",
+    "zh": "第二，优化心智资源的分配。这是对第二种低效的回应。而这并不意味着消除难度。"
+  },
+  {
+    "start": 285.58,
+    "end": 297.3,
+    "text": "Instead, it's about concentrating all cognitive work into the material itself. We want to maximize struggle. We want to learn difficult things.",
+    "zh": "恰恰相反，它的目标是把全部认知努力集中到材料本身。我们想要最大化「挣扎」。我们想去学真正困难的东西。"
+  },
+  {
+    "start": 297.3,
+    "end": 310.26,
+    "text": "So, struggling is very important, but it has to be in the material itself and not in logistics, planning, finding resources, verifying facts, figuring out what to learn in what order.",
+    "zh": "所以，挣扎非常重要，但它必须发生在材料本身里，而不是在后勤、计划、找资源、核查事实，以及判断该以什么顺序学什么这些事上。"
+  },
+  {
+    "start": 310.44,
+    "end": 322.66,
+    "text": "All of that is for the system to absorb. Next, the actual process. How this is implemented. First, optimized teaching. To teach optimally whatever.",
+    "zh": "所有这些都交给系统去吸收。接下来，讲实际的流程。它是怎么落地实现的。第一，优化教学。去做到最优的教学，无论学什么。"
+  },
+  {
+    "start": 322.66,
+    "end": 334.82,
+    "text": "However, this might be very different from person to person, but in order to do that, the system obviously needs to know the person's exact current understanding.",
+    "zh": "不过，这可能因人而异，差别很大，但为了做到这一点，系统显然需要知道这个人当前确切的理解程度。"
+  },
+  {
+    "start": 335.14,
+    "end": 345.84,
+    "text": "So, it has to measure. And it does this with a quiz tool, which lets it ask graded multiple choice questions. It starts off with very broad questions.",
+    "zh": "所以，它必须先测量。它通过一个测验工具来做这件事，这个工具让它可以问分级的多选题。它从非常宽泛的问题开始。"
+  },
+  {
+    "start": 345.84,
+    "end": 360.72,
+    "text": "And then, basically, binary search is the edge on every possible strand that the lesson will depend on. So, it's going to get a very detailed map of the learner's understanding.",
+    "zh": "然后，基本上就是在每一条可能的知识线上做二分查找、逼近理解的边缘，也就是课程将会依赖的那些知识线。所以，它会得到一张关于学习者理解程度的非常详细的地图。"
+  },
+  {
+    "start": 361.12,
+    "end": 373.1,
+    "text": "So, that's phase one, probe. Second, phase two, is plan. Basically, just reasons everything out. How do I teach this mind, this specific thing?",
+    "zh": "这就是第一阶段，探查。第二，第二阶段是规划。基本上就是把一切都推理清楚。我该怎么教这个心智、教这件特定的事？"
+  },
+  {
+    "start": 373.1,
+    "end": 386.7,
+    "text": "And here's also where it fires off its first verification and fact-checking subagents. And then, it presents the plan as a mermaid graph and diagram.",
+    "zh": "也是在这里，它派出了第一批负责验证和事实核查的子代理。然后，它把计划呈现成一张 mermaid 图。"
+  },
+  {
+    "start": 387.66,
+    "end": 397.16,
+    "text": "And, okay, basically two reasons for why it has to show a graph. One, it gives the learner a better sense of what's to come.",
+    "zh": "好，基本上有两个原因说明它为什么要展示这张图。第一，它让学习者对接下来的内容心里更有数。"
+  },
+  {
+    "start": 397.16,
+    "end": 408.28,
+    "text": "And also, two, the actual reason I implemented it is to actually force the AI to reason everything out. That's the real reason.",
+    "zh": "还有，第二，我实现它的真正原因，是为了真正强制 AI 把一切都推理出来。这才是真正的原因。"
+  },
+  {
+    "start": 408.86,
+    "end": 422.1,
+    "text": "So, it cannot just cheat and wing it. And then, finally, the teaching itself. And this phase is going to be very different because it's going to depend on entirely how you want to learn.",
+    "zh": "这样它就不能糊弄着即兴发挥。然后，最后是教学本身。这一阶段会非常不一样，因为它完全取决于你想怎么学。"
+  },
+  {
+    "start": 422.1,
+    "end": 436.3,
+    "text": "You want to install the system with your own learning philosophy and how you learn best. But one detail that I think is going to be important regardless of the exact way of learning is feedback.",
+    "zh": "你会把自己的学习哲学装进这套系统，以及最适合你自己的学习方式。但有一个我认为很重要的细节，无论具体的学习方式如何，那就是反馈。"
+  },
+  {
+    "start": 436.78,
+    "end": 446.6,
+    "text": "So, the AI is going to quiz you periodically to check whether you actually understood the thing. And this is important for three reasons.",
+    "zh": "所以，AI 会周期性地测验你，来检验你是否真的理解了那个东西。这一步重要有三个原因。"
+  },
+  {
+    "start": 446.6,
+    "end": 461.06,
+    "text": "One, it's very easy to sort of gaslight yourself into thinking that you understood something, especially when learning with AI. So, actually testing your understanding is important feedback for yourself.",
+    "zh": "第一，你很容易骗自己，以为自己理解了某个东西，尤其是和 AI 一起学的时候。所以，真正去测一测你的理解，对你自己来说是重要的反馈。"
+  },
+  {
+    "start": 461.5,
+    "end": 475.44,
+    "text": "Two, the system needs continuous feedback to stay calibrated. And three, applying the material, doing practice problems, using the stuff that you learned also just helps you learn better.",
+    "zh": "第二，系统需要持续的反馈，才能保持校准。第三，应用所学的材料、做练习题，用上你学到的东西，本身也能帮你学得更好。"
+  },
+  {
+    "start": 475.44,
+    "end": 487.6,
+    "text": "It's a part of how the new information and the new understanding locks in. So, yeah, that's the general idea. Now, let's see it in action.",
+    "zh": "它是新信息和新理解锁定下来的一部分。所以，是的，这就是大致的想法。现在，我们来看看它的实际运行效果。"
+  },
+  {
+    "start": 487.96,
+    "end": 501.08,
+    "text": "All right, we're in the PyAgent harness now in my learning directory. And, yeah, this is where I've got everything set up. So, in the .py folder, I've got the teach skill, some visualization stuff,",
+    "zh": "好的，我们现在在 PyAgent（Pi）这个智能体 harness 里，在我的学习目录里。对，这就是我把一切都配置好的地方。在 .py 文件夹里，我放了 teach 技能，一些可视化相关的东西，"
+  },
+  {
+    "start": 501.82,
+    "end": 513.26,
+    "text": "the quiz extension, the MD log extension, which I'll show you in a bit, and two sub-agents to make visuals. Hopefully, we'll see those also.",
+    "zh": "quiz 扩展，MD log 扩展，这个我待会儿会给你们看，还有两个用来生成图示的子代理。希望我们也能看到它们运行起来。"
+  },
+  {
+    "start": 513.72,
+    "end": 525.1,
+    "text": "So, yeah, I think the only way to demo a system like this is actually to try to learn something. And to really go full circle, in my previous learning-related video,",
+    "zh": "所以，对，我觉得演示这样一套系统的唯一办法，就是真的去学点东西。而且为了真正接上前面的内容，在我上一期跟学习相关的视频里，"
+  },
+  {
+    "start": 525.26,
+    "end": 536.02,
+    "text": "I mentioned the Maxwell's equations and how they can be expressed in just two equations using differential forms. And as you can see,",
+    "zh": "我提到了麦克斯韦方程组，以及它们如何可以被表达成仅仅两个方程，用微分形式来写。而且你也能看到，"
+  },
+  {
+    "start": 536.9,
+    "end": 546.1,
+    "text": "I don't really know anything about differential forms. So, I think this is what we're going to learn today. Now, obviously, we're not going to get to this level,",
+    "zh": "我其实对微分形式几乎一无所知。所以，我觉得这就是我们今天要学的东西。当然啦，我们不会真学到那个程度，"
+  },
+  {
+    "start": 546.32,
+    "end": 556.8,
+    "text": "but I think this is a very good example to showcase the system with an actual learning process. So, yeah, let's begin. Let me pull up Obsidian here,",
+    "zh": "但我觉得这是一个非常好的例子，可以用来展示这套系统，配上一个真实的学习过程。所以，对，我们开始吧。让我在这儿把 Obsidian 打开，"
+  },
+  {
+    "start": 557.12,
+    "end": 568.36,
+    "text": "because this is what I use as sort of like the UI for everything. Learning differential forms. This is what the MD log extension is for.",
+    "zh": "因为这就是我用来当作一切的界面的东西。学习微分形式。这就是 MD log 扩展的用途。"
+  },
+  {
+    "start": 568.88,
+    "end": 580.14,
+    "text": "It lets me link a markdown file to the session, and then everything is going to get printed right here. Just a nicer way to see things and also get the LaTeX rendering.",
+    "zh": "它让我可以把一个 markdown 文件链接到会话上，然后所有内容都会被打印在这里。这只是一个更好地查看内容的方式，同时还能获得 LaTeX 渲染。"
+  },
+  {
+    "start": 580.46,
+    "end": 590.88,
+    "text": "So, yeah, that's my solution. And, yeah, it's also nice to have like persistent artifacts from each learning session. So, yeah, let's begin. Teach.",
+    "zh": "所以，对，这就是我的解决方案。而且，对，能有每次学习会话留下的持久产物也是挺不错的。所以，对，我们开始吧。"
+  },
+  {
+    "start": 591.28,
+    "end": 605.32,
+    "text": "I want to get like a solid introduction to differential forms. And we're using Kimi K2 on Max, because I've really found that the intelligence of the model really matters in teaching.",
+    "zh": "我想要一个对微分形式扎实的入门。我们用的是 Kimi K2 的 Max 档位，因为我确实发现模型的智能程度在教学里真的很关键。"
+  },
+  {
+    "start": 605.64,
+    "end": 620.26,
+    "text": "The teaching instructions are quite specific. Anyway, let's see how this goes. We're going to get questions now. A force field F acts on a particle as it moves along a curve C.",
+    "zh": "教学指令相当具体。总之，我们来看看进展如何。我们现在会拿到一些问题。一个力场 F 作用在一个粒子上当它沿曲线 C 移动时。"
+  },
+  {
+    "start": 620.5,
+    "end": 633.72,
+    "text": "What does the line integral compute? Let me also, I've got this note here where I can just yap into. Basically, just to give it more context and sort of talk through my reasoning.",
+    "zh": "这个线积分计算的是什么？我还要，我这里有一个笔记，我可以随便往里面唠叨。基本上就是给它更多上下文，并且把我的推理过程讲一遍。"
+  },
+  {
+    "start": 633.72,
+    "end": 644.14,
+    "text": "It's not going to be number one. I mean, number one does hold for conservative fields, but for any force field F, it's going to be number three.",
+    "zh": "答案不会是第一个。我是说，第一个确实成立，对保守场而言，但对任意力场 F 来说，答案会是第三个。"
+  },
+  {
+    "start": 644.7,
+    "end": 651.0,
+    "text": "The net work done by the field on the particle. All right, next one.",
+    "zh": "场所做的净功，作用在粒子上。好，下一题。"
+  },
+  {
+    "start": 651.4,
+    "end": 663.16,
+    "text": "The divergence of a vector field at a point measures the net outward flux per unit volume at that point. All right.",
+    "zh": "一个向量场的散度，在某一点上度量的是，净外流通量，即该点单位体积的净外流通量。好。"
+  },
+  {
+    "start": 663.26,
+    "end": 677.66,
+    "text": "Now the Stokes theorem. Yes. And I would give Faraday's law of induction. I mean, you can always just give it more context at the beginning about what stuff you already understand very thoroughly.",
+    "zh": "现在是斯托克斯定理。对。然后我会给出法拉第的，电磁感应定律。我是说，你总是可以，在开头就给它更多上下文，在一开始，关于哪些内容，你已经理解了，而且非常透彻。"
+  },
+  {
+    "start": 678.32,
+    "end": 688.5,
+    "text": "In this case, I gave it very little context, so we're going to get a long probing phase. Oh, shit. We're going to have to go into relativity.",
+    "zh": "在这个例子里，我给它的上下文很少，所以我们会遇到，一个很长的探查阶段。哦，糟了。我们得进入，相对论了。"
+  },
+  {
+    "start": 689.46,
+    "end": 700.52,
+    "text": "In special relativity, when you change to a moving reference frame, what happens to the electric and magnetic fields? Okay, let's read through these. Both are invariant.",
+    "zh": "在特殊相对论中，当你切换，到一个运动参考系时，电场会发生什么，磁场又会发生什么？好，我们把这些读一遍。两者都是不变的。"
+  },
+  {
+    "start": 700.7,
+    "end": 711.08,
+    "text": "All observers measure the same E and B at each event. They mix. A purely electric field in one frame has both electric and magnetic parts in another. Hold on.",
+    "zh": "所有观察者测得的，都是相同的 E 和 B，在每一个事件处。它们会相互混合。一个纯电场，在一个参考系里，既有电的部分，也有磁的部分，在另一个参考系里。等一下。"
+  },
+  {
+    "start": 711.36,
+    "end": 722.16,
+    "text": "Only E changes. B stays fixed. No. Obviously not. Three. Each transforms independently. And I'll go ahead and answer I don't know.",
+    "zh": "只有 E 会变化。B 保持不变。不。显然不是。第三个。各自独立地变换。那我就直接回答「我不知道」。"
+  },
+  {
+    "start": 722.68,
+    "end": 733.64,
+    "text": "And it was two. They mix. All right. It's stopped with questions. So, yeah. Finally done with the probing phase.",
+    "zh": "答案是二。它们会相互混合。好。它停止提问了。所以，是的。终于完成探查阶段了。"
+  },
+  {
+    "start": 734.32,
+    "end": 745.98,
+    "text": "It did ask a lot of questions, but now it's got a very detailed image of my understanding. And it's also just a nice warm-up as well. And I don't really gotta worry about anything.",
+    "zh": "它确实问了很多问题，但现在它得到了一张关于我理解程度非常详细的地图。而且它也是一个不错的热身。而且我其实什么都不用操心。"
+  },
+  {
+    "start": 746.08,
+    "end": 758.84,
+    "text": "Just answer the questions and it handles all the logistics. Now, we've got a researcher still going on fact-checking stuff. Although usually math isn't really something you would need to fact-check.",
+    "zh": "只要回答问题它就会处理所有的后勤。现在，我们有一个研究员还在做事实核查的工作。虽然通常数学并不真的是那种你会需要核查的东西。"
+  },
+  {
+    "start": 759.12,
+    "end": 768.14,
+    "text": "But, well, it's good practice anyway. Then after this it's gonna fully plan everything out. All right. Finally, we're getting the plan.",
+    "zh": "但是，好吧，不管怎样这是个好习惯。然后在这之后它就会把一切完整规划出来。好。终于，我们拿到了计划。"
+  },
+  {
+    "start": 770.14,
+    "end": 781.86,
+    "text": "I did start rendering the mermaid in the two-way, but don't know what happened. Because probably in the most recent release, I believe, added mermaids.",
+    "zh": "我确实开始渲染那张 mermaid 图在Pi 里，但是不知道发生了什么。因为可能在最近这个版本里，我记得，加入了mermaid 图。"
+  },
+  {
+    "start": 782.22,
+    "end": 796.68,
+    "text": "But anyway, we get it in the obsidian. This is the plan. Let's go. And while it thinks I'm gonna be reading reading the plan. All right. So that's cool. We're gonna get to generalized stokes well before the actual goal.",
+    "zh": "但不管怎样，我们在Obsidian 里看到它。这就是计划。我们开始吧。在它思考的时候我要读读这个计划。好。所以这挺酷的。我们会讲到广义斯托克斯定理远在真正的目标之前。"
+  },
+  {
+    "start": 797.0,
+    "end": 810.24,
+    "text": "Okay. Perfect. It's using the visualization skill. So we're gonna get some visuals soon. All right. It's making an SVG. And the reason that these are done in subagents is to obviously preserve context.",
+    "zh": "好。很好。它正在使用可视化技能。所以我们很快就会得到一些图示很快。好的。它正在生成一个而之所以把这些放在子代理里做显然是为了保留上下文。"
+  },
+  {
+    "start": 810.76,
+    "end": 822.38,
+    "text": "But also the subagents will look at the image to verify whether it actually looks correct. It wrote an SVG and now it's gonna view it.",
+    "zh": "但同时这些子代理会去看那张图来验证它是否真的看起来正确。它写了一个 SVG现在它要查看它。"
+  },
+  {
+    "start": 822.76,
+    "end": 833.5,
+    "text": "It's gonna edit it a bit. Look at it again. Yes. So we're gonna get that in the next message. But now the first node.",
+    "zh": "它要编辑它一点点。再看一遍它。对。所以我们会得到那个在下一条消息里。但现在第一个节点。"
+  },
+  {
+    "start": 833.5,
+    "end": 840.92,
+    "text": "So it's gonna start walking down the path one reasoning step at a time.",
+    "zh": "所以它要开始沿着路径往下走一次一个推理步骤。"
+  },
+  {
+    "start": 841.26,
+    "end": 854.06,
+    "text": "Because what usually happens if you're like talking to chat GPT or something trying to get it to explain or teach you anything, it usually just is way too excited and it rushes through the whole thing.",
+    "zh": "因为通常会发生的是如果你像是在跟之类的东西聊天想让它解释或者教你任何东西，它通常就是太过于急切了，它会一口气冲完整段内容。"
+  },
+  {
+    "start": 854.2,
+    "end": 865.14,
+    "text": "So I like to keep this very slow. One reasoning step at a time. So now we're introducing co-vectors. Let me read through this. Alright.",
+    "zh": "所以我喜欢把这弄得很慢。一个推理步骤一次只走一步。所以现在我们要引入余向量。让我读一遍这个。好的。"
+  },
+  {
+    "start": 865.26,
+    "end": 880.26,
+    "text": "So now it's introduced co-vectors and also given a new perspective on DX. This is really cool. Yeah. It's gonna quiz me on this reasoning step to confirm that everything is actually understood.",
+    "zh": "所以现在它引入了余向量，并且还给出了一个新视角关于 dx 的。这真是太酷了。对。它将会就此测验我在这个推理步骤上，以确认一切确实都理解了。"
+  },
+  {
+    "start": 880.4,
+    "end": 893.6,
+    "text": "Confirm my understanding. Now yeah. It's gonna incorporate the visual which will be all rendered into Obsidian and automatically here as an embedded file.",
+    "zh": "确认我的理解。现在对。它将会纳入这个图示，它将会全部渲染进并且自动地在这里作为一个嵌入的文件。"
+  },
+  {
+    "start": 894.28,
+    "end": 904.7,
+    "text": "Let's alpha be 3dx minus 2dy and V this. What is alpha of V? Which is gonna be negative 4. Okay.",
+    "zh": "让我们α 是减而 V是这个。那么V) 等于多少？答案会是负好。"
+  },
+  {
+    "start": 904.76,
+    "end": 914.2,
+    "text": "This makes perfect sense. The picture helped. Oh yeah. The Pi also got like built-in LaTeX rendering which is kind of cool. Yeah.",
+    "zh": "这完全说得通。这张图帮上了忙。对了。Pi 还有一种内置的LaTeX 渲染，这还挺酷的。对。"
+  },
+  {
+    "start": 914.2,
+    "end": 927.94,
+    "text": "It does the job but it's definitely not the same as this. But yeah. Cool feature still. So now we're extending the co-vectors to a co-vector field.",
+    "zh": "它能完成任务，但是它肯定和这个不太一样。但没关系。还是个不错的功能。那么现在我们要把这些余向量扩展成余向量场。"
+  },
+  {
+    "start": 928.44,
+    "end": 942.4,
+    "text": "So we get a new perspective on what the line integral actually is. Yeah. One thing I don't like about this is I haven't really configured its style of speaking,",
+    "zh": "于是我们得到了一个新的视角，去看线积分究竟是什么。对。有一件事我不太喜欢这个是的，我还没有真正配置它的风格，也就是说话方式，"
+  },
+  {
+    "start": 942.4,
+    "end": 957.36,
+    "text": "so we get a lot of it sounds very AI, which I don't really mind, because I don't want to cram it with too many instructions to worry about, so I'm fine with these LLM isms, it's not X,",
+    "zh": "所以我们会得到很多这种听起来非常有 AI 味的东西，对此我并不真的介意，因为我不想去塞给它太多太多需要操心的指令，去担心的，所以我可以接受这些这些大语言模型式的表达，比如「这不是"
+  },
+  {
+    "start": 957.36,
+    "end": 967.58,
+    "text": "it's Y. Wow, insane. The quality of the teaching is what matters. But yeah, it's basically walking down the dependency tree.",
+    "zh": "而是哇，太夸张了。教学的质量才是教学才是关键所在。不过是的，它基本上就是沿着往下走那个依赖树。"
+  },
+  {
+    "start": 967.58,
+    "end": 982.44,
+    "text": "seems like we're still here soon we're gonna get I think this is the wedge product but yeah I like that it moves one reasoning step at a time so if at any point I have questions I can always ask and it doesn't",
+    "zh": "看起来好像我们还在这里很快我们就要讲到我觉得这是楔积不过是的我喜欢它推进一个推理步骤一次地所以如果在任何时候我有疑问我都可以随时提问而它不会"
+  },
+  {
+    "start": 982.44,
+    "end": 997.28,
+    "text": "rush forward the each step is very easy to digest and and it's gonna give everything that I can accept at face value like this all integration over a one dimensional thing is the integration of a one form.",
+    "zh": "急着往前赶那每一步都非常容易消化而且而且它会给出所有我能接受照单全收的东西比如这个整个积分在一个一维的东西是积分一个一形式的（积分）。"
+  },
+  {
+    "start": 997.28,
+    "end": 1008.04,
+    "text": "Now I assume that this continues, yeah, a k form will be the kind of thing a k dimensional surface can eat, sure.",
+    "zh": "现在我假设这个这个会继续下去，对，一个形式将会是那种种类的东西，一个维的曲面可以吃进去（作用于），没错。"
+  },
+  {
+    "start": 1008.04,
+    "end": 1019.5,
+    "text": "All right, we're getting a new, new SVG. Seems like our SVG maker died.",
+    "zh": "好的，我们得到了一个新的、新的看起来好像我们的生成器挂掉了。"
+  },
+  {
+    "start": 1019.5,
+    "end": 1029.68,
+    "text": "Agent error, overloaded. Bro, not now, trying to learn differential forms. Oh, now we're getting the wedge products. That's cool.",
+    "zh": "代理错误，过载了。老兄，现在别啊，我正想学微分形式呢。哦，现在我们得到了楔积。这很酷。"
+  },
+  {
+    "start": 1029.68,
+    "end": 1043.36,
+    "text": "Machines. that are bilinear and anti-symmetric. Yeah, where do we get them? Sure, this is not anti-symmetric. The minimal fix is the oldest trick in the book. Uh-huh, yeah, that gives something anti-symmetric.",
+    "zh": "机器。它们是双线性的并且反对称的。对，我们从哪里得到它们？好，这是不反对称的。最小的修正就是这个最古老的把戏在这书里。嗯哼，对，那就给出某个反对称的东西。"
+  },
+  {
+    "start": 1043.36,
+    "end": 1058.04,
+    "text": "So is that just what it is? Sure, okay, fine, but yeah, anyway, this is, we're obviously not gonna go through the whole dependency graph here, um, this is gonna be this one, I believe,",
+    "zh": "所以这就只是它本来的样子吗？好，好的，行，不过是的，总之，这是，我们显然不会走完整个整个依赖图在这里，呃，这会是这个，我想，"
+  },
+  {
+    "start": 1058.04,
+    "end": 1069.7,
+    "text": "yeah, but yeah, anyway, where did we get to in the DAG here? Yeah, I think we got here, yeah, we're approaching generalized Stokes now.",
+    "zh": "对，不过是的，总之，我们走到了哪里在这张里？对，我觉得我们到了这里，对，我们正在接近广义斯托克斯定理了。"
+  },
+  {
+    "start": 1069.7,
+    "end": 1082.44,
+    "text": "Yeah, that's cool. Um, but yeah, I think this is enough for a demo. So this has been sort of a second part or continuation of where we left off last time in my previous learning related video.",
+    "zh": "对，这挺酷的。嗯，不过对，我觉得这已经够做一次演示了。所以这算是是某种程度上一个第二部分或者说延续了我们上次停下的地方上一次在我上一期跟学习相关的视频里。"
+  },
+  {
+    "start": 1082.44,
+    "end": 1093.16,
+    "text": "So what this video has been really about is how to take a learning philosophy or way of teaching and implement that as an AI system.",
+    "zh": "所以这期视频真正讲的是真正关于的是如何去把一种学习哲学或者一种方式去教学并实现把它成为一套系统。"
+  },
+  {
+    "start": 1093.16,
+    "end": 1106.72,
+    "text": "I think the main reason for why this has worked so well for me is none of the stuff I talked here, but rather just the style of teaching I covered in the previous video, which affects exactly two things,",
+    "zh": "我觉得主要原因为什么这起了作用如此奏效对我来说是并不是这些东西我讲的这里，而是就是那种的教学风格我讲过的在那期之前的视频里，它恰好影响正好两件事，"
+  },
+  {
+    "start": 1106.72,
+    "end": 1118.68,
+    "text": "the learning arc, the path that we're going to take from our current understanding to our goal understanding, and to the individual steps and explanations along the way.",
+    "zh": "一是学习弧线，也就是那条路径我们要将要走的从我们的当前理解到我们的目标理解，二是那些每一个具体的步骤和讲解沿途这一路上。"
+  },
+  {
+    "start": 1118.68,
+    "end": 1131.1,
+    "text": "Yes, anyway, just some ideas for you for you to think about I'd like to hear your your thoughts on this. How could the system be improved? How do you use AI and learning?",
+    "zh": "是的，不管怎样，只是一些想法供你供你思考的我想听听你的你的想法对此的看法。这套系统还能怎样改进？你又是怎样用来学习的？"
+  },
+  {
+    "start": 1131.1,
+    "end": 1138.58,
+    "text": "I'd like to know. I'm very invested into refining this further, so yeah, that's it. You",
+    "zh": "我很想知道。我非常投入于进一步打磨这套系统，所以嗯，就这样。你"
+  }
+]

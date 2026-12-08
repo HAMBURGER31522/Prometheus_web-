@@ -1,41 +1,167 @@
-.subtitles { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
-.subtitle-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 14px 24px 10px; }
-.subtitle-bar .spacer { flex: 1; }
-.subtitle-scroll { padding: 4px 24px 32px; }
-.subtitle-list { position: relative; list-style: none; margin: 0 auto; padding: 0; max-width: 920px; }
+.subtitles {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.subtitle-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px 24px 8px;
+  border-bottom: 1px solid var(--line-subtle);
+}
+.subtitle-scroll {
+  padding: 8px 24px 48px;
+}
+.subtitle-list {
+  position: relative;
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 912px;
+}
 .subtitle-row {
-  position: absolute; top: 0; left: 0; width: 100%;
-  display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 14px; align-items: baseline;
-  padding: 8px 10px; border-radius: var(--radius-sm);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding: 12px 16px 8px;
+  border-bottom: 1px solid var(--line-subtle);
+  transition: background-color var(--dur-hover) var(--ease-effects);
 }
-.subtitle-row:hover { background: var(--line); }
+.subtitle-row:hover,
+.subtitle-row:focus-within {
+  background: var(--surface);
+}
+.subtitle-row[data-following] {
+  border-inline-start: 2px solid var(--accent-rim);
+  background: var(--line-subtle);
+}
+.subtitle-body {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
 .subtitle-time {
-  all: unset; font: 13px/1.6 var(--font-mono); color: var(--accent); cursor: default;
+  all: unset;
+  font: 12px/1.6 var(--font-mono);
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
+  transition: color var(--dur-hover) var(--ease-effects);
 }
-.subtitle-time:hover { text-decoration: underline; }
-.subtitle-text { font-size: calc(15px * var(--reader-zoom, 1)); line-height: 1.7; color: var(--ink);
-  transition: font-size var(--dur-effects) var(--ease-effects); }
-/* The Chinese line under a foreign-language segment (PLAN 15.4.9). */
-.subtitle-zh { display: block; margin-top: 2px; font-size: calc(14px * var(--reader-zoom, 1)); line-height: 1.65; color: var(--ink-2); }
-/* 查词 (PLAN 15.4.9): English words answer to the pointer; the popup sits under the word. */
-.word { border-radius: 4px; transition: background-color var(--dur-hover) linear; }
-.word:hover { background: var(--accent-wash); }
-.lookup {
-  position: fixed; z-index: 40; width: 320px; display: grid; gap: 8px; justify-items: start;
-  padding: 12px 14px; border-radius: 14px; background: var(--raised); border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow-pop); animation: pop-in var(--dur-spatial) var(--ease-spatial);
+a.subtitle-time {
+  cursor: pointer;
 }
-.lookup p { margin: 0; }
-.lookup-head { display: flex; align-items: baseline; gap: 10px; }
-.lookup-head strong { font-size: 18px; color: var(--ink); }
-.lookup-phonetic { font: 13px/1.4 var(--font-mono); color: var(--muted); }
-.lookup-form { font-size: 13px; color: var(--accent); }
-.lookup-senses { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
-.lookup-links { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 4px; border-top: 1px solid var(--line); width: 100%; }
-/* 英英释义 (PLAN 15.4.10): WordNet senses under the Chinese ones; an old dictionary offers an update. */
-.lookup-english { display: grid; gap: 3px; width: 100%; }
-.lookup-label { font-size: 12px; color: var(--muted); }
-/* ECDICT's entries for common words run to a paragraph: two lines each, the rest on hover. */
-.lookup-english .lookup-senses li { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.lookup-update { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+a.subtitle-time:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.subtitle-text {
+  max-width: 65ch;
+  font-size: calc(16px * var(--reader-zoom, 1));
+  line-height: 1.74;
+  color: var(--ink);
+  transition: font-size var(--dur-effects) var(--ease-effects);
+}
+.subtitle-zh {
+  display: block;
+  margin-top: 4px;
+  font-size: calc(14.5px * var(--reader-zoom, 1));
+  line-height: 1.66;
+  color: var(--ink-2);
+}
+
+/* Intent-Revealed Bottom-Right Smart Copy Rail (Zero Layout Shift) */
+.subtitle-row-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+.subtitle-copy-rail {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-xs);
+  opacity: 0;
+  transform: translateY(2px);
+  transition:
+    opacity var(--dur-hover) var(--ease-effects),
+    transform var(--dur-hover) var(--ease-continuity),
+    background-color var(--dur-hover) var(--ease-effects);
+}
+.subtitle-copy-rail.is-bilingual {
+  background: var(--window);
+  border: 1px solid var(--line);
+}
+.subtitle-row:hover .subtitle-copy-rail,
+.subtitle-row:focus-within .subtitle-copy-rail,
+.subtitle-copy-rail[data-copied] {
+  opacity: 1;
+  transform: translateY(0);
+}
+.subtitle-copy-icon {
+  display: inline-grid;
+  place-items: center;
+  padding: 0 4px 0 5px;
+  color: var(--muted);
+}
+.subtitle-copy-icon svg {
+  width: 12px;
+  height: 12px;
+}
+.subtitle-copy-chip {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  color: var(--muted);
+  font: 11.5px/1 var(--font-ui);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-hover) var(--ease-effects),
+    color var(--dur-hover) var(--ease-effects),
+    transform var(--dur-micro) var(--ease-continuity);
+}
+.subtitle-copy-chip svg {
+  width: 12px;
+  height: 12px;
+}
+.subtitle-copy-chip:hover {
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+.subtitle-copy-chip:active {
+  transform: scale(0.96);
+}
+.subtitle-copy-chip[data-active] {
+  background: var(--accent-wash-strong);
+  color: var(--accent-bright);
+  font-weight: 600;
+}
+
+@media (hover: none) {
+  .subtitle-copy-rail {
+    opacity: 0.78;
+    transform: none;
+  }
+}

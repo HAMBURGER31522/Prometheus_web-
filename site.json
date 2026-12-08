@@ -1,0 +1,9 @@
+{
+  "name": "Prometheus",
+  "repository": "https://github.com/HAMBURGER31522/Prometheus_web-",
+  "contentDir": "content",
+  "workerName": "prometheus-web",
+  "productionBranch": "Prometheus_web",
+  "productionUrl": "",
+  "cloudflareBound": false
+}

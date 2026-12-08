@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "dictionaries": [
+    {
+      "id": "ecdict-zh",
+      "name": "内置英汉双解",
+      "language": "en-zh",
+      "shardBase": "/dictionaries/ecdict-zh"
+    },
+    {
+      "id": "ecdict-en",
+      "name": "内置英英释义",
+      "language": "en-en",
+      "shardBase": "/dictionaries/ecdict-en"
+    }
+  ]
+}
