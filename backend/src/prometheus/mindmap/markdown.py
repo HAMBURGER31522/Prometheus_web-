@@ -10,6 +10,8 @@ def moment_link(platform: str, video_id: str, seconds: float) -> str:
         page_match = re.search(r"[?&]p=(\d+)", video_id)
         page = page_match.group(1) if page_match else "1"
         return f"https://www.bilibili.com/video/{bare}/?p={page}&t={seconds}"
+    if platform == "douyin":
+        return f"https://www.douyin.com/video/{video_id}" if video_id.isdigit() else f"https://v.douyin.com/{video_id}/"
     return f"https://www.youtube.com/watch?v={video_id}&t={seconds}s"
 
 

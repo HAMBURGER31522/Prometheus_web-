@@ -94,6 +94,7 @@ html[data-scrolling] ::-webkit-scrollbar-thumb { border-width: 2px; background-c
 
 const WEB_RULES = `
 html {
+  --p-stage-top: 68px;
   color-scheme: dark;
   background-color: var(--p-around) !important;
 }

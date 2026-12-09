@@ -58,7 +58,7 @@ export function PdcModal({ open, note, onClose }: { open: boolean; note?: Note; 
     : `请先读取我的 Prometheus 视频知识库总目录 ${fullUrl("/llms.txt")}，按需查阅相关条目的总结与字幕回答我的问题：`;
 
   const harkIngestPrompt =
-    "请连接我的 GitHub 仓库 https://github.com/HAMBURGER31522/Prometheus_web-（分支 Prometheus_web），严格按照仓库根目录 AGENTS.md 与 skills/prometheus-publish/SKILL.md 处理下面这条视频链接：首次先跑 check:cf 检查 Cloudflare 绑定；用你自己的模型产出有深度的长文总结、分支详实的思维导图与纠错/双语字幕，放入 content/<slug>/ 并通过 check:content 校验后直接 push 到 GitHub 上线：\n";
+    "请连接我的 GitHub 仓库 https://github.com/HAMBURGER31522/Prometheus_web-（分支 Prometheus_web），严格按照仓库根目录 AGENTS.md 与 skills/prometheus-publish/SKILL.md 处理下面这条视频（支持 B 站 / YouTube / 抖音分享口令或短链）：首次先跑 check:cf 检查 Cloudflare 绑定；用你自己的模型产出图文并茂的深度长文总结（提取关键视频画面放入 assets/ 插入正文辅助理解）、分支详实的思维导图与精校/双语字幕，放入 content/<slug>/ 并通过 check:content 校验后直接 push 到 GitHub 上线：\n";
 
   return createPortal(
     <div className="modal-scrim" role="presentation" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>

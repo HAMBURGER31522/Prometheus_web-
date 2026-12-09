@@ -1,6 +1,6 @@
 ---
 name: prometheus-publish
-description: Crawl a Bilibili or YouTube video, generate an in-depth article summary, detailed mind map, and bilingual subtitles using your own host model (zero user API keys), and publish to Cloudflare via Git & PDC. Use whenever your owner sends a Bilibili or YouTube link.
+description: Crawl a Bilibili, YouTube, or Douyin (抖音) video (including raw Douyin share text), generate a vivid illustrated article summary with key video frames, a detailed mind map, and proofread/bilingual subtitles using your own host model (zero user API keys), and publish to Cloudflare via Git & PDC. Use whenever your owner sends a Bilibili, YouTube, or Douyin link/share text.
 ---
 
 # Prometheus 云端 AI 视频入库工作流（Muse / Hark 专用）
@@ -32,7 +32,7 @@ npm --prefix app run check:cf
 
 ## Step 1 · 链接规范化与 `content/` 查重
 
-安装基础工具（Python 3.12、`uv`、Node 22、`ffmpeg`/`ffprobe`）后执行 `uv sync --locked` 与 `npm --prefix app ci`。先按视频来源查重（自动区分 B 站同一个 BV 号的不同分 P，如 `p=1` 与 `p=2`）：
+安装基础工具（Python 3.12、`uv`、Node 22、`ffmpeg`/`ffprobe`）后执行 `uv sync --locked` 与 `npm --prefix app ci`。先按视频来源查重（原生支持 **B 站**含分 P `p=1`/`p=2`、**YouTube**，以及 **抖音** `v.douyin.com` 短链、`douyin.com/video/<id>` 或直接粘贴**整段抖音分享口令文本**，抖音解析免 Cookie 自动提取无水印直链）：
 
 ```bash
 uv run --locked prometheus check-source "$VIDEO_URL" --content content
@@ -69,7 +69,7 @@ uv run --locked prometheus generate "$VIDEO_URL" --data-dir "$DATA_DIR" --agent-
    uv run --locked prometheus export-web --data-dir "$DATA_DIR" --out "$PWD/content" --id "$ITEM_ID"
    ```
 
-   **方式二（轻量云端容器直接写盘入库）**：若当前云端容器未安装完整 Python/FFmpeg，可直接按根目录 [`AGENTS.md`](../../AGENTS.md) Section 3 Path B 的精确 JSON/Markdown Schema 在 `content/<slug>/` 下写入 `entry.json`、`summary.md`（保持**话唠有深度**的长文逻辑拆解，章节标题带 `## MM:SS` 时间码）、`mindmap.json`（分支含详实 `summary`、`detail`、`time`）与 `segments.json`（外语视频带 `text` + `zh` 双语）。
+   **方式二（轻量云端容器直接写盘入库）**：若当前云端容器未安装完整流水线，可直接按根目录 [`AGENTS.md`](../../AGENTS.md) Section 3 Path B 的精确 JSON/Markdown Schema 在 `content/<slug>/` 下写入 `entry.json`、`report.html` / `summary.md`（保持**话唠有深度**的长文逻辑拆解，章节标题带 `## MM:SS` 时间码，并将视频中帮助理解概念的关键板书/PPT/演示画面抽帧存入 `assets/frame-*.jpg` 插入正文，做到**晓以生动**）、`mindmap.json`（分支含详实 `summary`、`detail`、`time`）与 `segments.json`（中文视频做好领域同音词精校，外语视频带 `text` + `zh` 双语）。
 2. 确认 `content/<slug>/` 同时具备三大核心公开产物（遵循 **PDC 平行数据通道协议**，无私密信息，人类与 AI 双通道清晰分离）：
    - **文章总结**：`report.html` 和/或 `summary.md`（章节含时间锚点）
    - **思维导图**：`mindmap.json`（带 `summary`、`detail`、`time` 的详实树；构建时自动派生 `mindmap.md`）

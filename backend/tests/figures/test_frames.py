@@ -1,5 +1,6 @@
 """Scene-frame extraction and candidate filtering (PLAN 8.7, M5)."""
 
+import itertools
 import json
 import subprocess
 from pathlib import Path
@@ -90,3 +91,11 @@ def test_filter_naming_and_labels():
     assert by_file["f_000025.jpg"]["label"] == "00:25"
     assert by_file["f_003661.jpg"]["label"] == "01:01:01"
     assert all(isinstance(f["t"], float) for f in frames)
+
+
+def test_filter_samples_short_lecture_when_scene_cuts_are_sparse():
+    frames = filter_frames([], duration_s=150.0)
+    assert len(frames) >= 4
+    times = [f["t"] for f in frames]
+    assert all(0 < t < 150.0 for t in times)
+    assert all(b - a >= 20.0 for a, b in itertools.pairwise(times))

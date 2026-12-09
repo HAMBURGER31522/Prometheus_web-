@@ -60,6 +60,24 @@ def downloaded_file(work_dir: Path, stem: str) -> Path | None:
 
 def download_stage(work_dir: Path, row: dict, settings: dict, node_exe: str, *, media: str):
     """Download into work/media.* (audio) or work/video.* (figures video); PLAN 8.3."""
+    if row["platform"] == "douyin":
+        from prometheus.ingest.douyin import download_douyin
+        from prometheus.library import items as items_store
+
+        try:
+            downloaded = download_douyin(work_dir, row, settings, media=media)
+            # Backfill duration_s into SQLite if ffprobe discovered it post-download
+            if not row.get("duration_s"):
+                import json
+
+                info_file = Path(work_dir) / "source.info.json"
+                if info_file.is_file():
+                    dur = json.loads(info_file.read_text(encoding="utf-8")).get("duration")
+                    if dur and work_dir.parent.parent.joinpath("library.db").is_file():
+                        items_store.update_item(work_dir.parent.parent, row["id"], duration_s=float(dur))
+            return downloaded
+        except Exception as exc:
+            raise IngestError("DOWNLOAD_FAILURE", str(exc)) from exc
     opts = build_ytdlp_opts(row["platform"], settings, node_exe=node_exe, media=media)
     stem = "media" if media == "audio" else "video"
     opts["outtmpl"] = str(Path(work_dir) / f"{stem}.%(ext)s")

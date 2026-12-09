@@ -4,7 +4,7 @@ import sqlite3
 
 from prometheus import paths
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 
 SCHEMA_V1 = """
@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS categories (
 );
 CREATE TABLE IF NOT EXISTS items (
   id              TEXT PRIMARY KEY,
-  platform        TEXT NOT NULL CHECK (platform IN ('bilibili','youtube')),
+  platform        TEXT NOT NULL CHECK (platform IN ('bilibili','youtube','douyin')),
   video_id        TEXT NOT NULL,
   source_url      TEXT NOT NULL,
   source_title    TEXT,
@@ -67,6 +67,24 @@ def connect(data_dir) -> sqlite3.Connection:
     return conn
 
 
+def _migrate_platform_check(conn: sqlite3.Connection) -> None:
+    row = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='items'").fetchone()
+    if not row or not row[0] or "'douyin'" in row[0]:
+        return
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(items)")]
+    col_list = ", ".join(cols)
+    updated_sql = row[0].replace(
+        "CHECK (platform IN ('bilibili','youtube'))",
+        "CHECK (platform IN ('bilibili','youtube','douyin'))",
+    ).replace("CREATE TABLE items", "CREATE TABLE items_new", 1)
+    conn.execute("PRAGMA foreign_keys = OFF")
+    conn.execute(updated_sql)
+    conn.execute(f"INSERT INTO items_new ({col_list}) SELECT {col_list} FROM items")
+    conn.execute("DROP TABLE items")
+    conn.execute("ALTER TABLE items_new RENAME TO items")
+    conn.execute("PRAGMA foreign_keys = ON")
+
+
 def init_db(data_dir) -> None:
     conn = connect(data_dir)
     try:
@@ -75,6 +93,7 @@ def init_db(data_dir) -> None:
         for name, kind in _ADDED_COLUMNS:
             if name not in existing:
                 conn.execute(f"ALTER TABLE items ADD COLUMN {name} {kind}")
+        _migrate_platform_check(conn)
         if conn.execute("SELECT COUNT(*) FROM schema_version").fetchone()[0]:
             conn.execute("UPDATE schema_version SET version = ?", (SCHEMA_VERSION,))
         else:

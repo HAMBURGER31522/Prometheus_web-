@@ -26,6 +26,9 @@ export function momentLink(platform: string, videoId: string, seconds: number): 
     const page = /[?&]p=(\d+)/.exec(videoId)?.[1] ?? "1";
     return `https://www.bilibili.com/video/${bare}/?p=${page}&t=${at}`;
   }
+  if (platform === "douyin") {
+    return /^\d+$/.test(videoId) ? `https://www.douyin.com/video/${videoId}` : `https://v.douyin.com/${videoId}/`;
+  }
   return `https://www.youtube.com/watch?v=${videoId}&t=${at}s`;
 }
 
@@ -40,6 +43,10 @@ export function videoMoment(source: string | undefined, seconds: number): string
     const id = url.pathname === "/watch" ? url.searchParams.get("v")
       : /^\/(?:shorts\/|live\/)?([a-zA-Z0-9_-]{11})\/?$/.exec(url.pathname)?.[1];
     if (id && /^[a-zA-Z0-9_-]{11}$/.test(id)) return momentLink("youtube", id, seconds);
+  }
+  if (url.hostname.endsWith("douyin.com")) {
+    const id = /^\/(?:share\/)?(?:video|note)\/(\d+)/.exec(url.pathname)?.[1] ?? url.searchParams.get("modal_id");
+    return id ? momentLink("douyin", id, seconds) : source;
   }
 }
 

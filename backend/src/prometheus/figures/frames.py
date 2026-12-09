@@ -42,12 +42,24 @@ def filter_frames(candidates: list, *, duration_s: float) -> list:
         hourly[hour_bucket] = hourly.get(hour_bucket, 0) + 1
 
     if len(kept) < TARGET_MIN:
-        fill = FILL_EVERY_S
-        while len(kept) < TARGET_MIN and fill < duration_s:
-            if all(abs(fill - existing) >= MIN_INTERVAL_S for existing in kept):
-                kept.append(fill)
-                kept.sort()
-            fill += FILL_EVERY_S
+        if duration_s >= FILL_EVERY_S:
+            fill = FILL_EVERY_S
+            while len(kept) < TARGET_MIN and fill < duration_s:
+                if all(abs(fill - existing) >= MIN_INTERVAL_S for existing in kept):
+                    kept.append(fill)
+                    kept.sort()
+                fill += FILL_EVERY_S
+        elif len(kept) < 3 and duration_s >= MIN_INTERVAL_S:
+            # Short teaching videos (< 5 min) with static slides/whiteboards may have < 3 scene cuts > 0.3;
+            # sample evenly spaced moments respecting MIN_INTERVAL_S so visual diagrams are never lost.
+            slots = min(TARGET_MIN, max(1, int(duration_s // MIN_INTERVAL_S)))
+            step = max(MIN_INTERVAL_S, round(duration_s / (slots + 1), 1))
+            fill = round(min(step, max(2.0, duration_s * 0.15)), 1)
+            while len(kept) < slots and fill < duration_s - 1.0:
+                if all(abs(fill - existing) >= MIN_INTERVAL_S for existing in kept):
+                    kept.append(fill)
+                    kept.sort()
+                fill = round(fill + step, 1)
 
     frames = []
     for seconds in kept:

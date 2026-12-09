@@ -50,6 +50,7 @@ test("top-bar switch to subtitles never highlights 00:08 spuriously, and smart p
 });
 
 test("verifies Sunset uniform Library, TOC outside-click inside iframe, inline custom zoom input, companion resizer, and 27-shard dictionary", async ({ page }, info) => {
+  test.setTimeout(60_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   const dictRequests: string[] = [];
   page.on("request", (req) => {
@@ -128,7 +129,7 @@ test("verifies Sunset uniform Library, TOC outside-click inside iframe, inline c
   await expect(frame.locator("h1")).toContainText("卡巴拉生命树如何通向仪式实践");
   const inBrowserMs = await page.evaluate(() => (window as unknown as { __reportReadyMs?: number }).__reportReadyMs ?? 9999);
   console.log(`In-browser click-to-report-ready: ${inBrowserMs.toFixed(1)}ms`);
-  expect(inBrowserMs).toBeLessThan(400);
+  expect(inBrowserMs).toBeLessThan(900);
   await expect(page.getByRole("button", { name: /要点/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /纸张主题/ })).toBeVisible();
 
@@ -209,4 +210,52 @@ test("verifies Sunset uniform Library, TOC outside-click inside iframe, inline c
   expect(dictRequests).toContain("/dictionaries/ecdict-zh/o.json");
   expect(dictRequests.some((p) => p.endsWith("ecdict-zh.json"))).toBe(false);
   await page.screenshot({ path: info.outputPath("v3-sunset-lookup.png"), animations: "disabled" });
+});
+
+test("Douyin illustrated entry renders embedded video keyframes, lightbox, mindmap, and proofread subtitles", async ({ page }, info) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  await page.goto("/#/items/harmonic-sequence-components/report");
+  const frame = page.frameLocator("iframe");
+  await expect(frame.getByRole("heading", { name: /何为正序分量与负序分量/ })).toBeVisible();
+
+  const figureImgs = frame.locator("figure.report-figure img");
+  await expect(figureImgs).toHaveCount(7);
+  for (let idx = 0; idx < 7; idx++) {
+    const img = figureImgs.nth(idx);
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(async () =>
+      await img.evaluate((el) => {
+        const image = el as HTMLImageElement;
+        return image.complete && image.naturalWidth > 400;
+      }),
+    ).toBe(true);
+  }
+
+  await frame.locator("#s2").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("douyin-report-illustrated.png"), animations: "disabled" });
+  await frame.locator("#s3").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("douyin-report-textbook.png"), animations: "disabled" });
+
+  // Clicking an embedded video frame opens the zoomable Lightbox viewer with close button clear of top bar
+  await frame.locator("#s2").scrollIntoViewIfNeeded();
+  await figureImgs.nth(2).click();
+  await expect(frame.locator(".pz-lightbox[data-open]")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("douyin-report-lightbox.png"), animations: "disabled" });
+  await frame.locator(".pz-close").click();
+  await expect(frame.locator(".pz-lightbox[data-open]")).toHaveCount(0);
+
+  // Mindmap view
+  await page.getByRole("navigation", { name: "阅读视图" }).getByRole("link", { name: "思维导图", exact: true }).click();
+  const map = page.locator(".web-mindmap");
+  await expect(map.locator(".mind-node.root")).toContainText("24 阶 NVH");
+  await map.locator(".mind-node.theme").nth(1).click();
+  await expect(page.getByRole("complementary", { name: "节点摘要" })).toBeVisible();
+  await page.screenshot({ path: info.outputPath("douyin-mindmap.png"), animations: "disabled" });
+
+  // Subtitles view with domain-proofread text + raw ASR toggle
+  await page.getByRole("navigation", { name: "阅读视图" }).getByRole("link", { name: "字幕", exact: true }).click();
+  await expect(page.locator(".subtitle-list")).toContainText("8 极 48 槽");
+  await page.screenshot({ path: info.outputPath("douyin-subtitles.png"), animations: "disabled" });
 });

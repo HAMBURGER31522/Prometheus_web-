@@ -14,6 +14,9 @@ from prometheus.ingest.links import LinkUnsupported, parse_url
     ("https://www.youtube.com/watch?v=jNQXAC9IVRw&t=10s", "youtube", "jNQXAC9IVRw", 1),
     ("https://youtu.be/jNQXAC9IVRw", "youtube", "jNQXAC9IVRw", 1),
     ("https://www.youtube.com/shorts/jNQXAC9IVRw", "youtube", "jNQXAC9IVRw", 1),
+    ("https://www.douyin.com/video/7702450987398647050", "douyin", "7702450987398647050", 1),
+    ("https://www.iesdouyin.com/share/video/7702450987398647050/?region=CN", "douyin", "7702450987398647050", 1),
+    ("https://www.douyin.com/jingxuan?modal_id=7702450987398647050", "douyin", "7702450987398647050", 1),
 ])
 def test_parse_table(text, platform, video_id, page):
     source = parse_url(text)
@@ -33,6 +36,23 @@ def test_b23_short_link_follows_redirect(monkeypatch):
     assert source.platform == "bilibili"
     assert source.video_id == "BV1xJYT6EEYc?p=2"
     assert source.page == 2
+
+
+def test_douyin_share_text_follows_redirect(monkeypatch):
+    from prometheus.ingest import links
+
+    monkeypatch.setattr(
+        links, "resolve_redirect",
+        lambda url: "https://www.iesdouyin.com/share/video/7702450987398647050/?region=CN",
+    )
+    share = (
+        "9.46 god:/ 02/29 m@q.Rk :2pm 20.1、谐波抑制和谐波注入：何为正序分量和负序分量   "
+        "https://v.douyin.com/fCnpbGwLxuQ/ 复制此链接，打开Dou音搜索，直接观看视频！"
+    )
+    source = parse_url(share)
+    assert source.platform == "douyin"
+    assert source.video_id == "7702450987398647050"
+    assert source.canonical_url == "https://www.douyin.com/video/7702450987398647050"
 
 
 def test_regular_links_never_touch_the_network(monkeypatch):

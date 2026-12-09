@@ -3,11 +3,18 @@
 import json
 from pathlib import Path
 
-from prometheus.ingest.download import build_ytdlp_opts
+from prometheus.ingest.douyin import KukuToolError, resolve_douyin
+from prometheus.ingest.download import IngestError, build_ytdlp_opts
 from yt_dlp import YoutubeDL
 
 
 def resolve_stage(work_dir: Path, row: dict, settings: dict, node_exe: str) -> dict:
+    if row["platform"] == "douyin":
+        try:
+            return resolve_douyin(work_dir, row, settings)
+        except Exception as exc:
+            code = "CAPTCHA_REQUIRED" if isinstance(exc, KukuToolError) and exc.code == "captcha_required" else "DOWNLOAD_FAILURE"
+            raise IngestError(code, str(exc)) from exc
     opts = build_ytdlp_opts(row["platform"], settings, node_exe=node_exe)
     with YoutubeDL(opts) as ydl:
         info = ydl.extract_info(row["source_url"], download=False)

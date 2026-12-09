@@ -119,7 +119,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="prometheus")
     commands = parser.add_subparsers(required=True, dest="command")
 
-    check_src = commands.add_parser("check-source", help="规范化 B 站/YouTube 链接并在 content/ 中查重")
+    check_src = commands.add_parser("check-source", help="规范化 B 站/YouTube/抖音（含分享口令）链接并在 content/ 中查重")
     check_src.add_argument("url")
     check_src.add_argument("--content", type=Path, default=Path("content"), help="公开条目目录（默认 content）")
 

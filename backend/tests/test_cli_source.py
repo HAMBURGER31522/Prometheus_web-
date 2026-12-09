@@ -36,3 +36,16 @@ def test_match_published_source_distinguishes_bilibili_pages_and_youtube_variant
 
     short_yt = match_published_source("https://youtu.be/dQw4w9WgXcQ", tmp_path)
     assert short_yt["existing_id"] == "yt-note"
+
+    dy = tmp_path / "dy-note"
+    dy.mkdir()
+    (dy / "entry.json").write_text(
+        json.dumps({"title": "抖音电机课", "date": "2026-12-08", "source": "https://www.douyin.com/video/7702450987398647050"}),
+        encoding="utf-8",
+    )
+    dy_match = match_published_source(
+        "9.46 god:/ 20.1、正序与负序 https://www.iesdouyin.com/share/video/7702450987398647050/?region=CN 复制此链接！",
+        tmp_path,
+    )
+    assert dy_match["platform"] == "douyin"
+    assert dy_match["existing_id"] == "dy-note"

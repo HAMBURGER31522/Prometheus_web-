@@ -2,7 +2,7 @@
 
 Welcome! This repository (**Prometheus Web**) is an open, zero-auth personal video deep-reading knowledge base mounted on **Cloudflare Workers Static Assets** via **GitHub (`Prometheus_web` branch) + PDC (Parallel Data Channel)**.
 
-Whenever your owner sends you a **Bilibili** or **YouTube** video link, follow this exact workflow to crawl the video, produce the **Article Summary (文章总结)**, **Mind Map (思维导图)**, and **Subtitles (字幕)** using **your own host model (ZERO external LLM API keys required)**, and push directly to GitHub so Cloudflare deploys it automatically.
+Whenever your owner sends you a **Bilibili**, **YouTube**, or **Douyin (`抖音` link or full copy-pasted Douyin share text with口令)**, follow this exact workflow to crawl the video, extract key visual slides/frames (`assets/*.jpg`), produce the **Illustrated Article Summary (图文并茂文章总结)**, **Mind Map (思维导图)**, and **Subtitles (字幕)** using **your own host model (ZERO external LLM API keys required)**, and push directly to GitHub so Cloudflare deploys it automatically.
 
 Full step-by-step protocol is also available in [`skills/prometheus-publish/SKILL.md`](skills/prometheus-publish/SKILL.md).
 
@@ -65,13 +65,13 @@ During `npm --prefix app run build:web` (which runs [`app/scripts/build-content.
 
 ### Path A — Full Automated Repo Pipeline (`--agent-jobs`, Recommended When Python 3.12 + `uv` + `ffmpeg` Are Available)
 
-1. **Deduplicate against existing `content/`** (distinguishes Bilibili multi-part `?p=1` vs `?p=2`):
+1. **Deduplicate against existing `content/`** (supports Bilibili multi-part `?p=1`/`?p=2`, YouTube, and Douyin `v.douyin.com` short links or full Douyin share text; remember to quote `$VIDEO_URL` when passing raw Douyin share text):
    ```bash
    uv sync --locked
    npm --prefix app ci
    uv run --locked prometheus check-source "$VIDEO_URL" --content content
    ```
-2. **Run crawl + ASR + host-model generation** (keep temporary work in `/tmp`, outside the repo):
+2. **Run crawl + ASR + keyframe extraction + host-model generation** (keep temporary work in `/tmp`, outside the repo; Douyin links automatically resolve & download watermark-free MP4 via built-in `prometheus.ingest.douyin` without needing cookies):
    ```bash
    uv run --locked prometheus generate "$VIDEO_URL" --data-dir /tmp/prom-data --agent-jobs /tmp/prom-jobs --asr cloud
    ```
@@ -101,8 +101,9 @@ If your cloud container already fetched the video metadata & transcript via `yt-
      "duration_s": 1138
    }
    ```
-2. **`content/<slug>/summary.md`** (and/or `report.html`):
+2. **`content/<slug>/summary.md`** (and/or `report.html`) + **`content/<slug>/assets/frame-*.jpg`**:
    - **Writing Style Law (CRITICAL)**: Write an exhaustive, deeply analytical, conversational-yet-rigorous long-form essay (**有深度、把逻辑链条与案例细节掰开揉碎讲透的话唠式深度长文，严禁写成空洞简短的流水账摘要**). Preserve concrete numbers, formulas, mechanisms, counter-arguments, and examples.
+   - **Vivid Visuals Law ("晓以生动", CRITICAL)**: Whenever the video shows slides, handwritten derivations, textbook pages, charts, block diagrams, or key visual demonstrations, extract crisp keyframes (`ffmpeg` / pipeline scene frames) into `content/<slug>/assets/frame-01.jpg`..`frame-NN.jpg` and embed them right where the concept is explained (`<figure class="report-figure" data-frame-t="151"><img src="assets/frame-02.jpg" alt="..."><figcaption>图注说明 · 02:31</figcaption></figure>` in `report.html`, and `![图注说明 · 02:31](assets/frame-02.jpg)` in `summary.md`, optionally paired with inline `<svg>` schematic diagrams—see `content/kabbalah-tree-of-life/report.html` and `content/harmonic-sequence-components/report.html`). All embedded figures automatically gain zoomable Lightbox & dark-paper adaptation.
    - Prefix chapter headings with `MM:SS` or `HH:MM:SS` so reader/subtitle/mindmap time-sync works automatically:
      ```markdown
      # 视频主标题

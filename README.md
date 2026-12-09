@@ -14,7 +14,7 @@
 
 ---
 
-**Prometheus Web** 将 B 站与 YouTube 视频沉淀为可长期精读的公开知识库。你只需把视频链接发给 **Muse、Hark** 等云端 AI，AI 按仓库内置的深度工作流自动爬取视频与字幕，直接使用自身模型产出**有深度的长文总结**、**分支详实的思维导图**与**纠错双语字幕**，并一键部署到 **Cloudflare Workers Static Assets**——全程**无需配置任何大模型 API Key**，也无需维护常驻后端服务器。
+**Prometheus Web** 将 **B 站、YouTube 与抖音（支持直接粘贴整段抖音分享口令或短链）** 视频沉淀为可长期精读的公开知识库。你只需把视频链接或分享口令发给 **Muse、Hark** 等云端 AI，AI 按仓库内置的深度工作流自动免 Cookie 解析视频、抽取关键教学画面与转写字幕，直接使用自身模型产出**图文并茂的深度长文总结（嵌入关键板书/幻灯片截图与矢量示意图，晓以生动）**、**分支详实的思维导图**与**精校/双语字幕**，并一键部署到 **Cloudflare Workers Static Assets**——全程**无需配置任何大模型 API Key**，也无需维护常驻后端服务器。
 
 站点顶层直接呈现三大核心公开视图（**文章总结 · 思维导图 · 字幕**），底层严格遵循 **PDC（Parallel Data Channel，平行数据通道）** 协议将人类交互阅读通道与 AI 纯文本检索通道清晰分离。
 
@@ -59,9 +59,9 @@ npm --prefix app run deploy:web
 
 ## 给 Muse / Hark 的一句话指令
 
-仓库根目录已内置自动识别契约 [`AGENTS.md`](AGENTS.md)、[`CLAUDE.md`](CLAUDE.md) 与 [`skills/prometheus-publish/SKILL.md`](skills/prometheus-publish/SKILL.md)——Hark、Muse、Claude Code 等 Agent 接入本 GitHub 仓库（`Prometheus_web` 分支）后会自动获知：**所有视频成品统一写入 `content/<slug>/` 并直接 `git push` 触发 Cloudflare 自动部署**。日常只需直接把 B 站或 YouTube 链接发给它（或点击网页右上角 `PDC` 按钮一键复制入库指令）：
+仓库根目录已内置自动识别契约 [`AGENTS.md`](AGENTS.md)、[`CLAUDE.md`](CLAUDE.md) 与 [`skills/prometheus-publish/SKILL.md`](skills/prometheus-publish/SKILL.md)——Hark、Muse、Claude Code 等 Agent 接入本 GitHub 仓库（`Prometheus_web` 分支）后会自动获知：**所有视频成品统一写入 `content/<slug>/` 并直接 `git push` 触发 Cloudflare 自动部署**。日常只需直接把 **B 站、YouTube 或抖音分享链接/口令** 发给它（或点击网页右上角 `PDC` 按钮一键复制入库指令）：
 
-> 连接我的 GitHub 仓库 `https://github.com/HAMBURGER31522/Prometheus_web-`（分支 `Prometheus_web`），按根目录 `AGENTS.md` 把这条视频入库发布：首次先跑 `check:cf` 确认 Cloudflare 绑定状态，用你自己的模型完成有深度的长文总结、分支详实的思维导图与双语字幕，写入 `content/<slug>/` 校验后直接 push 到 GitHub 上线并给我永久阅读链接。
+> 连接我的 GitHub 仓库 `https://github.com/HAMBURGER31522/Prometheus_web-`（分支 `Prometheus_web`），按根目录 `AGENTS.md` 把这条视频（支持 B 站 / YouTube / 抖音口令）入库发布：首次先跑 `check:cf` 确认 Cloudflare 绑定状态，用你自己的模型产出图文并茂的深度长文总结（抽取关键视频画面存入 `assets/` 插入正文辅助理解）、分支详实的思维导图与精校/双语字幕，写入 `content/<slug>/` 校验后直接 push 到 GitHub 上线并给我永久阅读链接。
 
 ### 云端 AI 内部执行链路（零 API Key）
 
@@ -69,7 +69,7 @@ npm --prefix app run deploy:web
 # 0. 首次检查 Cloudflare 绑定状态
 npm --prefix app run check:cf
 
-# 1. 规范化 B 站（含分 P / b23.tv）/ YouTube 链接并在 content/ 查重
+# 1. 规范化 B 站（含分 P / b23.tv）/ YouTube / 抖音（含整段分享口令与 v.douyin.com 短链）并在 content/ 查重
 uv run --locked prometheus check-source "$VIDEO_URL" --content content
 
 # 2. 启动深度生成工作流（宿主 AI 通过 --agent-jobs 直接接管全部写作、导图细化与双语纠错，无需填任何 API Key）

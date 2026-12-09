@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { clock, duration, momentLink, sourceLabel } from "./format";
+import { clock, duration, momentLink, sourceLabel, videoMoment } from "./format";
 
 describe("formatting", () => {
   it("subtitle clocks are always HH:MM:SS", () => {
@@ -19,6 +19,8 @@ describe("formatting", () => {
     expect(momentLink("bilibili", "BV1yPb46xExH", 125.7)).toBe("https://www.bilibili.com/video/BV1yPb46xExH/?p=1&t=125");
     expect(momentLink("bilibili", "BV1yPb46xExH?p=3", 10)).toBe("https://www.bilibili.com/video/BV1yPb46xExH/?p=3&t=10");
     expect(momentLink("youtube", "BHY0FxzoKZE", 61)).toBe("https://www.youtube.com/watch?v=BHY0FxzoKZE&t=61s");
+    expect(momentLink("douyin", "7702450987398647050", 42)).toBe("https://www.douyin.com/video/7702450987398647050");
+    expect(videoMoment("https://www.douyin.com/video/7702450987398647050", 15)).toBe("https://www.douyin.com/video/7702450987398647050");
   });
 
   it("names where the transcript came from", () => {
