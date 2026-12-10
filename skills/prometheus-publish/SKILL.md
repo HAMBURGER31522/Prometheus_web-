@@ -69,7 +69,7 @@ uv run --locked prometheus generate "$VIDEO_URL" --data-dir "$DATA_DIR" --agent-
    uv run --locked prometheus export-web --data-dir "$DATA_DIR" --out "$PWD/content" --id "$ITEM_ID"
    ```
 
-   **方式二（轻量云端容器直接写盘入库）**：若当前云端容器未安装完整流水线，可直接按根目录 [`AGENTS.md`](../../AGENTS.md) Section 3 Path B 的精确 JSON/Markdown Schema 在 `content/<slug>/` 下写入 `entry.json`、`report.html` / `summary.md`（保持**话唠有深度**的长文逻辑拆解，章节标题带 `## MM:SS` 时间码，并将视频中帮助理解概念的关键板书/PPT/演示画面抽帧存入 `assets/frame-*.jpg` 插入正文，做到**晓以生动**）、`mindmap.json`（分支含详实 `summary`、`detail`、`time`）与 `segments.json`（中文视频做好领域同音词精校，外语视频带 `text` + `zh` 双语）。
+   **方式二（轻量云端容器直接写盘入库）**：若当前云端容器未安装完整流水线，可直接按根目录 [`AGENTS.md`](../../AGENTS.md) Section 3 Path B 的精确 JSON/Markdown Schema 在 `content/<slug>/` 下写入 `entry.json`、`report.html` / `summary.md`（保持**话唠有深度**的长文逻辑拆解，章节标题带 `## MM:SS` 时间码，将关键板书/PPT/演示画面抽帧存入 `assets/frame-*.jpg` 插入正文做到**晓以生动**，且所有数学与物理公式统一用 `$...$` / `$$...$$` 标准 LaTeX 交由内置 KaTeX 渲染，严禁用 `<code>` 伪代码写公式）、`mindmap.json`（分支含详实 `summary`、`detail`、`time`）与 `segments.json`（中文视频做好领域同音词精校，外语视频带 `text` + `zh` 双语）。
 2. 确认 `content/<slug>/` 同时具备三大核心公开产物（遵循 **PDC 平行数据通道协议**，无私密信息，人类与 AI 双通道清晰分离）：
    - **文章总结**：`report.html` 和/或 `summary.md`（章节含时间锚点）
    - **思维导图**：`mindmap.json`（带 `summary`、`detail`、`time` 的详实树；构建时自动派生 `mindmap.md`）

@@ -4,12 +4,50 @@ import {
   Background, BackgroundVariant, Controls, Handle, type Node, type NodeProps, Position,
   ReactFlow, ReactFlowProvider, useReactFlow,
 } from "@xyflow/react";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import katex from "katex";
+import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { clock } from "../../shared/format";
 import { icons } from "../../shared/icons";
 import type { MindmapTree } from "../../shared/types";
 import { type PlacedNode, closestTimedNode, initialFolds, layoutTree } from "./layout";
+
+const INLINE_MATH_RE = /\\\(([\s\S]+?)\\\)|(?<!\\|\$)\$(?!\$|\s)((?:\\.|[^$\\\n])+?)(?<!\s|\\)\$(?!\d|\$)/g;
+
+function MathText({ text }: { text: string }) {
+  const parts = useMemo(() => {
+    if (!text.includes("$") && !text.includes("\\(")) return null;
+    INLINE_MATH_RE.lastIndex = 0;
+    let last = 0;
+    let match: RegExpExecArray | null;
+    const out: Array<{ math: boolean; value: string }> = [];
+    while ((match = INLINE_MATH_RE.exec(text)) !== null) {
+      if (match.index > last) out.push({ math: false, value: text.slice(last, match.index).replaceAll("\\$", "$") });
+      const tex = (match[1] ?? match[2] ?? "").trim();
+      out.push({
+        math: true,
+        value: katex.renderToString(tex, { displayMode: false, throwOnError: false, strict: false, trust: false }),
+      });
+      last = match.index + match[0].length;
+    }
+    if (!out.length) return null;
+    if (last < text.length) out.push({ math: false, value: text.slice(last).replaceAll("\\$", "$") });
+    return out;
+  }, [text]);
+
+  if (!parts) return <>{text}</>;
+  return (
+    <>
+      {parts.map((part, idx) =>
+        part.math ? (
+          <span key={idx} dangerouslySetInnerHTML={{ __html: part.value }} />
+        ) : (
+          <Fragment key={idx}>{part.value}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
 
 type MindData = { placed: PlacedNode; folded: boolean; matched: boolean; dimmed: boolean; onToggle: (id: string) => void };
 
@@ -27,8 +65,8 @@ function MindNode({ data, selected }: NodeProps<Node<MindData>>) {
     >
       <Handle type="target" position={Position.Left} isConnectable={false} />
       <span className="mind-label">{node.label}</span>
-      {node.type === "leaf" && node.summary && <span className="mind-summary">{node.summary}</span>}
-      {node.type === "leaf" && node.detail && <span className="mind-detail">{node.detail}</span>}
+      {node.type === "leaf" && node.summary && <span className="mind-summary"><MathText text={node.summary} /></span>}
+      {node.type === "leaf" && node.detail && <span className="mind-detail"><MathText text={node.detail} /></span>}
       {node.type === "leaf" && node.time != null && <span className="mind-time">{clock(node.time)}</span>}
       {canFold && (
         <button
@@ -282,8 +320,8 @@ function Canvas({ tree, tools, links, web = false, companion = false, at, onPosi
             <p className="mind-breadcrumbs">{breadcrumbs.slice(0, -1).join(" › ")}</p>
           )}
           <h3>{selected.node.label}</h3>
-          {selected.node.summary && <p className="mind-panel-summary">{selected.node.summary}</p>}
-          {selected.node.detail && <p className="mind-panel-detail" data-testid="mind-detail">{selected.node.detail}</p>}
+          {selected.node.summary && <p className="mind-panel-summary"><MathText text={selected.node.summary} /></p>}
+          {selected.node.detail && <p className="mind-panel-detail" data-testid="mind-detail"><MathText text={selected.node.detail} /></p>}
           {selected.node.time != null && <div className="mind-panel-actions">{links(selected.node.time)}</div>}
         </aside>
       )}

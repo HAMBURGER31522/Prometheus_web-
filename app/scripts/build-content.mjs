@@ -2,20 +2,257 @@ import { copyFile, mkdir, readFile, readdir, stat, writeFile } from "node:fs/pro
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
+import katex from "katex";
 import MarkdownIt from "markdown-it";
 import { readSiteConfig } from "./check-cf.mjs";
 import {
   collectTreeNodes, formatShortClock, parseSrt, readJson, toSrt, toTxt, treeToMarkdown, validateSegments, validateTree,
 } from "./content-formats.mjs";
 
-const app = fileURLToPath(new URL("../", import.meta.url));
+const app = import.meta.url.startsWith("file://") ? resolve(dirname(fileURLToPath(import.meta.url)), "..") : process.cwd();
 const content = resolve(app, "../content");
 const dist = join(app, "dist-web");
 const names = ["summary.md", "report.html", "mindmap.md", "mindmap.json",
   "segments.json", "segments.raw.json", "subtitles.srt", "subtitles.txt", "coverage.json"];
 const images = /\.(avif|gif|jpe?g|png|svg|webp)$/i;
 const maxBytes = 25 * 1024 * 1024;
+const KATEX_CSS_HREF = "/katex/katex.min.css";
 const markdown = new MarkdownIt({ html: false, linkify: true });
+
+function renderTeX(tex, displayMode) {
+  return katex.renderToString(tex.trim(), {
+    displayMode,
+    throwOnError: false,
+    strict: false,
+    trust: false,
+  });
+}
+
+function registerMarkdownMath(md) {
+  md.block.ruler.before("fence", "math_block", (state, startLine, endLine, silent) => {
+    const startPos = state.bMarks[startLine] + state.tShift[startLine];
+    const maxPos = state.eMarks[startLine];
+    const line = state.src.slice(startPos, maxPos);
+    const open = line.startsWith("$$") ? "$$" : line.startsWith("\\[") ? "\\[" : null;
+    if (!open) return false;
+    const close = open === "$$" ? "$$" : "\\]";
+    const afterOpen = line.slice(open.length);
+
+    // Single-line display equation: $$ ... $$ or \[ ... \]
+    const closeIdx = afterOpen.indexOf(close);
+    if (closeIdx !== -1 && afterOpen.slice(closeIdx + close.length).trim() === "") {
+      if (silent) return true;
+      const token = state.push("math_block", "div", 0);
+      token.content = afterOpen.slice(0, closeIdx);
+      token.map = [startLine, startLine + 1];
+      state.line = startLine + 1;
+      return true;
+    }
+
+    // Multi-line display equation
+    let nextLine = startLine + 1;
+    const chunks = afterOpen.trim() ? [afterOpen] : [];
+    while (nextLine < endLine) {
+      const lStart = state.bMarks[nextLine] + state.tShift[nextLine];
+      const lEnd = state.eMarks[nextLine];
+      const text = state.src.slice(lStart, lEnd);
+      const endIdx = text.indexOf(close);
+      if (endIdx !== -1 && text.slice(endIdx + close.length).trim() === "") {
+        if (silent) return true;
+        if (endIdx > 0) chunks.push(text.slice(0, endIdx));
+        const token = state.push("math_block", "div", 0);
+        token.content = chunks.join("\n");
+        token.map = [startLine, nextLine + 1];
+        state.line = nextLine + 1;
+        return true;
+      }
+      chunks.push(state.src.slice(state.bMarks[nextLine], lEnd));
+      nextLine += 1;
+    }
+    return false;
+  }, { alt: ["paragraph", "reference", "blockquote", "list"] });
+
+  md.inline.ruler.before("escape", "math_inline", (state, silent) => {
+    const src = state.src;
+    const pos = state.pos;
+    if (src.startsWith("\\(", pos)) {
+      const end = src.indexOf("\\)", pos + 2);
+      if (end === -1) return false;
+      const content = src.slice(pos + 2, end).trim();
+      if (!content) return false;
+      if (!silent) {
+        const token = state.push("math_inline", "span", 0);
+        token.content = content;
+        token.markup = "\\(";
+      }
+      state.pos = end + 2;
+      return true;
+    }
+    if (src[pos] !== "$") return false;
+    if (pos > 0 && src[pos - 1] === "\\") return false;
+
+    // Inline $$...$$ inside table cell or paragraph
+    if (src[pos + 1] === "$") {
+      const end = src.indexOf("$$", pos + 2);
+      if (end === -1 || end === pos + 2) return false;
+      if (!silent) {
+        const token = state.push("math_inline", "span", 0);
+        token.content = src.slice(pos + 2, end);
+        token.markup = "$$";
+      }
+      state.pos = end + 2;
+      return true;
+    }
+
+    const firstChar = src[pos + 1];
+    if (!firstChar || /\s/.test(firstChar)) return false;
+
+    let scan = pos + 1;
+    while (scan < state.posMax) {
+      if (src[scan] === "\\") {
+        scan += 2;
+        continue;
+      }
+      if (src[scan] === "`" || src[scan] === "\n") return false;
+      if (src[scan] === "$") {
+        const prevChar = src[scan - 1];
+        const nextChar = src[scan + 1] ?? "";
+        if (!/\s/.test(prevChar) && !/[0-9$]/.test(nextChar)) {
+          if (!silent) {
+            const token = state.push("math_inline", "span", 0);
+            token.content = src.slice(pos + 1, scan);
+            token.markup = "$";
+          }
+          state.pos = scan + 1;
+          return true;
+        }
+        return false;
+      }
+      scan += 1;
+    }
+    return false;
+  });
+
+  md.renderer.rules.math_block = (tokens, idx, _opts, env) => {
+    if (env) env.hasMath = true;
+    return `<div class="math-block">${renderTeX(tokens[idx].content, true)}</div>\n`;
+  };
+  md.renderer.rules.math_inline = (tokens, idx, _opts, env) => {
+    if (env) env.hasMath = true;
+    const isDisplay = tokens[idx].markup === "$$";
+    return isDisplay
+      ? `<span class="math-block">${renderTeX(tokens[idx].content, true)}</span>`
+      : renderTeX(tokens[idx].content, false);
+  };
+}
+
+registerMarkdownMath(markdown);
+
+const HTML_MATH_SKIP = "script, style, pre, code, textarea, svg, math, .katex, [data-no-math]";
+const HTML_MATH_RE = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|(?<!\\|\$)\$(?!\$|\s)((?:\\.|[^$\\\n])+?)(?<!\s|\\)\$(?!\d|\$)/g;
+
+function renderHtmlMath(dom) {
+  const { document, NodeFilter } = dom.window;
+  if (!document.body) return false;
+  let mutated = Boolean(document.querySelector(".katex"));
+
+  for (const block of document.querySelectorAll(".math-block, .math-display")) {
+    if (block.querySelector(".katex")) continue;
+    const raw = (block.getAttribute("data-tex") ?? block.textContent ?? "").trim()
+      .replace(/^\$\$|\$\$$/g, "")
+      .replace(/^\\\[|\\\]$/g, "");
+    if (!raw) continue;
+    block.innerHTML = renderTeX(raw, true);
+    mutated = true;
+  }
+  for (const inline of document.querySelectorAll(".math-inline")) {
+    if (inline.querySelector(".katex")) continue;
+    const raw = (inline.getAttribute("data-tex") ?? inline.textContent ?? "").trim()
+      .replace(/^\$|\$$/g, "")
+      .replace(/^\\\(|\\\)$/g, "");
+    if (!raw) continue;
+    inline.innerHTML = renderTeX(raw, false);
+    mutated = true;
+  }
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.nodeValue;
+    if (!text || (!text.includes("$") && !text.includes("\\(") && !text.includes("\\["))) continue;
+    if (node.parentElement?.closest(HTML_MATH_SKIP)) continue;
+    textNodes.push(node);
+  }
+
+  for (const node of textNodes) {
+    const src = node.nodeValue;
+    HTML_MATH_RE.lastIndex = 0;
+    let last = 0;
+    let match;
+    let parts = null;
+    while ((match = HTML_MATH_RE.exec(src)) !== null) {
+      parts ??= [];
+      if (match.index > last) {
+        parts.push({ kind: "text", value: src.slice(last, match.index).replaceAll("\\$", "$") });
+      }
+      const displayTex = match[1] ?? match[2];
+      const inlineTex = match[3] ?? match[4];
+      if (displayTex !== undefined) {
+        parts.push({ kind: "html", value: `<span class="math-block">${renderTeX(displayTex, true)}</span>` });
+      } else if (inlineTex !== undefined) {
+        parts.push({ kind: "html", value: renderTeX(inlineTex, false) });
+      }
+      last = match.index + match[0].length;
+    }
+    if (!parts) {
+      if (src.includes("\\$")) node.nodeValue = src.replaceAll("\\$", "$");
+      continue;
+    }
+    if (last < src.length) {
+      parts.push({ kind: "text", value: src.slice(last).replaceAll("\\$", "$") });
+    }
+    const frag = document.createDocumentFragment();
+    const tpl = document.createElement("template");
+    for (const part of parts) {
+      if (part.kind === "text") {
+        frag.appendChild(document.createTextNode(part.value));
+      } else {
+        tpl.innerHTML = part.value;
+        frag.appendChild(tpl.content.cloneNode(true));
+      }
+    }
+    node.parentNode.replaceChild(frag, node);
+    mutated = true;
+  }
+
+  if (mutated && document.head && !document.head.querySelector(`link[href="${KATEX_CSS_HREF}"]`)) {
+    const link = document.createElement("link");
+    link.setAttribute("rel", "stylesheet");
+    link.setAttribute("href", KATEX_CSS_HREF);
+    document.head.appendChild(link);
+  }
+  return mutated;
+}
+
+async function syncKatexAssets(out, checkOnly = false) {
+  const katexDist = join(app, "node_modules/katex/dist");
+  const fontsDir = join(katexDist, "fonts");
+  const fontEntries = await readdir(fontsDir, { withFileTypes: true });
+  const woff2Files = fontEntries.filter((e) => e.isFile() && e.name.endsWith(".woff2")).map((e) => e.name).sort();
+  if (!checkOnly) {
+    const destKatex = join(out, "katex");
+    const destFonts = join(destKatex, "fonts");
+    await mkdir(destFonts, { recursive: true });
+    const rawCss = await readFile(join(katexDist, "katex.min.css"), "utf8");
+    const woff2OnlyCss = rawCss.replace(
+      /,url\(fonts\/[^)]+\.woff\)\s*format\("woff"\),url\(fonts\/[^)]+\.ttf\)\s*format\("truetype"\)/g,
+      "",
+    );
+    await writeFile(join(destKatex, "katex.min.css"), woff2OnlyCss);
+    await Promise.all(woff2Files.map((file) => copyFile(join(fontsDir, file), join(destFonts, file))));
+  }
+  return 1 + woff2Files.length;
+}
 
 function fail(file, field, message) {
   throw new Error(`${file.split(sep).join("/")} [${field}] ${message}`);
@@ -118,8 +355,9 @@ function markdownPage(text, title, file, files) {
   const body = markdown.renderer.render(tokens, markdown.options, env)
     .replaceAll('<table class="markdown-table">', '<div class="markdown-table"><table>')
     .replaceAll("</table>", "</table></div>");
+  const katexHead = env.hasMath ? `<link rel="stylesheet" href="${KATEX_CSS_HREF}">` : "";
   return {
-    html: `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title></head><body><main class="paper markdown-paper">${body}</main></body></html>\n`,
+    html: `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title>${katexHead}</head><body><main class="paper markdown-paper">${body}</main></body></html>\n`,
     chapters,
   };
 }
@@ -308,6 +546,9 @@ async function inspect(root, id) {
         const htmlChapters = extractHtmlChapters(dom);
         if (htmlChapters.length) chapters = htmlChapters;
       }
+      if (renderHtmlMath(dom)) {
+        generated.set("report.html", dom.serialize());
+      }
     } finally {
       dom.window.close();
     }
@@ -407,7 +648,8 @@ export async function buildContent({ root = content, out = dist, check = false }
   if (errors.length) fail(errors.join(", "), "大小", "超过 Cloudflare 单文件 25 MiB 限制");
   const rows = items.map(({ row }) => row);
   const pdc = buildPdcChannelFiles(rows, site);
-  const assetCount = items.reduce((count, item) => count + item.files.size + item.generated.size, 2 + pdc.categoryFiles.size);
+  const katexAssetCount = await syncKatexAssets(out, check);
+  const assetCount = items.reduce((count, item) => count + item.files.size + item.generated.size, 2 + pdc.categoryFiles.size + katexAssetCount);
   if (assetCount > 20_000) fail("content", "资源数", "超过 Workers 免费方案的 20,000 文件限制");
   if (!check) {
     await mkdir(join(out, "content"), { recursive: true });
@@ -431,7 +673,7 @@ export async function buildContent({ root = content, out = dist, check = false }
   console.log(`Content ${check ? "checked" : "built"}: ${items.length} entries, ${assetCount} files`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && import.meta.url.startsWith("file://") && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await buildContent({ check: process.argv.includes("--check") }).catch((error) => {
     console.error(error.message);
     process.exitCode = 1;

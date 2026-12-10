@@ -19,7 +19,7 @@ section{margin-top:42px}section>h2{display:flex;flex-wrap:wrap;align-items:basel
 .steps{list-style:none;counter-reset:step;padding:0;margin:24px 0}.steps>li{counter-increment:step;position:relative;padding-left:38px;margin:23px 0}.steps>li:before{content:counter(step);position:absolute;left:0;top:3px;width:25px;height:25px;border-radius:50%;background:var(--accent);color:white;text-align:center;line-height:25px;font-size:14px;font-weight:650}.steps h3{margin:0 0 7px}.steps h3:before{display:none}
 .stats,.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:20px;margin:26px 0}.stats{padding:24px 0;border-block:1px solid var(--line);text-align:center}.stat+.stat{border-left:1px solid var(--line)}.tile{text-align:center;padding:20px 14px;border-radius:8px;box-shadow:0 3px 12px #25384b0e}.value{display:block;font-size:26px;font-weight:700;color:var(--accent);line-height:1.4;font-variant-numeric:tabular-nums}.caption{display:block;font-size:14px;line-height:1.65;color:var(--muted);margin-top:8px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px 20px;background:#f5f7f9;border:1px solid var(--line);border-radius:6px;font-size:15px;line-height:1.75;margin:20px 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}
-table{border-collapse:separate;border-spacing:0;width:100%;max-width:100%;margin:24px auto;font-size:15px;line-height:1.75;overflow-wrap:break-word;border:1px solid #dce9f1;border-radius:7px;overflow:hidden}th,td{text-align:left;vertical-align:top;min-width:5em;padding:14px 16px;border-bottom:1px solid var(--line)}th{font-weight:650;color:var(--blue);background:var(--blue-wash)}thead th{font-size:14px}tbody{background:var(--paper)}tbody tr:last-child>th,tbody tr:last-child>td{border-bottom:0}td:first-child{color:var(--heading);font-weight:600}
+table{border-collapse:separate;border-spacing:0;width:100%;max-width:100%;margin:24px auto;font-size:15px;line-height:1.85;overflow-wrap:break-word;border:1px solid #dce9f1;border-radius:7px;overflow:hidden}th,td{text-align:left;vertical-align:top;min-width:5em;padding:14px 16px;border-bottom:1px solid var(--line)}th{font-weight:650;color:var(--blue);background:var(--blue-wash)}thead th{font-size:14px}tbody{background:var(--paper)}tbody tr:last-child>th,tbody tr:last-child>td{border-bottom:0}td:first-child{color:var(--heading);font-weight:600;white-space:nowrap}
 .report-figure{margin:26px 0}.report-figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px}.report-figure figcaption{margin-top:9px;font-size:14px;line-height:1.68;color:var(--muted)}
 .chapter-diagram{margin:26px 0;padding:18px 20px;background:#f7f9fa;border:1px solid var(--line);border-radius:8px}.chapter-diagram svg{display:block;width:100%;height:auto}.chapter-diagram figcaption{margin-top:10px;font-size:14px;line-height:1.68;color:var(--muted)}.chapter-diagram text{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 aside.supplement{margin:18px 0 22px;padding:15px 19px;border:1px dashed var(--line);border-left:3px solid #8aa8b8;border-radius:7px;background:var(--wash);font-size:15px;line-height:1.8}aside.supplement .supplement-label{margin:0 0 6px;font-size:12px;font-weight:650;color:var(--muted)}aside.supplement p{margin:0 0 8px}aside.supplement p:last-child{margin-bottom:0}
@@ -34,15 +34,15 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
 <header class="intro">
 <h1>谐波抑制与谐波注入（上）：何为正序分量与负序分量</h1>
 <p class="subtitle">从车载 8 极 48 槽电机 24 阶 NVH 啸叫到三相空间矢量与傅里叶奇谐波的底层闭环</p>
-<p class="lead">做新能源汽车主驱电机控制（FOC）时，8 极 48 槽（4 对极）永磁同步电机最典型的声学痛点便是 24 阶与 48 阶电磁噪声超标。行业口诀常直接背诵“5、7 次谐波产生 24 阶噪声，11、13 次谐波产生 48 阶噪声”，却往往跳过了最核心的物理桥梁。本讲从星形定子绕组的复数空间矢量叠加推起，给出正序（逆时针正转 +ωt）与负序（顺时针反转 -ωt）的运动学判据，再结合邱关源《电路》奇谐波傅里叶级数严谨导出 5 次负序（-5ω₁）与 7 次正序（+7ω₁），最终在基波同步旋转视角下揭示二者如何同频汇入 ±6ω₁ 差频、再经 4 对极放大为 24 阶机械噪声。</p>
+<p class="lead">做新能源汽车主驱电机控制（FOC）时，8 极 48 槽（极对数 $p = 4$）永磁同步电机最典型的声学痛点便是 24 阶与 48 阶电磁噪声超标。行业口诀常直接背诵“5、7 次谐波产生 24 阶噪声，11、13 次谐波产生 48 阶噪声”，却往往跳过了最核心的物理桥梁。本讲从星形定子绕组的复数空间矢量叠加推起，给出正序（逆时针正转 $+\omega t$）与负序（顺时针反转 $-\omega t$）的运动学判据，再结合邱关源《电路》奇谐波傅里叶级数严谨导出 5 次负序（$-5\omega_1$）与 7 次正序（$+7\omega_1$），最终在基波同步旋转视角下揭示二者如何同频汇入 $\pm 6\omega_1$ 差频、再经 4 对极放大为 24 阶机械噪声。</p>
 <p class="meta">抖音；抖音电机控制专题（第20.1讲）；《20.1、谐波抑制和谐波注入：何为正序分量和负序分量》；<a href="https://www.douyin.com/video/7702450987398647050">https://www.douyin.com/video/7702450987398647050</a></p>
 </header>
 
 <div class="stats" aria-label="本讲核心工程参数">
-  <div class="stat"><span class="value">8极48槽</span><span class="caption">主流车载主驱拓扑（p = 4 对极）</span></div>
-  <div class="stat"><span class="value">-5ω₁ / +7ω₁</span><span class="caption">5 次负序反转与 7 次正序正转</span></div>
-  <div class="stat"><span class="value">±6ω₁</span><span class="caption">相对于基波 +ω₁ 的同步系差频</span></div>
-  <div class="stat"><span class="value">6 × 4 = 24阶</span><span class="caption">换算至机械轴转速的 NVH 噪声阶次</span></div>
+  <div class="stat"><span class="value">8极48槽</span><span class="caption">主流车载主驱拓扑（$p = 4$ 对极）</span></div>
+  <div class="stat"><span class="value">$-5\omega_1\ /\ +7\omega_1$</span><span class="caption">5 次负序反转与 7 次正序正转</span></div>
+  <div class="stat"><span class="value">$\pm 6\omega_1$</span><span class="caption">相对于基波 $+\omega_1$ 的同步系差频</span></div>
+  <div class="stat"><span class="value">$6 \times 4 = 24$阶</span><span class="caption">换算至机械轴转速的 NVH 噪声阶次</span></div>
 </div>
 
 <nav class="report-nav" aria-label="章节导航">
@@ -61,7 +61,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
     <span class="section-time">00:00–02:31</span>
   </h2>
 
-  <p>讲者直接从一线车载主驱电控工程师的实车标定痛点切入：当前新能源汽车驱动电机中，很大比例采用的是 <strong>8 极 48 槽（即 4 对极，极对数 p = 4）</strong>的永磁同步电机（PMSM）。在整车或台架的 NVH（Noise, Vibration, and Harshness，噪声、振动与声振粗糙度）评价中，声学瀑布图上最容易冒头超标的两条特征斜线，正是<strong>机械转速的 24 阶噪声与 48 阶噪声</strong>。</p>
+  <p>讲者直接从一线车载主驱电控工程师的实车标定痛点切入：当前新能源汽车驱动电机中，很大比例采用的是 <strong>8 极 48 槽（即 4 对极，极对数 $p = 4$）</strong>的永磁同步电机（PMSM）。在整车或台架的 NVH（Noise, Vibration, and Harshness，噪声、振动与声振粗糙度）评价中，声学瀑布图上最容易冒头超标的两条特征斜线，正是<strong>机械转速的 24 阶噪声与 48 阶噪声</strong>。</p>
 
   <figure class="report-figure" data-frame-t="3">
     <img src="assets/frame-01.jpg" alt="课程开篇总览图：FOC控制中谐波抑制与谐波注入的原理，分为正负序分量概念、谐波抑制原理、谐波注入原理三大递进模块">
@@ -70,7 +70,7 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
 
   <div class="callout">
     <h3>贯穿全专题的灵魂追问</h3>
-    <p>工程讨论里大家耳熟能详的一句话是：<strong>“4 对极电机的 24 阶噪声由 5 次谐波和 7 次谐波产生，48 阶噪声由 11 次谐波和 13 次谐波产生。”</strong>但为什么偏偏是“5”和“7”这两个一高一低、并不相等的奇次谐波捆绑在一起，共同激发出同一个“24 阶”机械噪声？如果不把<strong>旋转空间矢量的正负转向（相序）</strong>和<strong>极对数倍频（p = 4）</strong>同时放进坐标系里，就只能停留在死记硬背。</p>
+    <p>工程讨论里大家耳熟能详的一句话是：<strong>“4 对极电机的 24 阶噪声由 5 次谐波和 7 次谐波产生，48 阶噪声由 11 次谐波和 13 次谐波产生。”</strong>但为什么偏偏是 $k = 5$ 和 $k = 7$ 这两个一高一低、并不相等的奇次谐波捆绑在一起，共同激发出同一个“24 阶”机械噪声？如果不把<strong>旋转空间矢量的正负转向（相序）</strong>和<strong>极对数倍频（$p = 4$）</strong>同时放进坐标系里，就只能停留在死记硬背。</p>
   </div>
 
   <p>围绕这一问题，整个《FOC 控制：谐波抑制与谐波注入》系列按概念依赖划分为三个递进板块：</p>
@@ -78,11 +78,11 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
   <ol class="steps">
     <li>
       <h3>正序分量与负序分量的数学与物理本质（本讲聚焦）</h3>
-      <p>从三相星形绕组空间矢量叠加推导出正序（正转）与负序（反转）的本质定义，严格证明为何 5 次谐波必为负序分量、7 次谐波必为正序分量，并把“5、7 次电谐波 → 6 倍电基频脉动 → 4 对极 24 阶机械噪声”的整条算式推透。</p>
+      <p>从三相星形绕组空间矢量叠加推导出正序（正转）与负序（反转）的本质定义，严格证明为何 5 次谐波必为负序分量（$-5\omega_1$）、7 次谐波必为正序分量（$+7\omega_1$），并把“5、7 次电谐波 $\to 6\omega_1$ 同步差频脉动 $\to 4$ 对极 24 阶机械噪声”的整条算式推透。</p>
     </li>
     <li>
       <h3>FOC 谐波抑制的基本原理与工程天花板</h3>
-      <p>谐波抑制做的核心工作，是在多同步旋转坐标系下提取 5、7 次谐波电流并通过闭环调节器将其压零，使定子三相电流逼近标准正弦波、空间电流矢量轨迹逼近标准圆。但讲者特别点出一个极易踩坑的认知误区：<strong>绝对不是相电流完全正弦了、电流矢量轨迹画圆了，电机就没有阶次电磁噪声了！</strong>定子电流谐波只是永磁同步电机阶次噪声诱因中的一小部分。</p>
+      <p>谐波抑制做的核心工作，是在多同步旋转坐标系下提取 $i_{d5}, i_{q5}$ 与 $i_{d7}, i_{q7}$ 谐波电流并通过闭环调节器将其压零，使定子三相电流逼近标准正弦波、空间电流矢量轨迹逼近标准圆。但讲者特别点出一个极易踩坑的认知误区：<strong>绝对不是相电流完全正弦了、电流矢量轨迹画圆了，电机就没有阶次电磁噪声了！</strong>定子电流谐波只是永磁同步电机阶次噪声诱因中的一小部分。</p>
     </li>
     <li>
       <h3>FOC 谐波注入的原理与量产落地</h3>
@@ -92,12 +92,12 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
 
   <figure class="report-figure" data-frame-t="1092">
     <img src="assets/frame-07.jpg" alt="FOC控制谐波抑制原理幻灯片：展示-5θ与7θ双同步旋转坐标系5、7次谐波电流提取模块、PI前馈解耦算法框图，以及采样频率、变截止频率低通滤波、滤波滞后与动态工况四大局限性">
-    <figcaption>后续模块衔接图：利用 -5θ（负序）与 +7θ（正序）双同步旋转坐标系提取 i_d5th/i_q5th 与 i_d7th/i_q7th 并做前馈解耦抑制，左下角绿框归纳了实际工程应用的四大物理局限 · 18:12</figcaption>
+    <figcaption>后续模块衔接图：利用 $-5\theta$（负序）与 $+7\theta$（正序）双同步旋转坐标系提取 $i_{d5\mathrm{th}}, i_{q5\mathrm{th}}$ 与 $i_{d7\mathrm{th}}, i_{q7\mathrm{th}}$ 并做前馈解耦抑制，左下角绿框归纳了实际工程应用的四大物理局限 · 18:12</figcaption>
   </figure>
 
   <aside class="supplement">
     <p class="supplement-label">补充说明（电机电磁噪声背景）</p>
-    <p>为什么讲者强调“电流完全正弦也不等于没有阶次电磁噪声”？根据麦克斯韦应力张量法，永磁同步电机定子齿面受到的径向电磁力密度近似正比于气隙磁密平方 p_r ≈ B_g² / (2μ₀)。气隙磁密 B_g 由转子永磁体磁场 B_pm 与定子电枢反应磁场 B_arm 共同叠加而成：即便定子电流是纯净正弦波（只含基波），转子永磁体磁动势本身固有的空间高次谐波、定子开槽引起的气隙磁导谐波（48 槽齿谐波），以及铁芯磁路局部饱和，依然会在 B_g² 平方项中交叉调制出 24 阶、48 阶径向力波。这正是工程上往往需要“主动谐波注入”（用可控的电枢谐波去反相抵消本体磁密谐波力）的物理根源。</p>
+    <p>为什么讲者强调“电流完全正弦也不等于没有阶次电磁噪声”？根据麦克斯韦应力张量法，永磁同步电机定子齿面受到的径向电磁力密度近似正比于气隙磁密平方 $p_r \approx \dfrac{B_g^2}{2\mu_0}$。气隙磁密 $B_g = B_{\mathrm{pm}} + B_{\mathrm{arm}}$ 由转子永磁体磁场与定子电枢反应磁场共同叠加而成：即便定子电流是纯净正弦波（只含基波），转子永磁体磁动势本身固有的空间高次谐波、定子开槽引起的气隙磁导谐波（48 槽齿谐波），以及铁芯磁路局部饱和，依然会在 $B_g^2$ 平方项中交叉调制出 24 阶、48 阶径向力波。这正是工程上往往需要“主动谐波注入”（用可控的电枢谐波去反相抵消本体磁密谐波力）的物理根源。</p>
   </aside>
 </section>
 
@@ -112,46 +112,46 @@ footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display
 
   <figure class="report-figure" data-frame-t="151">
     <img src="assets/frame-02.jpg" alt="手写推导原稿：顶部绘制星形三相绕组U(0)、V(2π/3)、W(4π/3或-2π/3)，左右两栏对比正序分量合成出3/2 u_s e^{jωt}逆时针旋转，负序分量合成出3/2 u_s e^{-jωt}顺时针旋转">
-    <figcaption>手写空间矢量对照推导：左侧为正序分量（合成矢量 +ωt 逆时针正转），右侧为 V、W 时间初相互换后的负序分量（合成矢量 -ωt 顺时针反转） · 02:31</figcaption>
+    <figcaption>手写空间矢量对照推导：左侧为正序分量（合成矢量 $+\omega t$ 逆时针正转），右侧为 V、W 时间初相互换后的负序分量（合成矢量 $-\omega t$ 顺时针反转） · 02:31</figcaption>
   </figure>
 
   <h3>固定不动的定子三相空间轴线 vs 随时间振荡的单相余弦波</h3>
 
   <p>观察手写稿顶部的星形（Y 型）三相对称定子绕组示意图（口述中一度口误说成“三角形星形连接”，实际手绘图与后续 KCL 零序分析均为标准<strong>星形连接</strong>）：约定定子复平面<strong>逆时针旋转为角度正方向</strong>，三套绕组嵌放在定子铁芯槽中，它们的<strong>空间物理轴线方位</strong>是焊死不动的：</p>
   <ul>
-    <li><strong>U 相绕组空间轴线</strong>位于水平参考零位 <code>0°</code>，空间单位方位矢量为 <code>e^{j·0} = 1</code>；</li>
-    <li><strong>V 相绕组空间轴线</strong>沿逆时针方向超前 <code>+120°</code>（即 <code>+2π/3</code>），空间单位方位矢量为 <code>e^{j2π/3}</code>；</li>
-    <li><strong>W 相绕组空间轴线</strong>位于 <code>-120°</code>（等价于逆时针 <code>+240° = +4π/3</code>），空间单位方位矢量为 <code>e^{-j2π/3} = e^{j4π/3}</code>。</li>
+    <li><strong>U 相绕组空间轴线</strong>位于水平参考零位 $0^\circ$，空间单位方位矢量为 $e^{j \cdot 0} = 1$；</li>
+    <li><strong>V 相绕组空间轴线</strong>沿逆时针方向超前 $+120^\circ$（即 $+\dfrac{2\pi}{3}$），空间单位方位矢量为 $e^{j\frac{2\pi}{3}}$；</li>
+    <li><strong>W 相绕组空间轴线</strong>位于 $-120^\circ$（等价于逆时针 $+240^\circ = +\dfrac{4\pi}{3}$），空间单位方位矢量为 $e^{-j\frac{2\pi}{3}} = e^{j\frac{4\pi}{3}}$。</li>
   </ul>
 
-  <p>定子合成空间矢量（暂不乘等幅值 Clark 变换系数 <code>2/3</code>，直接观察物理合成磁动势/电压矢量）定义为三相瞬时值与其空间方位矢量的线性叠加：<code>U_s(t) = u_U · e^{j0} + u_V · e^{j2π/3} + u_W · e^{j4π/3}</code>。接下来，我们往这同一套空间绕组里分别通入两组时间初相排列不同的三相对称余弦波，看合成矢量往哪边转：</p>
+  <p>定子合成空间矢量（暂不乘等幅值 Clark 变换系数 $\frac{2}{3}$，直接观察物理合成磁动势/电压矢量）定义为三相瞬时值与其空间方位矢量的线性叠加：</p>
+
+  $$\vec{u}_s(t) = u_U(t)\,e^{j 0} + u_V(t)\,e^{j\frac{2\pi}{3}} + u_W(t)\,e^{j\frac{4\pi}{3}}$$
+
+  <p>接下来，我们往这同一套空间绕组里分别通入两组时间初相排列不同的三相对称余弦波，看合成矢量往哪边转：</p>
 
   <div class="comparison">
     <div>
-      <h3>正序配置：时间依次滞后 2π/3 → 逆时针正转</h3>
-      <p>U 相时间初相为 <code>0</code>；<strong>V 相空间在 +2π/3，但时间初相滞后为 -2π/3</strong>；<strong>W 相空间在 -2π/3，时间初相为 +2π/3（即滞后 4π/3）</strong>：</p>
-      <pre><code>u_U = u_s cos(ωt)
-u_V = u_s cos(ωt - 2π/3)
-u_W = u_s cos(ωt + 2π/3)</code></pre>
-      <p>用欧拉公式 <code>cos θ = (e^{jθ} + e^{-jθ})/2</code> 拆开并乘上空间因子 <code>1, e^{j2π/3}, e^{j4π/3}</code>：</p>
-      <p>正向项 <code>e^{jωt}</code> 的三相系数相位正好两两抵消（<code>0, -2π/3 + 2π/3 = 0, +2π/3 + 4π/3 = 2π</code>），同相相加得 <strong><code>3/2</code></strong>；而反向共轭项 <code>e^{-jωt}</code> 的系数变为 <code>1 + e^{j4π/3} + e^{j2π/3} = 0</code> 彻底相消！最终得到：</p>
-      <pre><code>U_s(正序) = (3/2) u_s e^{+jωt}   （ω &gt; 0，逆时针正转）</code></pre>
+      <h3>正序配置：时间依次滞后 $\frac{2\pi}{3}$ → 逆时针正转</h3>
+      <p>U 相时间初相为 $0$；<strong>V 相空间在 $+\frac{2\pi}{3}$，但时间初相滞后为 $-\frac{2\pi}{3}$</strong>；<strong>W 相空间在 $-\frac{2\pi}{3}$，时间初相为 $+\frac{2\pi}{3}$（即滞后 $\frac{4\pi}{3}$）</strong>：</p>
+      $$\begin{aligned} u_U(t) &= u_s \cos(\omega t) \\ u_V(t) &= u_s \cos\!\left(\omega t - \tfrac{2\pi}{3}\right) \\ u_W(t) &= u_s \cos\!\left(\omega t + \tfrac{2\pi}{3}\right) \end{aligned}$$
+      <p>用欧拉公式 $\cos\theta = \dfrac{e^{j\theta} + e^{-j\theta}}{2}$ 拆开并乘上空间因子 $1,\ e^{j\frac{2\pi}{3}},\ e^{j\frac{4\pi}{3}}$：</p>
+      <p>正向项 $e^{j\omega t}$ 的三相系数相位正好两两抵消（$0,\ -\frac{2\pi}{3} + \frac{2\pi}{3} = 0,\ +\frac{2\pi}{3} + \frac{4\pi}{3} = 2\pi$），同相相加得 $\dfrac{3}{2}$；而反向共轭项 $e^{-j\omega t}$ 的系数变为 $1 + e^{j\frac{4\pi}{3}} + e^{j\frac{2\pi}{3}} = 0$ 彻底相消！最终得到：</p>
+      $$\vec{u}_s^{\,\text{正}} = \frac{3}{2}\,u_s\,e^{+j\omega t} \;\; (\omega > 0,\ \text{逆时针正转})$$
     </div>
     <div>
       <h3>负序配置：V/W 时间初相对调 → 顺时针反转</h3>
-      <p>空间绕组位置分毫不动！仅将 <strong>V 相时间初相由 -2π/3 改为 +2π/3</strong>，<strong>W 相时间初相由 +2π/3 改为 -2π/3</strong>：</p>
-      <pre><code>u_U = u_s cos(ωt)
-u_V = u_s cos(ωt + 2π/3)
-u_W = u_s cos(ωt - 2π/3)</code></pre>
-      <p>再次用欧拉公式展开并乘上同一组空间因子 <code>1, e^{j2π/3}, e^{j4π/3}</code>：</p>
-      <p>这一次轮到正向项 <code>e^{jωt}</code> 的系数变成互差 120° 的单位矢量和 <code>1 + e^{j4π/3} + e^{j2π/3} = 0</code> 而归零；相反，反向项 <code>e^{-jωt}</code> 的空间与时间相位恰好全部抵消为 0，三项同相叠加为 <strong><code>3/2</code></strong>！最终得到：</p>
-      <pre><code>U_s(负序) = (3/2) u_s e^{-jωt}   （相位 -ωt，顺时针反转）</code></pre>
+      <p>空间绕组位置分毫不动！仅将 <strong>V 相时间初相由 $-\frac{2\pi}{3}$ 改为 $+\frac{2\pi}{3}$</strong>，<strong>W 相时间初相由 $+\frac{2\pi}{3}$ 改为 $-\frac{2\pi}{3}$</strong>：</p>
+      $$\begin{aligned} u_U(t) &= u_s \cos(\omega t) \\ u_V(t) &= u_s \cos\!\left(\omega t + \tfrac{2\pi}{3}\right) \\ u_W(t) &= u_s \cos\!\left(\omega t - \tfrac{2\pi}{3}\right) \end{aligned}$$
+      <p>再次用欧拉公式展开并乘上同一组空间因子 $1,\ e^{j\frac{2\pi}{3}},\ e^{j\frac{4\pi}{3}}$：</p>
+      <p>这一次轮到正向项 $e^{j\omega t}$ 的系数变成互差 $120^\circ$ 的单位矢量和 $1 + e^{j\frac{4\pi}{3}} + e^{j\frac{2\pi}{3}} = 0$ 而归零；相反，反向项 $e^{-j\omega t}$ 的空间与时间相位恰好全部抵消为 $0$，三项同相叠加为 $\dfrac{3}{2}$！最终得到：</p>
+      $$\vec{u}_s^{\,\text{负}} = \frac{3}{2}\,u_s\,e^{-j\omega t} \;\; (\text{相位 } -\omega t,\ \text{顺时针反转})$$
     </div>
   </div>
 
   <figure class="report-figure" data-frame-t="403">
     <img src="assets/frame-03.jpg" alt="讲者用红笔在正序与负序空间矢量手写稿上圈出关键差异：V相与W相的时间初始相位-2π/3与+2π/3互换位置后，合成旋转矢量从逆时针e^{jωt}变为顺时针e^{-jωt}">
-    <figcaption>红笔批注复盘：定子空间轴线固定不变，只要 V、W 两相的时间初始相位（-2π/3 与 +2π/3）对调位置，欧拉共轭相消的天平就倒向另一侧，合成旋转矢量直接反转 · 06:43</figcaption>
+    <figcaption>红笔批注复盘：定子空间轴线固定不变，只要 V、W 两相的时间初始相位（$-\frac{2\pi}{3}$ 与 $+\frac{2\pi}{3}$）对调位置，欧拉共轭相消的天平就倒向另一侧，合成旋转矢量直接反转 · 06:43</figcaption>
   </figure>
 
   <figure class="chapter-diagram">
@@ -161,7 +161,6 @@ u_W = u_s cos(ωt - 2π/3)</code></pre>
       <text x="192" y="46" text-anchor="middle" font-size="17" font-weight="700" fill="#23658b">正序分量：时空相位匹配 → 逆时针正转 (+ωt)</text>
       <text x="568" y="46" text-anchor="middle" font-size="17" font-weight="700" fill="#c8562e">负序分量：V/W 初相对调 → 顺时针反转 (-ωt)</text>
 
-      <!-- Left circle: Positive Sequence -->
       <circle cx="192" cy="148" r="68" fill="none" stroke="#c9dfec" stroke-width="1.5" stroke-dasharray="4 4"/>
       <line x1="192" y1="148" x2="274" y2="148" stroke="#93a0aa" stroke-width="1.5"/>
       <line x1="192" y1="148" x2="151" y2="77" stroke="#93a0aa" stroke-width="1.5"/>
@@ -173,9 +172,8 @@ u_W = u_s cos(ωt - 2π/3)</code></pre>
       <circle cx="242" cy="102" r="4.5" fill="#23658b"/>
       <path d="M 248 128 A 58 58 0 0 0 212 92" fill="none" stroke="#23658b" stroke-width="2.2"/>
       <polygon points="208,93 218,88 215,98" fill="#23658b"/>
-      <text x="256" y="98" font-size="14" font-weight="700" fill="#23658b">3/2 u_s e^{+jωt}</text>
+      <text x="256" y="98" font-size="14" font-weight="700" fill="#23658b">1.5 u_s · exp(+jωt)</text>
 
-      <!-- Right circle: Negative Sequence -->
       <circle cx="568" cy="148" r="68" fill="none" stroke="#ead9b2" stroke-width="1.5" stroke-dasharray="4 4"/>
       <line x1="568" y1="148" x2="650" y2="148" stroke="#93a0aa" stroke-width="1.5"/>
       <line x1="568" y1="148" x2="527" y2="77" stroke="#93a0aa" stroke-width="1.5"/>
@@ -187,19 +185,19 @@ u_W = u_s cos(ωt - 2π/3)</code></pre>
       <circle cx="618" cy="194" r="4.5" fill="#c8562e"/>
       <path d="M 624 168 A 58 58 0 0 1 588 204" fill="none" stroke="#c8562e" stroke-width="2.2"/>
       <polygon points="584,203 594,208 591,198" fill="#c8562e"/>
-      <text x="626" y="204" font-size="14" font-weight="700" fill="#c8562e">3/2 u_s e^{-jωt}</text>
+      <text x="626" y="204" font-size="14" font-weight="700" fill="#c8562e">1.5 u_s · exp(-jωt)</text>
     </svg>
-    <figcaption>几何机制总结：峰值总是依次追着“时间上刚到达最大值”的那一相绕组跑。正序峰值按 U → V → W 逆时针接力（+ωt）；当 V、W 时间初相互换后，峰值改为按 U → W → V 顺时针接力（-ωt）。</figcaption>
+    <figcaption>几何机制总结：峰值总是依次追着“时间上刚到达最大值”的那一相绕组跑。正序峰值按 $U \to V \to W$ 逆时针接力（$+\omega t$）；当 V、W 时间初相互换后，峰值改为按 $U \to W \to V$ 顺时针接力（$-\omega t$）。</figcaption>
   </figure>
 
   <div class="keyline">
-    <blockquote><strong>正负序的旋转矢量一句话判据：</strong>在约定逆时针为正方向的定子坐标系中，三相叠加推导出的合成空间矢量<strong>正转（+ωt，与基准旋转磁场同向）即为正序分量</strong>；合成空间矢量<strong>反转（-ωt，与基准旋转磁场反向）即为负序分量</strong>。</blockquote>
+    <blockquote><strong>正负序的旋转矢量一句话判据：</strong>在约定逆时针为正方向的定子坐标系中，三相叠加推导出的合成空间矢量<strong>正转（$+\omega t$，与基准旋转磁场同向）即为正序分量</strong>；合成空间矢量<strong>反转（$-\omega t$，与基准旋转磁场反向）即为负序分量</strong>。</blockquote>
     <cite>对应讲者 05:49–06:43 的核心归纳</cite>
   </div>
 
   <aside class="supplement">
     <p class="supplement-label">补充说明（与电气科班教材“对称分量法”定义的印证）</p>
-    <p>讲者谦虚地表示不确定高校《电路》或《电力系统分析》科班教材如何规定正负序，其实他手推得出的旋转矢量判据与电气工程经典的<strong>福特斯库（Fortescue）对称分量法</strong>完全等价：教材定义正序相量按 A → B → C 依次滞后 120°（即 B 滞后 A 120°、C 超前 A 120°），这对应定子气隙中按 A → B → C 空间顺序正向旋转的磁动势；负序相量按 A → C → B 依次滞后 120°（即 C 滞后 A 120°、B 超前 A 120°），通入空间固定为 A-B-C 的绕组时，气隙合成磁动势必然反向旋转（这正是工厂里把三相异步电机任意两根电源线对调，电机就会反转的同一条物理原理！）。</p>
+    <p>讲者谦虚地表示不确定高校《电路》或《电力系统分析》科班教材如何规定正负序，其实他手推得出的旋转矢量判据与电气工程经典的<strong>福特斯库（Fortescue）对称分量法</strong>完全等价：教材定义正序相量按 $A \to B \to C$ 依次滞后 $120^\circ$（即 B 滞后 A $120^\circ$、C 超前 A $120^\circ$），这对应定子气隙中按 $A \to B \to C$ 空间顺序正向旋转的磁动势；负序相量按 $A \to C \to B$ 依次滞后 $120^\circ$（即 C 滞后 A $120^\circ$、B 超前 A $120^\circ$），通入空间固定为 $A\text{-}B\text{-}C$ 的绕组时，气隙合成磁动势必然反向旋转（这正是工厂里把三相异步电机任意两根电源线对调，电机就会反转的同一条物理原理！）。</p>
   </aside>
 </section>
 
@@ -210,92 +208,92 @@ u_W = u_s cos(ωt - 2π/3)</code></pre>
     <span class="section-time">07:05–13:05</span>
   </h2>
 
-  <p>拿到了“V、W 初相为 <code>(-2π/3, +2π/3)</code> 是正序，对调为 <code>(+2π/3, -2π/3)</code> 是负序”这把标尺之后，下一步就要回答：<strong>为什么对称三相电机里的 5 次谐波偏偏长成负序，而 7 次谐波偏偏长成正序？</strong>讲者直接把镜头切到经典教材——<strong>邱关源教授《电路》第 13 章第 5 节《对称三相电路中的高次谐波》</strong>原书页面，沿着教材严密的逻辑链一步步拆解。</p>
+  <p>拿到了“V、W 初相为 $\left(-\frac{2\pi}{3},\ +\frac{2\pi}{3}\right)$ 是正序，对调为 $\left(+\frac{2\pi}{3},\ -\frac{2\pi}{3}\right)$ 是负序”这把标尺之后，下一步就要回答：<strong>为什么对称三相电机里的 5 次谐波偏偏长成负序，而 7 次谐波偏偏长成正序？</strong>讲者直接把镜头切到经典教材——<strong>邱关源教授《电路》第 13 章第 5 节《对称三相电路中的高次谐波》</strong>原书页面，沿着教材严密的逻辑链一步步拆解。</p>
 
   <figure class="report-figure" data-frame-t="425">
     <img src="assets/frame-04.jpg" alt="邱关源《电路》第13章第5节《对称三相电路中的高次谐波》原书拍摄页：左页给出对称三相非正弦电压傅里叶级数展开式，右页按k=6n+1正序、k=6n+3零序、k=6n+5负序分类推导，下方注明奇谐波函数满足f(t)=-f(t+T/2)">
-    <figcaption>经典教材溯源：邱关源《电路》§13-5 原页完整给出了奇谐波函数半波对称条件 f(t) = -f(t + T/2) 以及按 k = 6n+1、6n+3、6n+5 三分天下的相序证明 · 07:05</figcaption>
+    <figcaption>经典教材溯源：邱关源《电路》§13-5 原页完整给出了奇谐波函数半波对称条件 $f(t) = -f\!\left(t + \frac{T}{2}\right)$ 以及按 $k = 6n+1,\ 6n+3,\ 6n+5$ 三分天下的相序证明 · 07:05</figcaption>
   </figure>
 
-  <h3>第一步：为什么只有奇次谐波（1, 3, 5, 7, 9, 11, 13…）而没有偶次谐波？</h3>
+  <h3>第一步：为什么只有奇次谐波（$1, 3, 5, 7, 9, 11, 13\dots$）而没有偶次谐波？</h3>
 
-  <p>在对称制造的交流电机中，转子 N 极与 S 极的磁路几何结构对称。当 N 极扫过某一相定子绕组产生正半周电压波形后，再过半个周期 <code>T/2</code>，S 极以完全相同的姿态扫过同一相绕组，产生的负半周波形与正半周大小相等、符号相反。数学上，这类满足<strong>半波奇对称</strong>的周期函数称为<strong>奇谐波函数</strong>（语音自动识别常误听为“机械波函数”，结合画面教材公式即可确认为“奇谐波函数”）：</p>
+  <p>在对称制造的交流电机中，转子 N 极与 S 极的磁路几何结构对称。当 N 极扫过某一相定子绕组产生正半周电压波形后，再过半个周期 $\frac{T}{2}$，S 极以完全相同的姿态扫过同一相绕组，产生的负半周波形与正半周大小相等、符号相反。数学上，这类满足<strong>半波奇对称</strong>的周期函数称为<strong>奇谐波函数</strong>（语音自动识别常误听为“机械波函数”，结合画面教材公式即可确认为“奇谐波函数”）：</p>
 
-  <pre><code>f(t) = -f(t + T/2)</code></pre>
+  $$f(t) = -f\!\left(t + \frac{T}{2}\right)$$
 
-  <p>根据傅里叶级数系数积分性质，凡是满足 <code>f(t) = -f(t + T/2)</code> 的周期波形，其傅里叶展开式中的直流项（<code>k = 0</code>）与所有<strong>偶次谐波项（<code>k = 2, 4, 6, 8…</code>）恒等于零</strong>！级数中只剩下清一色的奇数项：<code>k = 1, 3, 5, 7, 9, 11, 13, 15, 17, 19…</code>。</p>
+  <p>根据傅里叶级数系数积分性质，凡是满足 $f(t) = -f\!\left(t + \frac{T}{2}\right)$ 的周期波形，其傅里叶展开式中的直流项（$k = 0$）与所有<strong>偶次谐波项（$k = 2, 4, 6, 8\dots$）恒等于零</strong>！级数中只剩下清一色的奇数项：$k = 1, 3, 5, 7, 9, 11, 13, 15, 17, 19\dots$。</p>
 
-  <h3>第二步：最关键的细节——时间平移 <code>t - T/3</code> 会把相位差放大 k 倍！</h3>
+  <h3>第二步：最关键的细节——时间平移 $t - \frac{T}{3}$ 会把相位差放大 $k$ 倍！</h3>
 
-  <p>讲者在 <code>08:40–09:20</code> 反复提醒初学者最容易写错的一步：设 A 相（U 相）非正弦周期相电压为 <code>u_A = u(t)</code>，在正序三相对称制下，B 相在<strong>时间上</strong>滞后 <code>1/3</code> 个基波周期，C 相滞后 <code>2/3</code> 个基波周期（等价于超前 <code>1/3</code> 个周期）：</p>
+  <p>讲者在 <code>08:40–09:20</code> 反复提醒初学者最容易写错的一步：设 A 相（U 相）非正弦周期相电压为 $u_A = u(t)$，在正序三相对称制下，B 相在<strong>时间上</strong>滞后 $\frac{1}{3}$ 个基波周期，C 相滞后 $\frac{2}{3}$ 个基波周期（等价于超前 $\frac{1}{3}$ 个周期）：</p>
 
-  <pre><code>u_A = u(t),    u_B = u(t - T/3),    u_C = u(t - 2T/3) = u(t + T/3)</code></pre>
+  $$u_A = u(t), \qquad u_B = u\!\left(t - \frac{T}{3}\right), \qquad u_C = u\!\left(t - \frac{2T}{3}\right) = u\!\left(t + \frac{T}{3}\right)$$
 
-  <p>当把 <code>u(t) = Σ U_{m(k)} cos(kω₁t + φ_k)</code> 中的时间变量 <code>t</code> 真实替换为 <code>(t - T/3)</code> 时（由于基波角频率 <code>ω₁ = 2π/T</code>，即 <code>ω₁·T/3 = 2π/3</code>），谐波次数 <strong><code>k</code> 必须乘在括号外面</strong>：</p>
+  <p>当把 $u(t) = \sum_{k=1,3,5\dots} U_{m(k)} \cos(k\omega_1 t + \phi_k)$ 中的时间变量 $t$ 真实替换为 $\left(t - \frac{T}{3}\right)$ 时（由于基波角频率 $\omega_1 = \frac{2\pi}{T}$，即 $\omega_1 \frac{T}{3} = \frac{2\pi}{3}$），谐波次数 <strong>$k$ 必须乘在括号外面</strong>：</p>
 
-  <pre><code>k·ω₁(t - T/3) + φ_k  =  k(ω₁t - 2π/3) + φ_k  =  kω₁t + φ_k - 2kπ/3</code></pre>
+  $$k\omega_1\!\left(t - \frac{T}{3}\right) + \phi_k = k\!\left(\omega_1 t - \frac{2\pi}{3}\right) + \phi_k = k\omega_1 t + \phi_k - \frac{2k\pi}{3}$$
 
-  <p>也就是说，<strong>B 相第 k 次谐波的滞后角不是 <code>-2π/3</code>，而是被放大了 k 倍的 <code>-2kπ/3</code>；C 相则是 <code>+2kπ/3</code></strong>！正是这个乘上去的系数 <code>k</code>，在剔除 <code>2π</code> 的整数倍周期后，制造出了正序、零序与负序的周期性轮回。</p>
+  <p>也就是说，<strong>B 相第 $k$ 次谐波的滞后角不是 $-\frac{2\pi}{3}$，而是被放大了 $k$ 倍的 $-\frac{2k\pi}{3}$；C 相则是 $+\frac{2k\pi}{3}$</strong>！正是这个乘上去的系数 $k$，在剔除 $2\pi$ 的整数倍周期后，制造出了正序、零序与负序的周期性轮回。</p>
 
-  <h3>第三步：按 <code>6n+1</code>、<code>6n+3</code>、<code>6n+5</code> 分类约化与星形绕组 KCL 零序阻断</h3>
+  <h3>第三步：按 $6n+1$、$6n+3$、$6n+5$ 分类约化与星形绕组 KCL 零序阻断</h3>
 
-  <p>把所有奇数按除以 6 的余数分成三族（<code>n = 0, 1, 2, 3…</code> 为自然数），讲者用红笔在教材原页上逐族划掉 <code>2π</code> 的整数倍：</p>
+  <p>把所有奇数按除以 6 的余数分成三族（$n = 0, 1, 2, 3\dots$ 为自然数），讲者用红笔在教材原页上逐族划掉 $2\pi$ 的整数倍：</p>
 
   <figure class="report-figure" data-frame-t="822">
     <img src="assets/frame-05.jpg" alt="邱关源《电路》原页红笔推演定格：划掉±4nπ与±(2n+2)2π整周期项，标出Y型连接零序无电流，以及6n+5组推导出3/2 u_s e^{-j(ωt+φ_k)}负序矢量">
-    <figcaption>红笔逐项划除整周期 2π 因子：右侧醒目标出星形（Y）连接下 6n+3 零序电流消失，而 6n+5（5、11、17 次）初相翻转为 (+2π/3, -2π/3)，合成负序旋转矢量 · 13:42</figcaption>
+    <figcaption>红笔逐项划除整周期 $2\pi$ 因子：右侧醒目标出星形（Y）连接下 $6n+3$ 零序电流消失，而 $6n+5$（5、11、17 次）初相翻转为 $\left(+\frac{2\pi}{3},\ -\frac{2\pi}{3}\right)$，合成负序旋转矢量 · 13:42</figcaption>
   </figure>
 
   <table>
     <thead>
       <tr>
-        <th>奇数分组（n = 0,1,2…）</th>
-        <th>包含谐波次数 k</th>
-        <th>A / B / C 三相初相（消去 2π 整数倍后）</th>
-        <th>相序性质与空间合成矢量</th>
+        <th>奇数分组（$n \in \mathbb{N}$）</th>
+        <th>谐波次数 $k$</th>
+        <th>A / B / C 三相初相（剔除 $2\pi$ 整数倍后）</th>
+        <th>相序性质与合成空间矢量</th>
         <th>无中线星形（Y）主驱电机中的物理表现</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td><code>k = 6n + 1</code></td>
-        <td><code>1, 7, 13, 19…</code></td>
+        <td>$k = 6n + 1$</td>
+        <td>$1,\ 7,\ 13,\ 19\dots$</td>
         <td>
-          A：<code>φ_k</code><br>
-          B：<code>φ_k - 4nπ - 2π/3 ≡ φ_k - 2π/3</code><br>
-          C：<code>φ_k + 4nπ + 2π/3 ≡ φ_k + 2π/3</code>
+          $A:\ \phi_k$<br>
+          $B:\ \phi_k - 4n\pi - \tfrac{2\pi}{3} \equiv \phi_k - \tfrac{2\pi}{3}$<br>
+          $C:\ \phi_k + 4n\pi + \tfrac{2\pi}{3} \equiv \phi_k + \tfrac{2\pi}{3}$
         </td>
-        <td><strong>正序分量</strong><br><code>(3/2)U_{m(k)} e^{+j(kω₁t + φ_k)}</code></td>
-        <td>与基波<strong>同向逆时针正转</strong>，定子电角速度为 <code>+kω₁</code>（如基波 <code>+ω₁</code>、7 次 <code>+7ω₁</code>、13 次 <code>+13ω₁</code>）</td>
+        <td><strong>正序分量</strong><br>$\dfrac{3}{2}\,U_{m(k)}\,e^{+j(k\omega_1 t + \phi_k)}$</td>
+        <td>与基波<strong>同向逆时针正转</strong>，定子电角速度为 $+k\omega_1$（如基波 $+\omega_1$、7 次 $+7\omega_1$、13 次 $+13\omega_1$）</td>
       </tr>
       <tr>
-        <td><code>k = 6n + 3</code></td>
-        <td><code>3, 9, 15, 21…</code></td>
+        <td>$k = 6n + 3$</td>
+        <td>$3,\ 9,\ 15,\ 21\dots$</td>
         <td>
-          A：<code>φ_k</code><br>
-          B：<code>φ_k - (2n+1)2π ≡ φ_k</code><br>
-          C：<code>φ_k + (2n+1)2π ≡ φ_k</code>
+          $A:\ \phi_k$<br>
+          $B:\ \phi_k - (2n+1)2\pi \equiv \phi_k$<br>
+          $C:\ \phi_k + (2n+1)2\pi \equiv \phi_k$
         </td>
-        <td><strong>零序分量</strong><br>三相幅值相等、相位完全相同，合成空间矢量为 <code>0</code></td>
-        <td><strong>被 KCL 彻底阻断</strong>：无中线 Y 接绕组强制 <code>i_A + i_B + i_C = 0</code>，同相三次倍数电流无流通回路，<strong>线电流中不存在 3k 次谐波</strong></td>
+        <td><strong>零序分量</strong><br>三相幅值相等、相位完全相同，$\vec{u}_{s0} = 0$</td>
+        <td><strong>被 KCL 彻底阻断</strong>：无中线 Y 接绕组强制 $i_A + i_B + i_C = 0$，同相三次倍数电流无流通回路，<strong>线电流中不存在 $3k$ 次谐波</strong></td>
       </tr>
       <tr>
-        <td><code>k = 6n + 5</code></td>
-        <td><code>5, 11, 17, 23…</code></td>
+        <td>$k = 6n + 5$</td>
+        <td>$5,\ 11,\ 17,\ 23\dots$</td>
         <td>
-          A：<code>φ_k</code><br>
-          B：<code>φ_k - (2n+2)2π + 2π/3 ≡ φ_k + 2π/3</code><br>
-          C：<code>φ_k + (2n+2)2π - 2π/3 ≡ φ_k - 2π/3</code>
+          $A:\ \phi_k$<br>
+          $B:\ \phi_k - (2n+2)2\pi + \tfrac{2\pi}{3} \equiv \phi_k + \tfrac{2\pi}{3}$<br>
+          $C:\ \phi_k + (2n+2)2\pi - \tfrac{2\pi}{3} \equiv \phi_k - \tfrac{2\pi}{3}$
         </td>
-        <td><strong>负序分量</strong><br><code>(3/2)U_{m(k)} e^{-j(kω₁t + φ_k)}</code></td>
-        <td>B/C 初相符号互换，与基波<strong>反向顺时针旋转</strong>，定子电角速度为 <code>-kω₁</code>（如 5 次 <code>-5ω₁</code>、11 次 <code>-11ω₁</code>）</td>
+        <td><strong>负序分量</strong><br>$\dfrac{3}{2}\,U_{m(k)}\,e^{-j(k\omega_1 t + \phi_k)}$</td>
+        <td>B/C 初相符号互换，与基波<strong>反向顺时针旋转</strong>，定子电角速度为 $-k\omega_1$（如 5 次 $-5\omega_1$、11 次 $-11\omega_1$）</td>
       </tr>
     </tbody>
   </table>
 
   <div class="callout">
     <h3>为什么电机电流里不用操心 3 次、9 次谐波？</h3>
-    <p>很多初学者会问：既然奇次谐波是 <code>1, 3, 5, 7, 9, 11, 13…</code>，为什么做 FOC 谐波抑制时大家只提 5、7 次和 11、13 次，把排在最前面的 3 次和 9 次跳过了？答案就在上表中间一行：<code>3, 9, 15</code> 次属于<strong>等幅同相的零序分量</strong>。哪怕单相反电势里存在 3 次谐波电压（事实上 SVPWM 调制正是主动注入零序三次谐波电压来提升 15.47% 母线电压利用率的！），只要电机定子是<strong>中性点悬空的星形（Y 型）连接</strong>，基尔霍夫电流定律（KCL）就锁死了 <code>i_A + i_B + i_C = 0</code>，同进同出的零序电流根本没有回路，因此<strong>定子相电流中天然不存在 3 的倍数次谐波</strong>。</p>
+    <p>很多初学者会问：既然奇次谐波是 $1, 3, 5, 7, 9, 11, 13\dots$，为什么做 FOC 谐波抑制时大家只提 5、7 次和 11、13 次，把排在最前面的 3 次和 9 次跳过了？答案就在上表中间一行：$3, 9, 15$ 次属于<strong>等幅同相的零序分量</strong>。哪怕单相反电势里存在 3 次谐波电压（事实上 SVPWM 调制正是主动注入零序三次谐波电压来提升 $15.47\%$ 母线电压利用率的！），只要电机定子是<strong>中性点悬空的星形（Y 型）连接</strong>，基尔霍夫电流定律（KCL）就锁死了 $i_A + i_B + i_C = 0$，同进同出的零序电流 $3i_0 = 0 \implies i_0 \equiv 0$ 根本没有回路，因此<strong>定子相电流中天然不存在 3 的倍数次谐波</strong>。</p>
   </div>
 </section>
 
@@ -306,43 +304,37 @@ u_W = u_s cos(ωt - 2π/3)</code></pre>
     <span class="section-time">13:05–17:07</span>
   </h2>
 
-  <p>通式推完后，讲者切换到亲手书写的整页推导稿，把 <code>k = 1</code>（基波）、<code>k = 5</code>（5 次谐波）、<code>k = 7</code>（7 次谐波）三个具体数值逐一代入验算，并专门花两分钟解开了电机控制社区里一个高频争论的符号谜团。</p>
+  <p>通式推完后，讲者切换到亲手书写的整页推导稿，把 $k = 1$（基波）、$k = 5$（5 次谐波）、$k = 7$（7 次谐波）三个具体数值逐一代入验算，并专门花两分钟解开了电机控制社区里一个高频争论的符号谜团。</p>
 
   <figure class="report-figure" data-frame-t="1123">
     <img src="assets/frame-06.jpg" alt="完整手写证明终局页：左侧依次推导k=1基波(+ω₁)、k=5五次谐波(-5ω₁)以及利用-φ_k=φ等价改写为cos(-5ω₁t+φ∓2π/3)的过程；右上推导k=7七次谐波(+7ω₁)；右下红笔圈出-6ω₁、6ω₁、4对极与6×4=24阶噪声">
-    <figcaption>全讲核心手写证明总图：左侧完成 k = 1（+ω₁）、k = 5（-5ω₁）及左下红框等价负角频率改写；右上完成 k = 7（+7ω₁）；右下用红笔完成 ±6ω₁ × 4 对极 = 24 阶噪声的临门一脚 · 18:43</figcaption>
+    <figcaption>全讲核心手写证明总图：左侧完成 $k = 1$（$+\omega_1$）、$k = 5$（$-5\omega_1$）及左下红框等价负角频率改写；右上完成 $k = 7$（$+7\omega_1$）；右下用红笔完成 $\pm 6\omega_1 \times 4\text{ 对极} = 24\text{ 阶噪声}$ 的临门一脚 · 18:43</figcaption>
   </figure>
 
-  <h3>k = 5 的 <code>±12π/3</code> 整周期变形：亲眼看见 B、C 相位如何翻转</h3>
+  <h3>$k = 5$ 的 $\pm\frac{12\pi}{3}$ 整周期变形：亲眼看见 B、C 相位如何翻转</h3>
 
-  <p>对照上图左侧中间段落，当取 <code>k = 5</code> 代入傅里叶通式时，原始三相表达式为：</p>
-  <ul>
-    <li>A 相：<code>u_{A5} = U_{m5} cos(5ω₁t + φ₅)</code></li>
-    <li>B 相：<code>u_{B5} = U_{m5} cos(5ω₁t + φ₅ - 10π/3)</code> —— 给括号内加上 <code>+12π/3</code>（即 <code>+4π</code>，两个完整周期，余弦值严格相等），<code>-10π/3 + 12π/3</code> 立刻化简为 <strong><code>+2π/3</code></strong>！</li>
-    <li>C 相：<code>u_{C5} = U_{m5} cos(5ω₁t + φ₅ + 10π/3)</code> —— 给括号内减去 <code>-12π/3</code>（即 <code>-4π</code>），<code>+10π/3 - 12π/3</code> 立刻化简为 <strong><code>-2π/3</code></strong>！</li>
-  </ul>
-  <p>现在把 <code>(5ω₁t + φ₅)</code> 看成一个整体角度 <code>Θ(t)</code>：三相变成了 <code>cos(Θ), cos(Θ + 2π/3), cos(Θ - 2π/3)</code>，分毫不差地落入第二节推导过的<strong>负序模板</strong>！于是无需重复展开欧拉公式，直接写出合成空间矢量（讲者在 <code>14:26</code> 口述时曾短暂口误漏念负号，随即自纠指向手写稿指数上的负号）：</p>
+  <p>对照上图左侧中间段落，当取 $k = 5$ 代入傅里叶通式时，原始三相表达式通过加减整周期 $\frac{12\pi}{3} = 4\pi$ 化简如下：</p>
 
-  <pre><code>U_5(t) = U_{A5} + U_{B5} + U_{C5} = (3/2) U_{m5} e^{-j(5ω₁t + φ₅)}   ⇒   旋转电角速度 = -5ω₁</code></pre>
+  $$\begin{aligned} u_{A5}(t) &= U_{m5}\cos(5\omega_1 t + \phi_5) \\ u_{B5}(t) &= U_{m5}\cos\!\left(5\omega_1 t + \phi_5 - \frac{10\pi}{3} + \frac{12\pi}{3}\right) = U_{m5}\cos\!\left(5\omega_1 t + \phi_5 + \frac{2\pi}{3}\right) \\ u_{C5}(t) &= U_{m5}\cos\!\left(5\omega_1 t + \phi_5 + \frac{10\pi}{3} - \frac{12\pi}{3}\right) = U_{m5}\cos\!\left(5\omega_1 t + \phi_5 - \frac{2\pi}{3}\right) \end{aligned}$$
 
-  <h3>化解网传公式争议：为什么直接写 <code>cos(-5ω₁t + φ - 2π/3)</code> 也是完全正确的？</h3>
+  <p>现在把 $(5\omega_1 t + \phi_5)$ 看成一个整体角度 $\Theta(t)$：三相变成了 $\cos\Theta,\ \cos\!\left(\Theta + \frac{2\pi}{3}\right),\ \cos\!\left(\Theta - \frac{2\pi}{3}\right)$，分毫不差地落入第二节推导过的<strong>负序模板</strong>！于是无需重复展开欧拉公式，直接写出合成空间矢量（讲者在 <code>14:26</code> 口述时曾短暂口误漏念负号，随即自纠指向手写稿指数上的负号）：</p>
 
-  <p>观察手写稿左下角被红笔圈出的方框。讲者专门回应了一个很多读者在刷技术博客或看论文时的困惑：<em>“刚才明明推出来 5 次谐波 B 相是 <code>+2π/3</code>、C 相是 <code>-2π/3</code>，为什么网上不少博主起手写 5 次谐波时，B 相依然写 <code>-2π/3</code>、C 相依然写 <code>+2π/3</code>，只是前面写成了 <code>-5ω₁t</code>？是不是写错了？”</em></p>
+  $$\vec{u}_5(t) = \vec{u}_{A5} + \vec{u}_{B5} + \vec{u}_{C5} = \frac{3}{2}\,U_{m5}\,e^{-j(5\omega_1 t + \phi_5)} \quad \Longrightarrow \quad \omega_5 = -5\omega_1$$
 
-  <p><strong>答案是：一点也没写错，两者在数学上 100% 等价！</strong>只需两步初等恒等变形就能打通：</p>
+  <h3>化解网传公式争议：为什么直接写 $\cos\!\left(-5\omega_1 t + \varphi - \frac{2\pi}{3}\right)$ 也是完全正确的？</h3>
+
+  <p>观察手写稿左下角被红笔圈出的方框。讲者专门回应了一个很多读者在刷技术博客或看论文时的困惑：<em>“刚才明明推出来 5 次谐波 B 相是 $+\frac{2\pi}{3}$、C 相是 $-\frac{2\pi}{3}$，为什么网上不少博主起手写 5 次谐波时，B 相依然写 $-\frac{2\pi}{3}$、C 相依然写 $+\frac{2\pi}{3}$，只是前面写成了 $-5\omega_1 t$？是不是写错了？”</em></p>
+
+  <p><strong>答案是：一点也没写错，两者在数学上 $100\%$ 等价！</strong>只需两步初等恒等变形就能打通：</p>
   <ol>
-    <li><strong>余弦是偶函数 <code>cos(α) = cos(-α)</code></strong>：把已经化简好的三相余弦括号内部整体乘以 <code>-1</code>，余弦值恒等不变：
-      <pre><code>u_{A5} = U_{m5} cos(-5ω₁t - φ₅)
-u_{B5} = U_{m5} cos(-5ω₁t - φ₅ - 2π/3)
-u_{C5} = U_{m5} cos(-5ω₁t - φ₅ + 2π/3)</code></pre>
+    <li><strong>余弦是偶函数 $\cos(\alpha) = \cos(-\alpha)$</strong>：把已经化简好的三相余弦括号内部整体乘以 $-1$，余弦值恒等不变：
+      $$u_{A5} = U_{m5}\cos(-5\omega_1 t - \phi_5),\quad u_{B5} = U_{m5}\cos\!\left(-5\omega_1 t - \phi_5 - \frac{2\pi}{3}\right),\quad u_{C5} = U_{m5}\cos\!\left(-5\omega_1 t - \phi_5 + \frac{2\pi}{3}\right)$$
     </li>
-    <li><strong>各次谐波初相彼此独立，做常数换元 <code>φ = -φ₅</code></strong>：傅里叶展开通式虽然统一写了一个符号 <code>φ_k</code>，但基波的初相 <code>φ₁</code>、5 次谐波的初相 <code>φ₅</code>、7 次谐波的初相 <code>φ₇</code> 本来就是各不相同的独立常量。既然 <code>φ₅</code> 是任意实常数，直接令 <code>φ = -φ₅</code>，就得到了网传博主的简洁起笔式：
-      <pre><code>u_{A5} = U_{m5} cos(-5ω₁t + φ)
-u_{B5} = U_{m5} cos(-5ω₁t + φ - 2π/3)
-u_{C5} = U_{m5} cos(-5ω₁t + φ + 2π/3)</code></pre>
+    <li><strong>各次谐波初相彼此独立，做常数换元 $\varphi = -\phi_5$</strong>：傅里叶展开通式虽然统一写了一个符号 $\phi_k$，但基波的初相 $\phi_1$、5 次谐波的初相 $\phi_5$、7 次谐波的初相 $\phi_7$ 本来就是各不相同的独立常量。既然 $\phi_5$ 是任意实常数，直接令 $\varphi = -\phi_5$，就得到了网传博主的简洁起笔式：
+      $$u_{A5} = U_{m5}\cos(-5\omega_1 t + \varphi),\quad u_{B5} = U_{m5}\cos\!\left(-5\omega_1 t + \varphi - \frac{2\pi}{3}\right),\quad u_{C5} = U_{m5}\cos\!\left(-5\omega_1 t + \varphi + \frac{2\pi}{3}\right)$$
     </li>
   </ol>
-  <p>看懂这一步转换价值极大：在这个改写式里，B、C 两相的加减号恢复成了与正序一模一样的 <code>(-2π/3, +2π/3)</code>，而“负序反转”的物理属性被直接打包进了角频率 <strong><code>-5ω₁</code></strong> 里——做 <code>abc → dq</code> 旋转坐标变换（见第一节图中的 <code>-5θ</code> 提取模块）时，一眼就能看出它对应的同步角是 <code>-5θ</code>！</p>
+  <p>看懂这一步转换价值极大：在这个改写式里，B、C 两相的加减号恢复成了与正序一模一样的 $\left(-\frac{2\pi}{3},\ +\frac{2\pi}{3}\right)$，而“负序反转”的物理属性被直接打包进了角频率 <strong>$-5\omega_1$</strong> 里——做 $abc \to dq$ 旋转坐标变换（见第一节图中的 $-5\theta$ 提取模块）时，一眼就能看出它对应的同步旋转变换角是 $-5\theta$！</p>
 </section>
 
 <section id="s5">
@@ -352,41 +344,41 @@ u_{C5} = U_{m5} cos(-5ω₁t + φ + 2π/3)</code></pre>
     <span class="section-time">17:07–18:52</span>
   </h2>
 
-  <p>最后看手写稿右上角的 <strong>7 次谐波（<code>k = 7</code>）</strong>：由于 <code>-14π/3 + 12π/3 = -2π/3</code>，B 相保持 <code>-2π/3</code>、C 相保持 <code>+2π/3</code>，属于纯正的正序分量，合成空间矢量为 <code>U_7(t) = (3/2) U_{m7} e^{+j(7ω₁t + φ₇)}</code>，在定子坐标系下以 <strong><code>+7ω₁</code> 逆时针正转</strong>。</p>
+  <p>最后看手写稿右上角的 <strong>7 次谐波（$k = 7$）</strong>：由于 $-\frac{14\pi}{3} + \frac{12\pi}{3} = -\frac{2\pi}{3}$，B 相保持 $-\frac{2\pi}{3}$、C 相保持 $+\frac{2\pi}{3}$，属于纯正的正序分量，合成空间矢量为 $\vec{u}_7(t) = \dfrac{3}{2}\,U_{m7}\,e^{+j(7\omega_1 t + \phi_7)}$，在定子坐标系下以 <strong>$+7\omega_1$ 逆时针正转</strong>。</p>
 
-  <h3>为什么“-5”和“+7”会捆绑成同一个频率？——站在以 +ω₁ 旋转的转子上看！</h3>
+  <h3>为什么“$-5$”和“$+7$”会捆绑成同一个频率？——站在以 $+\omega_1$ 旋转的转子上看！</h3>
 
-  <p>如果站在静止不动的定子铁芯上观察，基波是 <code>+ω₁</code>，5 次谐波是 <code>-5ω₁</code>，7 次谐波是 <code>+7ω₁</code>，三者各转各的。但电机产生转矩脉动和径向磁拉力相互作用的核心参考系，是以基波同步转速 <strong><code>+ω₁</code> 逆时针旋转的永磁转子（即基波同步旋转 dq 坐标系）</strong>！把视角切换到以 <code>+ω₁</code> 奔跑的转子上计算相对电角速度：</p>
+  <p>如果站在静止不动的定子铁芯上观察，基波是 $+\omega_1$，5 次谐波是 $-5\omega_1$，7 次谐波是 $+7\omega_1$，三者各转各的。但电机产生转矩脉动和径向磁拉力相互作用的核心参考系，是以基波同步转速 <strong>$+\omega_1$ 逆时针旋转的永磁转子（即基波同步旋转 $dq$ 坐标系）</strong>！把视角切换到以 $+\omega_1$ 奔跑的转子上计算相对电角速度：</p>
 
   <div class="cards">
     <div class="card">
-      <h3>5 次负序谐波：迎面逆行（-6ω₁）</h3>
-      <p>转子以 <code>+ω₁</code> 逆时针正转，而 5 次谐波合成磁场以 <code>-5ω₁</code> 顺时针迎面扑来。就像高速公路上双向对开的两辆车，相对电角速度直接相加（带符号相减）：</p>
-      <pre><code>Δω₅ = -5ω₁ - (+ω₁) = -6ω₁</code></pre>
-      <p>它在转子同步 dq 坐标系下激发出角频率大小为 <strong><code>6ω₁</code></strong> 的交变脉动。</p>
+      <h3>5 次负序谐波：迎面逆行（$-6\omega_1$）</h3>
+      <p>转子以 $+\omega_1$ 逆时针正转，而 5 次谐波合成磁场以 $-5\omega_1$ 顺时针迎面扑来。就像高速公路上双向对开的两辆车，相对电角速度带符号相减：</p>
+      $$\Delta\omega_5 = -5\omega_1 - (+\omega_1) = -6\omega_1$$
+      <p>它在转子同步 $dq$ 坐标系下激发出角频率大小为 <strong>$6\omega_1$</strong> 的交变脉动。</p>
     </div>
     <div class="card">
-      <h3>7 次正序谐波：同向超车（+6ω₁）</h3>
-      <p>转子以 <code>+ω₁</code> 逆时针正转，7 次谐波合成磁场以 <code>+7ω₁</code> 同样逆时针旋转但速度更快，从背后不断追赶超车。同向追击的相对电角速度相减：</p>
-      <pre><code>Δω₇ = +7ω₁ - (+ω₁) = +6ω₁</code></pre>
-      <p>它在转子同步 dq 坐标系下同样激发出角频率大小为 <strong><code>6ω₁</code></strong> 的交变脉动！</p>
+      <h3>7 次正序谐波：同向超车（$+6\omega_1$）</h3>
+      <p>转子以 $+\omega_1$ 逆时针正转，7 次谐波合成磁场以 $+7\omega_1$ 同样逆时针旋转但速度更快，从背后不断追赶超车。同向追击的相对电角速度相减：</p>
+      $$\Delta\omega_7 = +7\omega_1 - (+\omega_1) = +6\omega_1$$
+      <p>它在转子同步 $dq$ 坐标系下同样激发出角频率大小为 <strong>$6\omega_1$</strong> 的交变脉动！</p>
     </div>
   </div>
 
-  <p><strong>谜底就此揭晓：</strong>一个是反向 5 倍速迎面相撞（<code>|-5 - 1| = 6</code>），一个是正向 7 倍速同向超车（<code>|+7 - 1| = 6</code>）——正是因为 <strong>5 次是负序、7 次是正序</strong>，这一正一反两个谐波磁场在转子同步旋转系下严丝合缝地汇入了<strong>同一个 6 倍电基频（<code>6ω₁</code>）</strong>！</p>
+  <p><strong>谜底就此揭晓：</strong>一个是反向 5 倍速迎面相撞（$|-5 - 1| = 6$），一个是正向 7 倍速同向超车（$|+7 - 1| = 6$）——正是因为 <strong>5 次是负序、7 次是正序</strong>，这一正一反两个谐波磁场在转子同步旋转系下严丝合缝地汇入了<strong>同一个 6 倍电基频（$6\omega_1$）</strong>！</p>
 
-  <h3>最后乘上极对数 p = 4：从电基频倍频到机械转速 24 阶与 48 阶</h3>
+  <h3>最后乘上极对数 $p = 4$：从电基频倍频到机械转速 24 阶与 48 阶</h3>
 
-  <p>NVH 测试中的“阶次（Order）”是以<strong>机械轴每旋转 1 圈</strong>为基准计数的。对于开篇那台 <strong>8 极 48 槽主驱电机</strong>，磁极数为 8，极对数 <strong><code>p = 4</code></strong>。转子机械轴每转 1 圈，电角度已经走完 4 个完整周期（<code>ω₁ = p · ω_m = 4ω_m</code>）。把同步系下的差频换算回机械角速度 <code>ω_m</code>：</p>
+  <p>NVH 测试中的“阶次（Order）”是以<strong>机械轴每旋转 1 圈</strong>为基准计数的。对于开篇那台 <strong>8 极 48 槽主驱电机</strong>，磁极数为 $2p = 8$，极对数 <strong>$p = 4$</strong>。转子机械轴每转 1 圈，电角度已经走完 4 个完整周期（$\omega_1 = p \cdot \omega_m = 4\omega_m$）。把同步系下的差频换算回机械角速度 $\omega_m$：</p>
+
+  $$|\Delta\omega_{5,7}| = 6\omega_1 = 6 \times (4\omega_m) = 24\omega_m \quad \Longrightarrow \quad \mathbf{24\ \text{阶电磁噪声}}$$
 
   <figure class="chapter-diagram">
     <svg viewBox="0 0 760 235" role="img" aria-label="从定子相电流5、7、11、13次谐波到4对极电机24阶与48阶NVH电磁噪声的完整频率映射框图">
-      <!-- Column headers -->
       <text x="115" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#65717d">① 定子静止系 (αβ)</text>
       <text x="380" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#65717d">② 基波同步旋转系 (dq，减 +ω₁)</text>
       <text x="645" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#65717d">③ 机械轴阶次 (p = 4 对极，ω₁ = 4ω_m)</text>
 
-      <!-- Row 1: 5th & 7th -->
       <rect x="24" y="46" width="182" height="36" rx="7" fill="#fff8e8" stroke="#e8d9b7"/>
       <text x="115" y="69" text-anchor="middle" font-size="14" font-weight="650" fill="#c8562e">5次负序：-5ω₁ (反转)</text>
 
@@ -408,7 +400,6 @@ u_{C5} = U_{m5} cos(-5ω₁t + φ + 2π/3)</code></pre>
       <text x="641" y="84" text-anchor="middle" font-size="16" font-weight="750" fill="#c8562e">6 × 4 = 24 阶噪声</text>
       <text x="641" y="105" text-anchor="middle" font-size="12.5" fill="#65717d">24ω_m（每机械转激励 24 次）</text>
 
-      <!-- Row 2: 11th & 13th -->
       <rect x="24" y="146" width="182" height="34" rx="7" fill="#fff8e8" stroke="#e8d9b7"/>
       <text x="115" y="168" text-anchor="middle" font-size="13.5" font-weight="650" fill="#c8562e">11次负序：-11ω₁ (反转)</text>
 
@@ -427,18 +418,18 @@ u_{C5} = U_{m5} cos(-5ω₁t + φ + 2π/3)</code></pre>
       <text x="512" y="175" text-anchor="middle" font-size="12.5" font-weight="700" fill="#23658b">× 4</text>
 
       <rect x="546" y="158" width="190" height="52" rx="8" fill="#edf7ff" stroke="#23658b" stroke-width="1.8"/>
-      <text x="641" y="181" text-anchor="middle" font-size="15.5" font-weight="750" fill="#23658b">12 × 4 = 48 阶噪声</text>
+      <text x="641" y="181" text-anchor="middle" font-size="15.5" font-weight="700" fill="#23658b">12 × 4 = 48 阶噪声</text>
       <text x="641" y="200" text-anchor="middle" font-size="12" fill="#65717d">48ω_m（每机械转激励 48 次）</text>
     </svg>
-    <figcaption>全链路因果总表：一般地，在极对数为 p 的三相无中线星形电机中，第 (6m - 1) 次负序谐波与第 (6m + 1) 次正序谐波在同步系下合并为 6m·ω₁ 脉动，换算至机械轴即为 6m·p 阶电磁振动与噪声（p = 4 时对应 24 阶、48 阶、72 阶…）。</figcaption>
+    <figcaption>全链路因果总表：一般地，在极对数为 $p$ 的三相无中线星形电机中，第 $(6m - 1)$ 次负序谐波与第 $(6m + 1)$ 次正序谐波在同步系下合并为 $6m\omega_1$ 脉动，换算至机械轴即为 $6mp$ 阶电磁振动与噪声（$p = 4$ 时对应 $24, 48, 72\dots$ 阶）。</figcaption>
   </figure>
 
   <p>至此，讲者在结尾用四句精炼的逻辑链完成了整堂课的收束：</p>
   <ol>
-    <li><strong>抓准相序几何本质</strong>：定子三相合成空间矢量正转（<code>+ω</code>）即为正序分量，反转（<code>-ω</code>）即为负序分量；</li>
-    <li><strong>锁定各次谐波转向</strong>：由对称三相奇谐波傅里叶级数与 KCL 零序阻断，5 次谐波必为负序反转（<code>-5ω₁</code>），7 次谐波必为正序正转（<code>+7ω₁</code>）；</li>
-    <li><strong>切换基波同步参考系</strong>：相对于以 <code>+ω₁</code> 旋转的基波磁场，5 次谐波差频为 <code>-6ω₁</code>，7 次谐波差频为 <code>+6ω₁</code>，二者同为基频的 6 倍；</li>
-    <li><strong>乘以极对数落回机械阶次</strong>：对 8 极 48 槽（<code>p = 4</code> 对极）车载主驱电机，<code>6 × 4 = 24</code>（同理 11、13 次为 <code>12 × 4 = 48</code>），精准解释了 24 阶与 48 阶 NVH 电磁啸叫的来龙去脉，也为下一讲进入双同步旋转坐标系谐波抑制与主动谐波注入打下了全部数学地基。</li>
+    <li><strong>抓准相序几何本质</strong>：定子三相合成空间矢量正转（$+\omega$）即为正序分量，反转（$-\omega$）即为负序分量；</li>
+    <li><strong>锁定各次谐波转向</strong>：由对称三相奇谐波傅里叶级数与 KCL 零序阻断，5 次谐波必为负序反转（$-5\omega_1$），7 次谐波必为正序正转（$+7\omega_1$）；</li>
+    <li><strong>切换基波同步参考系</strong>：相对于以 $+\omega_1$ 旋转的基波磁场，5 次谐波差频为 $-6\omega_1$，7 次谐波差频为 $+6\omega_1$，二者同为基频的 6 倍；</li>
+    <li><strong>乘以极对数落回机械阶次</strong>：对 8 极 48 槽（$p = 4$ 对极）车载主驱电机，$6 \times 4 = 24$（同理 11、13 次为 $12 \times 4 = 48$），精准解释了 24 阶与 48 阶 NVH 电磁啸叫的来龙去脉，也为下一讲进入双同步旋转坐标系谐波抑制与主动谐波注入打下了全部数学地基。</li>
   </ol>
 </section>
 

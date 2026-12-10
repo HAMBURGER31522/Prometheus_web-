@@ -233,10 +233,26 @@ test("Douyin illustrated entry renders embedded video keyframes, lightbox, mindm
     ).toBe(true);
   }
 
-  await frame.locator("#s2").scrollIntoViewIfNeeded();
-  await page.screenshot({ path: info.outputPath("douyin-report-illustrated.png"), animations: "disabled" });
-  await frame.locator("#s3").scrollIntoViewIfNeeded();
-  await page.screenshot({ path: info.outputPath("douyin-report-textbook.png"), animations: "disabled" });
+  // Verify KaTeX stylesheet loaded cleanly (katex-mathml is visually hidden via position:absolute, never duplicated)
+  const katexDisplay = frame.locator(".katex-display").first();
+  await expect(katexDisplay).toBeVisible();
+  const mathmlPos = await frame.locator(".katex-mathml").first().evaluate((el) => getComputedStyle(el).position);
+  expect(mathmlPos).toBe("absolute");
+
+  // Capture exact comparison cards & harmonic phase table with publication-grade KaTeX formulas
+  await frame.locator("#s2 .comparison").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("douyin-katex-cards.png"), animations: "disabled" });
+
+  await frame.locator("#s3 table").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("douyin-katex-table.png"), animations: "disabled" });
+
+  // Verify Night paper mode formula contrast
+  const paperBtn = page.getByRole("button", { name: /纸张主题/ });
+  await paperBtn.click(); // 暖宣
+  await paperBtn.click(); // 夜读
+  await expect(frame.locator("html")).toHaveAttribute("data-paper-mode", "night");
+  await page.screenshot({ path: info.outputPath("douyin-katex-night.png"), animations: "disabled" });
+  await paperBtn.click(); // back to 素白
 
   // Clicking an embedded video frame opens the zoomable Lightbox viewer with close button clear of top bar
   await frame.locator("#s2").scrollIntoViewIfNeeded();
@@ -246,13 +262,16 @@ test("Douyin illustrated entry renders embedded video keyframes, lightbox, mindm
   await frame.locator(".pz-close").click();
   await expect(frame.locator(".pz-lightbox[data-open]")).toHaveCount(0);
 
-  // Mindmap view
+  // Mindmap view renders inline KaTeX formulas in leaf cards and right-hand inspector
   await page.getByRole("navigation", { name: "阅读视图" }).getByRole("link", { name: "思维导图", exact: true }).click();
   const map = page.locator(".web-mindmap");
   await expect(map.locator(".mind-node.root")).toContainText("24 阶 NVH");
+  await expect(map.locator(".mind-node.leaf .katex").first()).toBeVisible();
   await map.locator(".mind-node.theme").nth(1).click();
-  await expect(page.getByRole("complementary", { name: "节点摘要" })).toBeVisible();
-  await page.screenshot({ path: info.outputPath("douyin-mindmap.png"), animations: "disabled" });
+  const inspector = page.getByRole("complementary", { name: "节点摘要" });
+  await expect(inspector).toBeVisible();
+  await expect(inspector.locator(".katex").first()).toBeVisible();
+  await page.screenshot({ path: info.outputPath("douyin-katex-mindmap.png"), animations: "disabled" });
 
   // Subtitles view with domain-proofread text + raw ASR toggle
   await page.getByRole("navigation", { name: "阅读视图" }).getByRole("link", { name: "字幕", exact: true }).click();

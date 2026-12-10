@@ -45,7 +45,7 @@ h1, h2, h3, .subtitle, .report-nav-title { font-family: var(--p-serif); }
 .report-nav { display: none !important; }
 .paper img { width: auto; max-width: 100%; height: auto; border-radius: 8px; }
 .paper svg.pz-capped { display: block; margin-left: auto; margin-right: auto; }
-html[data-paper-mode="night"] .paper svg:not(.pz-keep-dark),
+html[data-paper-mode="night"] .paper svg:not(.pz-keep-dark):not(.katex svg),
 html[data-paper-mode="night"] .paper img {
   background: var(--p-chart-paper);
   padding: 12px;
@@ -150,7 +150,30 @@ html[data-companion] { --p-stage-top: 6px; --p-offset-y: 60px; }
 .paper figure { margin: 28px 0; }
 .paper figcaption { color: var(--muted); }
 .paper pre, .markdown-table { max-width: 100%; overflow: auto; }
-.paper svg { max-width: 100%; }
+.paper svg:not(.katex svg) { max-width: 100%; }
+.paper .katex { font-size: 1.05em; color: var(--heading); }
+.paper .katex svg { max-width: none; }
+.paper .math-block {
+  display: block;
+  margin: 18px 0;
+  padding: 14px 18px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+}
+.paper .math-block .katex-display { margin: 0; }
+.paper .card .math-block,
+.paper .comparison .math-block,
+.paper .callout .math-block,
+.paper .keyline .math-block {
+  margin: 14px 0;
+  padding: 12px 14px;
+}
+.paper td .katex, .paper th .katex { font-size: 1.02em; }
+.paper td { line-height: 1.95; }
 .markdown-paper {
   background: var(--paper);
   color: var(--ink);
@@ -270,7 +293,7 @@ const SCRIPT = `
       var target = (heading.closest && heading.closest("section[id]")) || heading;
       if (!target.id) target.id = "pz-s" + (index + 1);
       var copy = heading.cloneNode(true);
-      copy.querySelectorAll(".num, .section-time").forEach(function (node) { node.remove(); });
+      copy.querySelectorAll(".num, .section-time, .katex-mathml").forEach(function (node) { node.remove(); });
       items.push({ id: target.id, title: copy.textContent.replace(/\\s+/g, " ").trim() });
     });
     return items;
@@ -390,7 +413,7 @@ const SCRIPT = `
   var open = null;
   function pictures() {
     return Array.prototype.filter.call(document.querySelectorAll(".paper img, main img, .paper svg, main svg"), function (el) {
-      if (el.closest("a, button, .pz-lightbox")) return false;
+      if (el.closest("a, button, .pz-lightbox, .katex")) return false;
       if (el.tagName.toLowerCase() !== "svg") return true;
       if (el.parentElement && el.parentElement.closest("svg")) return false;
       return el.getBoundingClientRect().width >= 160;
@@ -568,6 +591,7 @@ const SCRIPT = `
   });
   function wireMedia() {
     document.querySelectorAll("svg").forEach(function (svg) {
+      if (svg.closest(".katex")) return;
       if (svg.parentElement && svg.parentElement.closest("svg")) return;
       var view = svg.viewBox && svg.viewBox.baseVal;
       if (view && view.width > 0 && !svg.getAttribute("width") && !svg.style.width && !svg.style.maxWidth) {
@@ -617,7 +641,10 @@ export function themeReport(html: string, vars: Record<string, string>, baseUrl?
     parent.postMessage({ type: "open-external", href: link.href }, "*");
   }, true);`;
   const modeInit = paperMode ? `document.documentElement.setAttribute("data-paper-mode", "${paperMode}");` : "";
-  const injection = `${base}<style id="prometheus-theme">${fonts}\n:root{${declarations}}${RULES}${baseUrl ? WEB_RULES : ""}</style><script>${modeInit}${SCRIPT}${external}</script>`;
+  const katexLink = html.includes('class="katex') && !html.includes("/katex/katex.min.css")
+    ? '<link rel="stylesheet" href="/katex/katex.min.css">'
+    : "";
+  const injection = `${base}${katexLink}<style id="prometheus-theme">${fonts}\n:root{${declarations}}${RULES}${baseUrl ? WEB_RULES : ""}</style><script>${modeInit}${SCRIPT}${external}</script>`;
   // Keep the first 2 above-the-fold figures eager; defer below-the-fold chapter images so 20+ screenshots never block initial Report render.
   let imgCount = 0;
   const optimizedHtml = baseUrl

@@ -1,7 +1,15 @@
-# Local scratch & session records (never commit)
+# Local scratch, design/plan/spec docs & session records (never commit)
 tmp/
 docs/
 Task/
+DESIGN.md
+SPEC.md
+PLAN.md
+PROJECT.md
+DECISIONS.md
+CHANGELOG.md
+CONTEXT.md
+*design-preferences*.md
 
 # Python
 .venv/

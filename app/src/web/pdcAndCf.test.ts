@@ -1,7 +1,9 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+// @ts-expect-error ESM build script imported for unit testing
+import { buildContent } from "../../scripts/build-content.mjs";
 // @ts-expect-error ESM build script imported for unit testing
 import { bindCloudflareSite, checkCloudflareOnboarding } from "../../scripts/check-cf.mjs";
 // @ts-expect-error ESM build script imported for unit testing
@@ -73,5 +75,44 @@ describe("Cloudflare first-run onboarding & PDC mindmap derivation", () => {
       path: "时点与期间 › 存量与流量",
       time: 42,
     });
+  });
+
+  it("compiles inline and display LaTeX via KaTeX while preserving currency and code spans", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "prometheus-katex-"));
+    const root = join(dir, "content");
+    const out = join(dir, "dist");
+    try {
+      const mdSlug = join(root, "math-md");
+      await mkdir(mdSlug, { recursive: true });
+      await writeFile(join(mdSlug, "entry.json"), JSON.stringify({ title: "Markdown 公式测试", date: "2026-12-09" }));
+      await writeFile(
+        join(mdSlug, "summary.md"),
+        "# Markdown 公式测试\n\n行内矢量 $\\vec{u}_s = \\frac{3}{2} u_s e^{j\\omega t}$，价格从 $100 涨到 $200，环境变量 `$VIDEO_URL`。\n\n$$f(t) = -f\\left(t + \\frac{T}{2}\\right)$$\n",
+      );
+
+      const htmlSlug = join(root, "math-html");
+      await mkdir(htmlSlug, { recursive: true });
+      await writeFile(join(htmlSlug, "entry.json"), JSON.stringify({ title: "HTML 公式测试", date: "2026-12-09" }));
+      await writeFile(
+        join(htmlSlug, "report.html"),
+        "<!doctype html><html><head><title>HTML</title></head><body><main class=\"paper\"><p>相角 $\\phi_k - \\frac{2\\pi}{3}$，脚本 <code>$HOME</code>，开销 \\$50。</p><p>$$\\Delta\\omega = 6\\omega_1$$</p></main></body></html>",
+      );
+
+      await buildContent({ root, out });
+
+      const renderedMd = await readFile(join(out, "content/math-md/report.html"), "utf8");
+      expect(renderedMd).toContain("/katex/katex.min.css");
+      expect(renderedMd).toContain("katex-mathml");
+      expect(renderedMd).toContain("价格从 $100 涨到 $200");
+      expect(renderedMd).toContain("<code>$VIDEO_URL</code>");
+
+      const renderedHtml = await readFile(join(out, "content/math-html/report.html"), "utf8");
+      expect(renderedHtml).toContain("/katex/katex.min.css");
+      expect(renderedHtml).toContain("katex-display");
+      expect(renderedHtml).toContain("<code>$HOME</code>");
+      expect(renderedHtml).toContain("开销 $50。");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

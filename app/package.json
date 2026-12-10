@@ -22,7 +22,9 @@
     "@fontsource/noto-serif-sc": "5.3.0",
     "@playwright/test": "1.63.0",
     "@tanstack/react-virtual": "3.14.13",
+    "@types/katex": "^0.16.8",
     "@xyflow/react": "12.12.0",
+    "katex": "^0.19.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

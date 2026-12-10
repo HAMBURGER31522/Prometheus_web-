@@ -150,7 +150,7 @@ npm --prefix app ci
 npm --prefix app run build:web
 npm --prefix app run preview:web -- --port 8787
 
-# 设计规范与内容契约检查（参见 DESIGN.md 与 SPEC.md）
+# 设计令牌与内容契约检查
 npm --prefix app run lint:design
 npm --prefix app run check:content
 
